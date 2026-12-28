@@ -9,7 +9,7 @@
   "license": "UNLICENSED",
   "scripts": {
     "start": "electron .",
-    "test": "node --test test/",
+    "test": "node --test test/*.test.js",
     "dist": "tools/build-win.sh",
     "dist:linux": "electron-builder --linux",
     "dist:mac": "electron-builder --mac",
