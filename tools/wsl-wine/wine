@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Stand-in for wine on WSL. electron-builder runs the NSIS stub once to write the uninstaller;
+# WSL interop runs that Windows .exe natively. Args are Windows programs' args, passed unchanged.
+set -euo pipefail
+exe="$1"; shift
+chmod +x "$exe"
+export WSLENV="${WSLENV:+$WSLENV:}__COMPAT_LAYER"
+exec "$exe" "$@"

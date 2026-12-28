@@ -1,0 +1,25 @@
+node_modules/
+dist/
+
+# Android build outputs & copied web assets
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/app/src/main/assets/www/
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# Desktop installer artifacts
+*.exe
+*.deb
+*.AppImage
+*.dmg
+*.zip
+
+# OS / editor files
+.DS_Store
+.idea/
+*.iml

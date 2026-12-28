@@ -1,0 +1,3276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>无缝纹理工坊 · Seamless Studio</title>
+<style>
+  :root {
+    --bg-app: #0f1116;
+    --bg-panel: #171a22;
+    --bg-elev: #1f232d;
+    --bg-hover: #272c38;
+    --bg-input: #12151c;
+    --border: #2a2f3c;
+    --border-strong: #3a4152;
+    --text: #eef1f7;
+    --text-dim: #9aa3b5;
+    --text-muted: #697387;
+    --accent: #6366f1;
+    --accent-bright: #818cf8;
+    --accent-soft: rgba(99, 102, 241, 0.16);
+    --success: #10b981;
+    --success-soft: rgba(16, 185, 129, 0.14);
+    --warn: #f59e0b;
+    --radius: 10px;
+    --radius-sm: 7px;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--bg-app);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 13px;
+    line-height: 1.4;
+    overflow: hidden;
+  }
+
+  /* App Shell */
+  .app {
+    display: flex;
+    flex-direction: column;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  /* Top Bar */
+  .topbar {
+    height: 52px;
+    flex-shrink: 0;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    gap: 12px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand-logo {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #6366f1, #22d3ee);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    box-shadow: 0 2px 10px rgba(99, 102, 241, 0.35);
+  }
+
+  .brand-title {
+    font-size: 14.5px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .brand-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    display: none;
+  }
+  @media (min-width: 960px) {
+    .brand-sub { display: inline; }
+  }
+
+  .topbar-center {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  /* Buttons */
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 6px 11px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.14s, border-color 0.14s, transform 0.08s;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+  .btn:active { transform: translateY(0.5px); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 600;
+    padding: 6px 13px;
+  }
+  .btn-primary:hover { background: #5558e6; border-color: #5558e6; }
+
+  .btn-ghost {
+    background: transparent;
+    border-color: transparent;
+    padding: 5px 8px;
+    color: var(--text-dim);
+  }
+  .btn-ghost:hover { background: var(--bg-hover); color: var(--text); border-color: transparent; }
+
+  .btn-icon {
+    padding: 5px;
+    width: 28px;
+    height: 28px;
+    justify-content: center;
+  }
+
+  /* Segmented Control */
+  .segmented {
+    display: inline-flex;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 2px;
+    gap: 2px;
+  }
+  .segmented button {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--text-dim);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 500;
+    padding: 4px 9px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 0.14s, color 0.14s;
+    white-space: nowrap;
+  }
+  .segmented button:hover { color: var(--text); }
+  .segmented button.active {
+    background: var(--bg-hover);
+    color: var(--text);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+  }
+  .segmented.full { display: flex; width: 100%; }
+  .segmented.full button { flex: 1; text-align: center; padding: 5px 6px; }
+
+  .lang-toggle button.active {
+    background: var(--accent-soft);
+    color: var(--accent-bright);
+  }
+
+  /* Main Layout */
+  .main {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 300px;
+    flex-shrink: 0;
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .sidebar-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+  .sidebar-scroll::-webkit-scrollbar { width: 6px; }
+  .sidebar-scroll::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+
+  .section {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding-bottom: 13px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section:last-child { border-bottom: none; padding-bottom: 4px; }
+
+  .section-title {
+    font-size: 11px;
+    font-weight: 650;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* Shape Grid */
+  .shape-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .shape-card {
+    appearance: none;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text-dim);
+    padding: 8px 4px 7px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    transition: background 0.14s, border-color 0.14s, color 0.14s;
+    font-family: inherit;
+  }
+  .shape-card:hover {
+    background: var(--bg-hover);
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+  .shape-card.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--text);
+  }
+  .shape-card svg { width: 28px; height: 28px; }
+  .shape-card .shape-name {
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.15;
+    text-align: center;
+  }
+  .shape-card .shape-sub {
+    font-size: 9.5px;
+    color: var(--text-muted);
+    line-height: 1.1;
+  }
+  .shape-card.active .shape-sub { color: var(--accent-bright); opacity: 0.9; }
+
+  /* Controls */
+  .ctrl {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .ctrl-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .ctrl-label {
+    font-size: 12px;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .ctrl-val {
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 1px 6px;
+    min-width: 50px;
+    text-align: right;
+  }
+  .ctrl-val input {
+    width: 44px;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 11.5px;
+    text-align: right;
+    outline: none;
+    padding: 0;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    outline: none;
+    cursor: pointer;
+    margin: 4px 0;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--text);
+    border: 2px solid var(--accent);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+  input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.12); }
+  input[type="range"]::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--text);
+    border: 2px solid var(--accent);
+    cursor: pointer;
+  }
+
+  select {
+    width: 100%;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12px;
+    padding: 6px 9px;
+    outline: none;
+    cursor: pointer;
+  }
+  select:hover { border-color: var(--border-strong); }
+
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .chip {
+    appearance: none;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    border-radius: 5px;
+    font-family: inherit;
+    font-size: 11px;
+    padding: 3px 7px;
+    cursor: pointer;
+    transition: background 0.12s, color 0.12s, border-color 0.12s;
+  }
+  .chip:hover { color: var(--text); border-color: var(--border-strong); }
+  .chip.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent-bright);
+  }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .toggle-row span { font-size: 12px; color: var(--text-dim); }
+  .switch {
+    position: relative;
+    width: 32px;
+    height: 18px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    transition: background 0.15s, border-color 0.15s;
+    flex-shrink: 0;
+  }
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--text-dim);
+    transition: transform 0.15s, background 0.15s;
+  }
+  input[type="checkbox"]:checked + .switch {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  input[type="checkbox"]:checked + .switch::after {
+    transform: translateX(14px);
+    background: #fff;
+  }
+  .sr-only { position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none; }
+
+  .hint-box {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 7px 9px;
+    font-size: 11px;
+    color: var(--text-dim);
+    line-height: 1.45;
+  }
+
+  /* Export info badge */
+  .meta-badge {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    background: var(--success-soft);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    border-radius: var(--radius-sm);
+    padding: 6px 9px;
+    font-size: 11.5px;
+    color: #6ee7b7;
+  }
+  .meta-badge.warn {
+    background: rgba(245, 158, 11, 0.12);
+    border-color: rgba(245, 158, 11, 0.32);
+    color: #fcd34d;
+  }
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
+  }
+
+  /* Workspace Panes */
+  .workspace {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+    min-width: 0;
+    min-height: 0;
+  }
+  .workspace.mode-source { grid-template-columns: 1fr; }
+  .workspace.mode-source .pane-preview { display: none; }
+  .workspace.mode-preview { grid-template-columns: 1fr; }
+  .workspace.mode-preview .pane-source { display: none; }
+
+  .pane {
+    position: relative;
+    background: var(--bg-app);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .pane-header {
+    height: 36px;
+    flex-shrink: 0;
+    background: rgba(23, 26, 34, 0.9);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 10px;
+    gap: 8px;
+    z-index: 2;
+  }
+
+  .pane-title {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .pane-tools {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .canvas-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    background-image:
+      linear-gradient(45deg, #161922 25%, transparent 25%),
+      linear-gradient(-45deg, #161922 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #161922 75%),
+      linear-gradient(-45deg, transparent 75%, #161922 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+    touch-action: none;
+  }
+
+  .canvas-wrap canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Drop overlay */
+  .drop-overlay {
+    position: absolute;
+    inset: 14px;
+    border: 2px dashed var(--border-strong);
+    border-radius: 14px;
+    background: rgba(15, 17, 22, 0.82);
+    backdrop-filter: blur(4px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-align: center;
+    padding: 20px;
+    color: var(--text-dim);
+    pointer-events: auto;
+    transition: border-color 0.15s, background 0.15s;
+    z-index: 5;
+  }
+  .drop-overlay.hidden { display: none; }
+  .drop-overlay.drag-over {
+    border-color: var(--accent-bright);
+    background: rgba(99, 102, 241, 0.12);
+    color: var(--text);
+  }
+  .drop-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    display: grid;
+    place-items: center;
+    color: var(--accent-bright);
+  }
+
+  /* Floating Status Pill */
+  .canvas-pill {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    background: rgba(23, 26, 34, 0.86);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(6px);
+    border-radius: 99px;
+    padding: 3px 10px;
+    font-size: 11px;
+    color: var(--text-dim);
+    pointer-events: none;
+    font-variant-numeric: tabular-nums;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .canvas-pill strong { color: var(--text); font-weight: 600; }
+
+  .canvas-pill-right {
+    left: auto;
+    right: 10px;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(16px);
+    background: #1f2430;
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    padding: 8px 14px;
+    border-radius: 99px;
+    font-size: 12px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s, transform 0.18s;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    body, html { overflow: auto; }
+    .app { height: auto; min-height: 100vh; }
+    .main { flex-direction: column-reverse; overflow: visible; }
+    .sidebar { width: 100%; border-right: none; border-top: 1px solid var(--border); }
+    .sidebar-scroll { overflow: visible; }
+    .workspace { height: 68vh; min-height: 460px; grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+    .workspace.mode-source, .workspace.mode-preview { grid-template-rows: 1fr; }
+    .topbar-center { display: none; }
+  }
+  .frame-sel-btn { display: block; width: 100%; margin-top: 7px; padding: 6px 10px; border-radius: 7px; border: 1px solid #1e3a8a; background: #1e3a8a; color: #fff;
+    font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .frame-sel-btn:hover { background: #22439e; }
+  .frame-sel-btn.active { box-shadow: 0 0 0 2px #facc15; }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round">
+          <polygon points="12 2 20 7 20 17 12 22 4 17 4 7"/>
+          <line x1="12" y1="22" x2="12" y2="12"/>
+          <line x1="20" y1="7" x2="12" y2="12"/>
+          <line x1="4" y1="7" x2="12" y2="12"/>
+        </svg>
+      </div>
+      <div class="brand-title" data-i18n="appTitle">无缝纹理工坊</div>
+      <span class="brand-sub" data-i18n="appSub">Seamless Studio · 离线跨平台</span>
+    </div>
+
+    <div class="topbar-center">
+      <div class="segmented" id="viewModeSeg" role="tablist">
+        <button data-view="split" class="active" data-i18n="viewSplit">双栏对照</button>
+        <button data-view="source" data-i18n="viewSource">原图选区</button>
+        <button data-view="preview" data-i18n="viewPreview">无缝预览</button>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <input type="file" id="fileInput" accept="image/png,image/jpeg,image/svg+xml,.svg,image/webp,image/bmp,image/gif" hidden />
+      <button class="btn" id="uploadBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span data-i18n="openImage">导入图片</span>
+      </button>
+      <button class="btn" id="sampleBtn" type="button" data-i18n-title="sampleTitle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+        <span data-i18n="sampleBtn">示例图</span>
+      </button>
+      <div class="segmented lang-toggle" id="langSeg">
+        <button data-lang="zh" class="active">中文</button>
+        <button data-lang="en">EN</button>
+      </div>
+      <button class="btn btn-primary" id="exportBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span data-i18n="exportPng">导出 PNG</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="main">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-scroll">
+        <!-- Prototype Shape Selection -->
+        <section class="section">
+          <div class="section-title">
+            <span data-i18n="secShape">原型选框形状</span>
+          </div>
+          <div class="shape-grid" id="shapeGrid">
+            <button class="shape-card active" data-shape="square" type="button">
+              <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                <rect x="7" y="7" width="22" height="22" fill="currentColor" fill-opacity="0.14"/>
+              </svg>
+              <span class="shape-name" data-i18n="shapeSquare">正方形</span>
+              <span class="shape-sub">Square</span>
+            </button>
+            <button class="shape-card" data-shape="rectangle" type="button">
+              <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                <rect x="4" y="10" width="28" height="16" fill="currentColor" fill-opacity="0.14"/>
+              </svg>
+              <span class="shape-name" data-i18n="shapeRect">长方形</span>
+              <span class="shape-sub">Rectangle</span>
+            </button>
+            <button class="shape-card" data-shape="rhombus" type="button">
+              <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                <polygon points="18,4 30,18 18,32 6,18" fill="currentColor" fill-opacity="0.14"/>
+              </svg>
+              <span class="shape-name" data-i18n="shapeRhombus">菱形</span>
+              <span class="shape-sub">Rhombus</span>
+            </button>
+            <button class="shape-card" data-shape="rhomboid" type="button">
+              <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                <polygon points="11,9 32,9 25,27 4,27" fill="currentColor" fill-opacity="0.14"/>
+              </svg>
+              <span class="shape-name" data-i18n="shapeRhomboid">斜方形</span>
+              <span class="shape-sub">Rhomboid</span>
+            </button>
+            <button class="shape-card" data-shape="hexagon" type="button">
+              <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                <polygon points="18,4 30,11 30,25 18,32 6,25 6,11" fill="currentColor" fill-opacity="0.14"/>
+              </svg>
+              <span class="shape-name" data-i18n="shapeHex">六边形</span>
+              <span class="shape-sub">Hexagon</span>
+            </button>
+            <button class="shape-card" data-shape="triangle" type="button">
+              <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                <polygon points="18,6 31,29 5,29" fill="currentColor" fill-opacity="0.14"/>
+              </svg>
+              <span class="shape-name" data-i18n="shapeTri">三角形</span>
+              <span class="shape-sub">Triangle</span>
+            </button>
+          </div>
+          <div class="hint-box" id="shapeDesc"></div>
+        </section>
+
+        <!-- Dynamic Shape Parameters -->
+        <section class="section">
+          <div class="section-title">
+            <span data-i18n="secGeom">选框几何参数</span>
+            <button class="chip" id="resetFrameBtn" type="button" data-i18n="resetFrame">重置</button>
+          </div>
+
+          <div class="ctrl">
+            <div class="ctrl-row">
+              <label class="ctrl-label" for="sizeSlider" id="sizeLabel" data-i18n="paramSize">尺寸</label>
+              <span class="ctrl-val"><input id="sizeInput" type="number" min="24" max="4096" step="1" />px</span>
+            </div>
+            <input id="sizeSlider" type="range" min="24" max="800" step="1" value="240" />
+          </div>
+
+          <div class="ctrl" id="aspectCtrl">
+            <div class="ctrl-row">
+              <label class="ctrl-label" for="aspectSlider" id="aspectLabel" data-i18n="paramAspect">宽高比</label>
+              <span class="ctrl-val" id="aspectVal">1.50</span>
+            </div>
+            <input id="aspectSlider" type="range" min="0.4" max="2.5" step="0.01" value="1.5" />
+            <div class="chip-row" id="aspectPresets"></div>
+          </div>
+
+          <div class="ctrl" id="angleCtrl">
+            <div class="ctrl-row">
+              <label class="ctrl-label" for="angleSlider" id="angleLabel" data-i18n="paramAngle">内角</label>
+              <span class="ctrl-val" id="angleVal">60°</span>
+            </div>
+            <input id="angleSlider" type="range" min="30" max="150" step="1" value="60" />
+            <div class="chip-row" id="anglePresets"></div>
+          </div>
+
+          <div class="ctrl" id="skewCtrl">
+            <div class="ctrl-row">
+              <label class="ctrl-label" for="skewSlider" id="skewLabel" data-i18n="paramSkew">错切偏移</label>
+              <span class="ctrl-val" id="skewVal">1/3</span>
+            </div>
+            <input id="skewSlider" type="range" min="-0.65" max="0.65" step="0.01" value="0.333" />
+            <div class="chip-row" id="skewPresets"></div>
+            <label class="toggle-row" style="margin-top:3px;">
+              <span data-i18n="snapPeriodic">吸附精确周期（零变形）</span>
+              <input type="checkbox" id="snapPeriodicChk" class="sr-only" checked />
+              <span class="switch"></span>
+            </label>
+          </div>
+
+          <div class="ctrl" id="orientCtrl">
+            <div class="ctrl-row">
+              <span class="ctrl-label" data-i18n="paramOrient">朝向</span>
+            </div>
+            <div class="segmented full" id="orientSeg">
+              <button data-orient="pointy" class="active" data-i18n="orientPointy">尖顶</button>
+              <button data-orient="flat" data-i18n="orientFlat">平顶</button>
+            </div>
+          </div>
+
+          <div class="ctrl" id="triApexCtrl">
+            <div class="ctrl-row">
+              <label class="ctrl-label" for="apexSlider" data-i18n="paramApex">顶点偏移</label>
+              <span class="ctrl-val" id="apexVal">0.00</span>
+            </div>
+            <input id="apexSlider" type="range" min="-0.5" max="0.5" step="0.01" value="0" />
+            <div class="chip-row" id="apexPresets"></div>
+          </div>
+
+          <div class="ctrl">
+            <div class="ctrl-row">
+              <label class="ctrl-label" for="rotSlider" data-i18n="paramRot">旋转取样角度</label>
+              <span class="ctrl-val" id="rotVal">0°</span>
+            </div>
+            <input id="rotSlider" type="range" min="-180" max="180" step="1" value="0" />
+            <div class="chip-row">
+              <button class="chip" data-rot="-45" type="button">-45°</button>
+              <button class="chip" data-rot="0" type="button">0°</button>
+              <button class="chip" data-rot="30" type="button">30°</button>
+              <button class="chip" data-rot="45" type="button">45°</button>
+              <button class="chip" data-rot="90" type="button">90°</button>
+            </div>
+            <button class="frame-sel-btn" id="frameSelBtn" type="button">选择框</button>
+          </div>
+
+          <div class="ctrl" id="tilingCtrl">
+            <div class="ctrl-row">
+              <span class="ctrl-label" data-i18n="paramTiling">拼接方式</span>
+            </div>
+            <div class="segmented full" id="tilingSeg"></div>
+          </div>
+        </section>
+
+        <!-- Seam & Blending -->
+        <section class="section">
+          <div class="section-title" data-i18n="secSeam">接缝融合与对称</div>
+          <div class="segmented full" id="seamSeg">
+            <button data-seam="none" data-i18n="seamNone">纯裁剪</button>
+            <button data-seam="blend" class="active" data-i18n="seamBlend">羽化融合</button>
+            <button data-seam="mirror" data-i18n="seamMirror">镜像对称</button>
+          </div>
+          <div class="ctrl" id="featherCtrl">
+            <div class="ctrl-row">
+              <label class="ctrl-label" for="featherSlider" data-i18n="paramFeather">边缘融合宽度</label>
+              <span class="ctrl-val" id="featherVal">20%</span>
+            </div>
+            <input id="featherSlider" type="range" min="0" max="45" step="1" value="20" />
+          </div>
+          <div class="hint-box" id="seamHint" style="display:none;"></div>
+          <label class="toggle-row">
+            <span data-i18n="showGhost">原图显示相邻平铺辅助线</span>
+            <input type="checkbox" id="showGhostChk" class="sr-only" checked />
+            <span class="switch"></span>
+          </label>
+        </section>
+
+        <!-- Export Settings -->
+        <section class="section">
+          <div class="section-title" data-i18n="secExport">导出设置 (PNG)</div>
+          <div class="ctrl">
+            <label class="ctrl-label" for="exportTypeSel" data-i18n="exportType">导出内容</label>
+            <select id="exportTypeSel">
+              <option value="tile" data-i18n="expTile">单个无缝周期瓦片（推荐）</option>
+              <option value="sheet2" data-i18n="expSheet2">2 × 2 平铺大图</option>
+              <option value="sheet3" data-i18n="expSheet3">3 × 3 平铺大图</option>
+              <option value="motif" data-i18n="expMotif">单个形状镂空图（透明背景）</option>
+            </select>
+          </div>
+          <div class="ctrl">
+            <label class="ctrl-label" for="exportScaleSel" data-i18n="exportRes">输出分辨率</label>
+            <select id="exportScaleSel">
+              <option value="native" data-i18n="resNative">原始采样尺寸 (1×)</option>
+              <option value="512">512 px</option>
+              <option value="1024" selected>1024 px</option>
+              <option value="2048">2048 px</option>
+              <option value="4096">4096 px</option>
+            </select>
+          </div>
+          <div class="meta-badge" id="tileMetaBadge">
+            <span style="display:flex;align-items:center;gap:6px;"><span class="dot"></span><span id="tileDimText">—</span></span>
+            <span id="tileExactText" data-i18n="exactSeamless">精确无缝</span>
+          </div>
+        </section>
+      </div>
+    </aside>
+
+    <!-- Dual Canvas Workspace -->
+    <main class="workspace" id="workspace">
+      <!-- Source Pane -->
+      <section class="pane pane-source">
+        <div class="pane-header">
+          <div class="pane-title">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>
+            <span data-i18n="paneSource">原图与选框</span>
+          </div>
+          <div class="pane-tools">
+            <button class="btn btn-ghost btn-icon" id="srcZoomOut" type="button" title="−">−</button>
+            <span id="srcZoomLabel" style="font-size:11px;color:var(--text-dim);min-width:38px;text-align:center;font-variant-numeric:tabular-nums;">100%</span>
+            <button class="btn btn-ghost btn-icon" id="srcZoomIn" type="button" title="+">+</button>
+            <button class="btn btn-ghost" id="srcFitBtn" type="button" data-i18n="fitBtn">适应</button>
+            <button class="btn btn-ghost" id="srcCenterSelBtn" type="button" data-i18n="centerBtn">居中选框</button>
+          </div>
+        </div>
+        <div class="canvas-wrap" id="srcWrap">
+          <canvas id="srcCanvas"></canvas>
+          <div class="drop-overlay hidden" id="dropOverlay">
+            <div class="drop-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            </div>
+            <div style="font-size:14px;font-weight:600;color:var(--text);" data-i18n="dropTitle">拖放 PNG / JPG 图片到这里</div>
+            <div style="font-size:12px;" data-i18n="dropSub">支持 PNG、JPG、WebP、BMP，纯本地浏览器处理不上传</div>
+          </div>
+          <div class="canvas-pill" id="srcPill">
+            <span data-i18n="dragHint">拖拽选框移动 · 拖动控制点缩放/旋转 · 滚轮缩放画布</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Preview Pane -->
+      <section class="pane pane-preview">
+        <div class="pane-header">
+          <div class="pane-title">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+            <span data-i18n="panePreview">无缝平铺预览</span>
+          </div>
+          <div class="pane-tools">
+            <div class="segmented" id="previewModeSeg">
+              <button data-pmode="repeat" class="active" data-i18n="prevRepeat">平铺</button>
+              <button data-pmode="single" data-i18n="prevSingle">单块</button>
+            </div>
+            <button class="btn btn-ghost" id="showSeamGridBtn" type="button" data-i18n="seamGridBtn">瓦片框</button>
+            <button class="btn btn-ghost btn-icon" id="prevZoomOut" type="button">−</button>
+            <span id="prevZoomLabel" style="font-size:11px;color:var(--text-dim);min-width:34px;text-align:center;font-variant-numeric:tabular-nums;">3×</span>
+            <button class="btn btn-ghost btn-icon" id="prevZoomIn" type="button">+</button>
+          </div>
+        </div>
+        <div class="canvas-wrap" id="prevWrap">
+          <canvas id="prevCanvas"></canvas>
+          <div class="canvas-pill">
+            <span id="prevStatusText">—</span>
+          </div>
+          <div class="canvas-pill canvas-pill-right" id="prevRepeatPill">
+            <span data-i18n="prevPanHint">拖拽平移检查接缝</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="../shared/cmyk.js"></script>
+<script src="../shared/studio.js"></script>
+<script>
+(() => {
+  'use strict';
+
+  // ==================== Bilingual Dictionary ====================
+  const I18N = {
+    zh: {
+      appTitle: '无缝纹理工坊',
+      appSub: 'Seamless Studio · 离线跨平台',
+      viewSplit: '双栏对照',
+      viewSource: '原图选区',
+      viewPreview: '无缝预览',
+      openImage: '导入图片',
+      sampleBtn: '示例图',
+      sampleTitle: '生成一张丰富的示例纹理图用于体验',
+      exportPng: '导出 PNG',
+      frameSelect: '选择框', frameUnselect: '取消选择框',
+      secShape: '原型选框形状',
+      shapeSquare: '正方形',
+      shapeRect: '长方形',
+      shapeRhombus: '菱形',
+      shapeRhomboid: '斜方形',
+      shapeHex: '六边形',
+      shapeTri: '三角形',
+      descSquare: 'Square（正方形）：四边相等、四角直角，支持标准网格、半错砖缝与 2×2 镜像无缝拼接。',
+      descRect: 'Rectangle（长方形/矩形）：可自由调节宽高比，支持网格、横砖与竖向半落差错位拼接。',
+      descRhombus: 'Rhombus / Diamond（菱形）：四边等长，可调锐角获得竖向扑克菱形（Diamond）或等距菱形。',
+      descRhomboid: 'Rhomboid / Parallelogram（斜方形/平行四边形）：邻边不等且角非直角，支持精确周期错切无缝拼接。',
+      descHex: 'Hexagon（六边形）：支持尖顶 / 平顶与宽高拉伸，自带蜂巢羽化及惊艳的六重万花筒镜像对称。',
+      descTri: 'Triangle（三角形）：支持万花筒六重星形、180° 旋转配对（适用任意三角形）与镜像配对。',
+      secGeom: '选框几何参数',
+      resetFrame: '重置',
+      paramSize: '基准尺寸',
+      paramWidth: '宽度',
+      paramSide: '边长',
+      paramRadius: '外接半径',
+      paramBase: '底边长',
+      paramAspect: '宽高比 (W/H)',
+      paramHexAspect: '横向拉伸',
+      paramTriAspect: '高度比例',
+      paramAngle: '水平内角',
+      paramSkew: '错切比例 (sx/W)',
+      snapPeriodic: '吸附精确周期（零变形）',
+      paramOrient: '朝向',
+      orientPointy: '尖顶',
+      orientFlat: '平顶',
+      paramApex: '顶点偏移',
+      paramRot: '旋转取样角度',
+      paramTiling: '拼接方式',
+      tilingGrid: '标准网格',
+      tilingBrick: '横砖错位',
+      tilingHalfDrop: '竖向半落',
+      tilingKaleid: '六重万花筒',
+      tilingRotPair: '180° 旋转配对',
+      tilingMirPair: '镜像配对',
+      secSeam: '接缝融合与对称',
+      seamNone: '纯裁剪',
+      seamBlend: '羽化融合',
+      seamMirror: '镜像对称',
+      paramFeather: '边缘融合宽度',
+      seamHintKaleid: '当前“六重万花筒”模式在数学上自带全边无缝对称，无需羽化即可零接缝拼接！',
+      seamHintMirPair: '当前“镜像配对”模式在数学上自带全边连续镜像对称，无需羽化即可零接缝拼接！',
+      showGhost: '原图显示相邻平铺辅助线',
+      secExport: '导出设置',
+      exportType: '导出内容',
+      expTile: '单个无缝周期瓦片（推荐）',
+      expSheet2: '2 × 2 平铺大图',
+      expSheet3: '3 × 3 平铺大图',
+      expMotif: '单个形状镂空图（透明背景）',
+      exportRes: '输出分辨率',
+      resNative: '原始采样尺寸 (1×)',
+      exactSeamless: '精确无缝',
+      rectifiedSeamless: '微调无缝',
+      paneSource: '原图与选框',
+      panePreview: '无缝平铺预览',
+      fitBtn: '适应',
+      centerBtn: '居中',
+      dragHint: '拖拽选框移动 · 拖动控制点缩放/旋转 · 滚轮缩放画布',
+      prevRepeat: '平铺',
+      prevSingle: '单块',
+      seamGridBtn: '瓦片框',
+      prevPanHint: '拖拽平移检查接缝',
+      dropTitle: '拖放 PNG / JPG 图片到这里',
+      dropSub: '支持 PNG、JPG、WebP、BMP，纯本地浏览器处理不上传',
+      presetCard: '扑克菱形 ♦',
+      presetIso: '等距 60°',
+      presetWide: '扁菱形',
+      presetEqui: '等边',
+      presetRightL: '左直角',
+      presetRightR: '右直角',
+      rowsUnit: '行周期',
+      exportSuccess: '已导出无缝 PNG：',
+      imageLoaded: '已载入图片：',
+      sampleLoaded: '已生成内置示例纹理图',
+      unsupportedFile: '请导入 PNG / JPG / WebP 等位图文件',
+      motifSuffix: '透明镂空'
+    },
+    en: {
+      appTitle: 'Seamless Studio',
+      appSub: 'Offline · Cross-Platform',
+      viewSplit: 'Split',
+      viewSource: 'Source',
+      viewPreview: 'Pattern',
+      openImage: 'Open Image',
+      sampleBtn: 'Sample',
+      sampleTitle: 'Generate a rich built-in sample bitmap to try immediately',
+      exportPng: 'Export PNG',
+      frameSelect: 'Select frame', frameUnselect: 'Unselect frame',
+      secShape: 'Prototype Frame',
+      shapeSquare: 'Square',
+      shapeRect: 'Rectangle',
+      shapeRhombus: 'Rhombus',
+      shapeRhomboid: 'Rhomboid',
+      shapeHex: 'Hexagon',
+      shapeTri: 'Triangle',
+      descSquare: 'Square: equal sides & right angles. Supports grid, half-drop offset, and 2×2 mirrored tiling.',
+      descRect: 'Rectangle: adjustable aspect ratio with standard grid, brick, and half-drop seamless tiling.',
+      descRhombus: 'Rhombus / Diamond: equal sides with adjustable interior angle (classic tall ♦ diamond or isometric).',
+      descRhomboid: 'Rhomboid / Parallelogram: unequal adjacent sides & non-right angles with exact periodic skew tiling.',
+      descHex: 'Hexagon: pointy-top or flat-top with stretch, honeycomb edge blend, and 6-fold kaleidoscope mirror.',
+      descTri: 'Triangle: 6-fold kaleidoscope star, 180° rotation pair (any triangle), or continuous mirror pair.',
+      secGeom: 'Frame Geometry',
+      resetFrame: 'Reset',
+      paramSize: 'Base Size',
+      paramWidth: 'Width',
+      paramSide: 'Side Length',
+      paramRadius: 'Outer Radius',
+      paramBase: 'Base Width',
+      paramAspect: 'Aspect (W/H)',
+      paramHexAspect: 'Horizontal Stretch',
+      paramTriAspect: 'Height Ratio',
+      paramAngle: 'Interior Angle',
+      paramSkew: 'Skew Ratio (sx/W)',
+      snapPeriodic: 'Snap exact period (no warp)',
+      paramOrient: 'Orientation',
+      orientPointy: 'Pointy',
+      orientFlat: 'Flat',
+      paramApex: 'Apex Offset',
+      paramRot: 'Sample Rotation',
+      paramTiling: 'Tiling Mode',
+      tilingGrid: 'Grid',
+      tilingBrick: 'Brick',
+      tilingHalfDrop: 'Half-Drop',
+      tilingKaleid: '6-Fold Star',
+      tilingRotPair: '180° Pair',
+      tilingMirPair: 'Mirror Pair',
+      secSeam: 'Seam Blending & Symmetry',
+      seamNone: 'Pure Cut',
+      seamBlend: 'Edge Blend',
+      seamMirror: 'Mirror',
+      paramFeather: 'Feather Width',
+      seamHintKaleid: '6-Fold Star mode is mathematically seamless along every edge with zero feathering needed!',
+      seamHintMirPair: 'Mirror Pair mode is mathematically continuous across every edge with zero feathering needed!',
+      showGhost: 'Show ghost neighbor grid on source',
+      secExport: 'Export Settings',
+      exportType: 'Export Output',
+      expTile: 'Single Seamless Tile (Best)',
+      expSheet2: '2 × 2 Tiled Sheet',
+      expSheet3: '3 × 3 Tiled Sheet',
+      expMotif: 'Single Shape Motif (Transparent)',
+      exportRes: 'Resolution',
+      resNative: 'Native Sample Size (1×)',
+      exactSeamless: 'Exact Seamless',
+      rectifiedSeamless: 'Auto-Rectified',
+      paneSource: 'Source & Selection',
+      panePreview: 'Seamless Pattern Preview',
+      fitBtn: 'Fit',
+      centerBtn: 'Center',
+      dragHint: 'Drag frame to move · Handles to resize/rotate · Wheel to zoom',
+      prevRepeat: 'Repeat',
+      prevSingle: 'Single',
+      seamGridBtn: 'Tile Box',
+      prevPanHint: 'Drag to pan & inspect seams',
+      dropTitle: 'Drop a PNG / JPG image here',
+      dropSub: 'Supports PNG, JPG, WebP, BMP — 100% local in your browser',
+      presetCard: 'Diamond ♦',
+      presetIso: 'Iso 60°',
+      presetWide: 'Wide',
+      presetEqui: 'Equilateral',
+      presetRightL: 'Right L',
+      presetRightR: 'Right R',
+      rowsUnit: 'rows',
+      exportSuccess: 'Exported seamless PNG: ',
+      imageLoaded: 'Loaded image: ',
+      sampleLoaded: 'Generated built-in sample texture',
+      unsupportedFile: 'Please select a PNG / JPG / WebP bitmap file',
+      motifSuffix: 'Transparent'
+    }
+  };
+
+  // ==================== App State ====================
+  const savedLang = (() => {
+    try { return localStorage.getItem('seamless_studio_lang'); } catch { return null; }
+  })();
+  const defaultLang = savedLang || (navigator.language && navigator.language.toLowerCase().startsWith('zh') ? 'zh' : 'en');
+
+  const state = {
+    lang: defaultLang,
+    viewMode: 'split',
+    shape: 'square',
+    // Selection center in source image pixels
+    cx: 0,
+    cy: 0,
+    // Primary dimension in source image pixels
+    size: 240,
+    // Secondary parameters per shape
+    aspect: 1.5,          // rectangle W/H, hexagon stretch, triangle height ratio
+    angle: 60,            // rhombus interior horizontal angle (degrees, 30..150; 118 ≈ tall ♦)
+    skew: 1 / 3,          // rhomboid sx/W (-0.65..0.65)
+    snapPeriodic: true,   // rhomboid snap to exact fraction p/q
+    orient: 'pointy',     // hexagon: pointy | flat
+    apex: 0,              // triangle apex offset (-0.5..0.5 of base)
+    rot: 0,               // rotation in degrees
+    tiling: 'grid',       // square/rect: grid|brick|halfdrop; triangle: kaleidoscope|rotate|mirror
+    seam: 'blend',        // none | blend | mirror
+    feather: 20,          // percentage 0..45
+    showGhost: true,
+    // Preview
+    previewMode: 'repeat', // repeat | single
+    showSeamGrid: false,
+    previewScale: 1,       // pixels on screen relative to auto-fit
+    previewZoomFactor: 1,
+    previewPanX: 0,
+    previewPanY: 0,
+    // Source canvas camera
+    srcZoom: 1,
+    srcPanX: 0,
+    srcPanY: 0,
+    // Export
+    exportType: 'tile',
+    exportScale: '1024',
+    frameSel: false        // frame selected: drag it and its handles by hand (otherwise sliders only)
+  };
+
+  const t = (k) => (I18N[state.lang] && I18N[state.lang][k]) || I18N.en[k] || k;
+
+  // ==================== Source Image & Buffers ====================
+  let srcImage = null;       // HTMLCanvasElement (holds normalized bitmap pixels)
+  let srcImageData = null;   // Uint8ClampedArray for fast direct sampling
+  let srcW = 0, srcH = 0;
+  let srcName = 'pattern';
+
+  // Cached preview tile canvas
+  const tileCanvas = document.createElement('canvas');
+  const tileCtx = tileCanvas.getContext('2d');
+  let tileDirty = true;
+  let lastTileMeta = { tileW: 256, tileH: 256, nativeW: 256, nativeH: 256, exact: true, rows: 1, p: 0, q: 1 };
+
+  // DOM refs
+  const $ = (id) => document.getElementById(id);
+  const srcCanvas = $('srcCanvas');
+  const srcCtx = srcCanvas.getContext('2d');
+  const prevCanvas = $('prevCanvas');
+  const prevCtx = prevCanvas.getContext('2d');
+  const srcWrap = $('srcWrap');
+  const prevWrap = $('prevWrap');
+
+  // ==================== Math Helpers ====================
+  const SQRT3 = Math.sqrt(3);
+  const DEG = Math.PI / 180;
+
+  function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
+  function mod(a, b) { const m = a % b; return m < 0 ? m + b : m; }
+  function smoothCos(x) {
+    // x in [0, 1] -> [0, 1] smooth C1 raised cosine
+    const c = clamp(x, 0, 1);
+    return 0.5 - 0.5 * Math.cos(Math.PI * c);
+  }
+  function triWave(x) {
+    // Continuous triangle wave of period 2:
+    // [-0.5, 0.5] -> [-0.5, 0.5], [0.5, 1.5] -> [0.5, -0.5]
+    const m = mod(x + 0.5, 2); // [0, 2)
+    return (m <= 1 ? m : 2 - m) - 0.5;
+  }
+
+  function gcd(a, b) {
+    a = Math.abs(Math.round(a));
+    b = Math.abs(Math.round(b));
+    while (b) { const tmp = b; b = a % b; a = tmp; }
+    return a || 1;
+  }
+
+  // Nice exact periodic fractions for rhomboid
+  const SKEW_FRACTIONS = [
+    { p: -1, q: 2, label: '-1/2' },
+    { p: -2, q: 5, label: '-2/5' },
+    { p: -1, q: 3, label: '-1/3' },
+    { p: -1, q: 4, label: '-1/4' },
+    { p: -1, q: 5, label: '-1/5' },
+    { p: 1, q: 5, label: '1/5' },
+    { p: 1, q: 4, label: '1/4' },
+    { p: 1, q: 3, label: '1/3' },
+    { p: 2, q: 5, label: '2/5' },
+    { p: 1, q: 2, label: '1/2' }
+  ];
+
+  function bestFraction(val, maxQ = 6) {
+    if (Math.abs(val) < 0.04) return { p: 0, q: 1, exact: true };
+    let best = { p: 1, q: 3, err: Infinity };
+    for (let q = 1; q <= maxQ; q++) {
+      const p = Math.round(val * q);
+      if (p === 0) continue;
+      const err = Math.abs(val - p / q);
+      if (err < best.err - 1e-9 || (Math.abs(err - best.err) < 1e-9 && q < best.q)) {
+        const g = gcd(p, q);
+        best = { p: p / g, q: q / g, err };
+      }
+    }
+    return { p: best.p, q: best.q, exact: best.err < 0.008 };
+  }
+
+  function cubeRoundHex(qf, rf) {
+    const sf = -qf - rf;
+    let q = Math.round(qf);
+    let r = Math.round(rf);
+    const s = Math.round(sf);
+    const dq = Math.abs(q - qf);
+    const dr = Math.abs(r - rf);
+    const ds = Math.abs(s - sf);
+    if (dq > dr && dq > ds) q = -r - s;
+    else if (dr > ds) r = -q - s;
+    return [q, r];
+  }
+
+  // ==================== Shape Geometry Engine ====================
+  /**
+   * Computes complete geometry descriptor for current state:
+   * - poly: array of [x, y] vertices centered at selection origin (0, 0)
+   * - v1, v2: lattice vectors in local (unrotated) coordinates for ghost overlay
+   * - periodW, periodH: exact rectangular repeating tile dimensions (in source px scale)
+   * - exact: whether tile is 100% geometrically exact without slight rectification shear
+   * - rows: number of stacked rows in period (for rhomboid)
+   * - frac: {p, q} for rhomboid
+   */
+  function getShapeGeom(override) {
+    const st = override ? { ...state, ...override } : state;
+    const shape = st.shape;
+    const size = Math.max(16, st.size);
+    const seam = st.seam;
+
+    if (shape === 'square') {
+      const w = size, h = size;
+      const poly = [[-w/2, -h/2], [w/2, -h/2], [w/2, h/2], [-w/2, h/2]];
+      let v1 = [w, 0], v2 = [0, h];
+      let periodW = w, periodH = h;
+      if (seam === 'mirror') {
+        periodW = 2 * w; periodH = 2 * h;
+        v1 = [w, 0]; v2 = [0, h];
+      } else if (st.tiling === 'brick') {
+        v1 = [w, 0]; v2 = [w / 2, h];
+        periodW = w; periodH = 2 * h;
+      } else if (st.tiling === 'halfdrop') {
+        v1 = [w, h / 2]; v2 = [0, h];
+        periodW = 2 * w; periodH = h;
+      }
+      return { shape, w, h, poly, v1, v2, periodW, periodH, exact: true, rows: 1 };
+    }
+
+    if (shape === 'rectangle') {
+      const w = size;
+      const h = Math.max(16, size / st.aspect);
+      const poly = [[-w/2, -h/2], [w/2, -h/2], [w/2, h/2], [-w/2, h/2]];
+      let v1 = [w, 0], v2 = [0, h];
+      let periodW = w, periodH = h;
+      if (seam === 'mirror') {
+        periodW = 2 * w; periodH = 2 * h;
+      } else if (st.tiling === 'brick') {
+        v1 = [w, 0]; v2 = [w / 2, h];
+        periodW = w; periodH = 2 * h;
+      } else if (st.tiling === 'halfdrop') {
+        v1 = [w, h / 2]; v2 = [0, h];
+        periodW = 2 * w; periodH = h;
+      }
+      return { shape, w, h, poly, v1, v2, periodW, periodH, exact: true, rows: 1 };
+    }
+
+    if (shape === 'rhombus') {
+      // Equal side length = size; interior horizontal angle = st.angle (deg)
+      const rad = clamp(st.angle, 25, 155) * DEG;
+      const w = 2 * size * Math.cos(rad / 2);
+      const h = 2 * size * Math.sin(rad / 2);
+      const poly = [[0, -h/2], [w/2, 0], [0, h/2], [-w/2, 0]];
+      const v1 = [w/2, h/2];
+      const v2 = [w/2, -h/2];
+      const periodW = seam === 'mirror' ? 2 * w : w;
+      const periodH = seam === 'mirror' ? 2 * h : h;
+      return { shape, w, h, side: size, poly, v1, v2, periodW, periodH, exact: true, rows: 1 };
+    }
+
+    if (shape === 'rhomboid') {
+      const w = size;
+      const h = Math.max(16, size / st.aspect);
+      let rawSkew = clamp(st.skew, -0.65, 0.65);
+      let frac;
+      let exact = true;
+      if (st.snapPeriodic) {
+        // Pick nearest fraction from SKEW_FRACTIONS
+        let bestF = SKEW_FRACTIONS[7], bestD = Infinity;
+        for (const f of SKEW_FRACTIONS) {
+          const d = Math.abs(rawSkew - f.p / f.q);
+          if (d < bestD) { bestD = d; bestF = f; }
+        }
+        frac = bestF;
+        rawSkew = frac.p / frac.q;
+        exact = true;
+      } else {
+        frac = bestFraction(rawSkew, 6);
+        exact = frac.exact;
+      }
+      const sx = rawSkew * w;
+      const poly = [
+        [-w/2 + sx/2, -h/2],
+        [ w/2 + sx/2, -h/2],
+        [ w/2 - sx/2,  h/2],
+        [-w/2 - sx/2,  h/2]
+      ];
+      const effP = frac.p;
+      const effQ = frac.q;
+      const effSx = (effP / effQ) * w;
+      const v1 = [w, 0];
+      const v2 = [-effSx, h];
+      // For mirror mode, period needs both m and n shifts even -> (2*w, 2*q*h)
+      const periodW = seam === 'mirror' ? 2 * w : w;
+      const periodH = seam === 'mirror' ? 2 * effQ * h : effQ * h;
+      return {
+        shape, w, h, sx, effSx, frac: { p: effP, q: effQ },
+        poly, v1, v2, periodW, periodH, exact, rows: seam === 'mirror' ? 2 * effQ : effQ
+      };
+    }
+
+    if (shape === 'hexagon') {
+      const R = size;
+      const stretch = clamp(st.aspect, 0.45, 2.2);
+      const orient = st.orient === 'flat' ? 'flat' : 'pointy';
+      const poly = [];
+      let v1, v2, periodW, periodH, w, h;
+      if (orient === 'pointy') {
+        for (let k = 0; k < 6; k++) {
+          const a = (-90 + k * 60) * DEG;
+          poly.push([R * stretch * Math.cos(a), R * Math.sin(a)]);
+        }
+        w = SQRT3 * R * stretch;
+        h = 2 * R;
+        v1 = [w, 0];
+        v2 = [w / 2, 1.5 * R];
+        periodW = w;
+        periodH = 3 * R;
+      } else {
+        for (let k = 0; k < 6; k++) {
+          const a = (k * 60) * DEG;
+          poly.push([R * Math.cos(a), R * stretch * Math.sin(a)]);
+        }
+        w = 2 * R;
+        h = SQRT3 * R * stretch;
+        v1 = [1.5 * R, h / 2];
+        v2 = [0, h];
+        periodW = 3 * R;
+        periodH = h;
+      }
+      return { shape, R, stretch, orient, w, h, poly, v1, v2, periodW, periodH, exact: true, rows: 1 };
+    }
+
+    // Triangle
+    const s = size;
+    const hRatio = clamp(st.aspect, 0.45, 2.2);
+    const h = s * (SQRT3 / 2) * hRatio;
+    const tiling = st.tiling === 'rotate' || st.tiling === 'mirror' ? st.tiling : 'kaleidoscope';
+    const apexOff = tiling === 'rotate' ? clamp(st.apex, -0.5, 0.5) * s : 0;
+
+    // Centered at centroid for kaleidoscope, bbox center for rotate/mirror
+    const ay = tiling === 'kaleidoscope' ? (-2 * h / 3) : (-h / 2);
+    const by = tiling === 'kaleidoscope' ? (h / 3) : (h / 2);
+    const poly = [[apexOff, ay], [-s / 2, by], [s / 2, by]];
+
+    let v1, v2, periodW, periodH, exact = true, frac = { p: 0, q: 1 };
+    if (tiling === 'kaleidoscope') {
+      // 6 equilateral triangles form a flat-top hexagon of radius s, height 2h
+      v1 = [1.5 * s, h];
+      v2 = [0, 2 * h];
+      periodW = 3 * s;
+      periodH = 2 * h;
+    } else if (tiling === 'mirror') {
+      // Continuous mirror diamond lattice: period (2s, 4h)
+      v1 = [s / 2, h];
+      v2 = [s / 2, -h];
+      periodW = 2 * s;
+      periodH = 4 * h;
+    } else {
+      // Rotate 180° pair -> parallelogram with v1=(s,0), v2=(s/2 + apexOff, h)
+      const shiftRatio = 0.5 + clamp(st.apex, -0.5, 0.5);
+      frac = bestFraction(shiftRatio, 4);
+      exact = frac.exact;
+      v1 = [s, 0];
+      v2 = [(frac.p / frac.q) * s, h];
+      periodW = seam === 'mirror' ? 2 * s : s;
+      periodH = seam === 'mirror' ? 2 * frac.q * h : frac.q * h;
+    }
+    return {
+      shape, s, h, hRatio, apexOff, tiling, frac,
+      poly, v1, v2, periodW, periodH, exact, rows: frac.q
+    };
+  }
+
+  // ==================== Fast Bilinear Source Sampler ====================
+  // Uses reflected (mirror-repeat) boundary outside image so feather never hits black/empty edge
+  function reflectCoord(v, max) {
+    if (max <= 1) return 0;
+    const p = 2 * (max - 1);
+    const m = mod(v, p);
+    return m >= max - 1 ? p - m : m;
+  }
+
+  function sampleSourceRGBA(sx, sy, out) {
+    // Mirror-reflect coordinates outside image bounds for clean seamless edges
+    const x = reflectCoord(sx, srcW);
+    const y = reflectCoord(sy, srcH);
+    const x0 = x | 0;
+    const y0 = y | 0;
+    const x1 = x0 + 1 < srcW ? x0 + 1 : x0;
+    const y1 = y0 + 1 < srcH ? y0 + 1 : y0;
+    const fx = x - x0;
+    const fy = y - y0;
+    const w00 = (1 - fx) * (1 - fy);
+    const w10 = fx * (1 - fy);
+    const w01 = (1 - fx) * fy;
+    const w11 = fx * fy;
+    const i00 = (y0 * srcW + x0) << 2;
+    const i10 = (y0 * srcW + x1) << 2;
+    const i01 = (y1 * srcW + x0) << 2;
+    const i11 = (y1 * srcW + x1) << 2;
+    const d = srcImageData;
+    out[0] = d[i00] * w00 + d[i10] * w10 + d[i01] * w01 + d[i11] * w11;
+    out[1] = d[i00+1] * w00 + d[i10+1] * w10 + d[i01+1] * w01 + d[i11+1] * w11;
+    out[2] = d[i00+2] * w00 + d[i10+2] * w10 + d[i01+2] * w01 + d[i11+2] * w11;
+    out[3] = d[i00+3] * w00 + d[i10+3] * w10 + d[i01+3] * w01 + d[i11+3] * w11;
+  }
+
+  // ==================== Unified Seamless Tile Renderer ====================
+  /**
+   * Renders the seamless periodic rectangular tile onto `targetCanvas` at exact dimensions `outW x outH`.
+   * Mathematically guaranteed seamless along both X and Y wrapping boundaries!
+   */
+  function renderSeamlessTile(targetCanvas, outW, outH, geom) {
+    if (!srcImageData) return;
+    targetCanvas.width = outW;
+    targetCanvas.height = outH;
+    const ctx = targetCanvas.getContext('2d');
+    const imgData = ctx.createImageData(outW, outH);
+    const dst = imgData.data;
+
+    const rot = state.rot * DEG;
+    const cosR = Math.cos(rot);
+    const sinR = Math.sin(rot);
+    const cx = state.cx;
+    const cy = state.cy;
+
+    const scaleX = geom.periodW / outW;
+    const scaleY = geom.periodH / outH;
+    const featherFrac = state.seam === 'blend' ? clamp(state.feather, 0, 45) / 100 : 0;
+    const seamMode = state.seam;
+
+    const tmp = [0, 0, 0, 0];
+    const tmp2 = [0, 0, 0, 0];
+
+    function sampleLocal(u, v, out) {
+      const sx = cx + u * cosR - v * sinR;
+      const sy = cy + u * sinR + v * cosR;
+      sampleSourceRGBA(sx, sy, out);
+    }
+
+    // Helper: 2D unit-cell lattice blend on oblique coordinates (a, b) in [-0.5, 0.5]^2
+    // Evaluates 4 corner neighbors using separable raised-cosine weights so edges match 100%!
+    function sampleLatticeBlend(u, v, basisX1, basisY1, basisX2, basisY2, a, b, fA, fB, out) {
+      if (fA <= 0.002 && fB <= 0.002) {
+        sampleLocal(u, v, out);
+        return;
+      }
+      // Determine edge blend zone for a and b
+      // When a is in [0.5 - fA, 0.5], blend with a - 1; when in [-0.5, -0.5 + fA], blend with a + 1
+      let sa = 0, wa = 1;
+      if (fA > 0.002) {
+        if (a > 0.5 - fA) {
+          sa = -1;
+          wa = 0.5 + 0.5 * smoothCos((0.5 - a) / fA); // 0.5 at edge, 1 at interior
+        } else if (a < -0.5 + fA) {
+          sa = 1;
+          wa = 0.5 + 0.5 * smoothCos((a + 0.5) / fA);
+        }
+      }
+      let sb = 0, wb = 1;
+      if (fB > 0.002) {
+        if (b > 0.5 - fB) {
+          sb = -1;
+          wb = 0.5 + 0.5 * smoothCos((0.5 - b) / fB);
+        } else if (b < -0.5 + fB) {
+          sb = 1;
+          wb = 0.5 + 0.5 * smoothCos((b + 0.5) / fB);
+        }
+      }
+
+      if (sa === 0 && sb === 0) {
+        sampleLocal(u, v, out);
+        return;
+      }
+
+      // 2x2 separable normalized sum (weights always sum to exactly 1!)
+      let r = 0, g = 0, bl = 0, al = 0;
+      const w00 = wa * wb;
+      sampleLocal(u, v, tmp);
+      r += tmp[0] * w00; g += tmp[1] * w00; bl += tmp[2] * w00; al += tmp[3] * w00;
+
+      if (sa !== 0) {
+        const w10 = (1 - wa) * wb;
+        sampleLocal(u + sa * basisX1, v + sa * basisY1, tmp);
+        r += tmp[0] * w10; g += tmp[1] * w10; bl += tmp[2] * w10; al += tmp[3] * w10;
+      }
+      if (sb !== 0) {
+        const w01 = wa * (1 - wb);
+        sampleLocal(u + sb * basisX2, v + sb * basisY2, tmp);
+        r += tmp[0] * w01; g += tmp[1] * w01; bl += tmp[2] * w01; al += tmp[3] * w01;
+      }
+      if (sa !== 0 && sb !== 0) {
+        const w11 = (1 - wa) * (1 - wb);
+        sampleLocal(u + sa * basisX1 + sb * basisX2, v + sa * basisY1 + sb * basisY2, tmp);
+        r += tmp[0] * w11; g += tmp[1] * w11; bl += tmp[2] * w11; al += tmp[3] * w11;
+      }
+      out[0] = r; out[1] = g; out[2] = bl; out[3] = al;
+    }
+
+    const shape = geom.shape;
+
+    // Precompute hexagon edge normals (perpendicular to flat edges!)
+    // Pointy-top vertices are at -90°+k*60°, so flat edge normals are at 0°, 60°, 120°, ...
+    const hexNormalsPointy = [
+      [1, 0], [0.5, SQRT3 / 2], [-0.5, SQRT3 / 2],
+      [-1, 0], [-0.5, -SQRT3 / 2], [0.5, -SQRT3 / 2]
+    ];
+    // Flat-top vertices are at k*60°, so flat edge normals are at 30°, 90°, 150°, ...
+    const hexNormalsFlat = [
+      [SQRT3 / 2, 0.5], [0, 1], [-SQRT3 / 2, 0.5],
+      [-SQRT3 / 2, -0.5], [0, -1], [SQRT3 / 2, -0.5]
+    ];
+
+    for (let py = 0; py < outH; py++) {
+      // Sample at pixel centers so periodic tiling wraps symmetrically with zero half-pixel drift
+      const ty = (py + 0.5) * scaleY;
+
+      for (let px = 0; px < outW; px++) {
+        const tx = (px + 0.5) * scaleX;
+        const idx = (py * outW + px) << 2;
+
+        if (shape === 'square' || shape === 'rectangle') {
+          const w = geom.w, h = geom.h;
+          if (seamMode === 'mirror') {
+            const a = triWave(tx / w - 0.5);
+            const b = triWave(ty / h - 0.5);
+            sampleLocal(a * w, b * h, tmp);
+          } else if (state.tiling === 'brick') {
+            // Exact brick lattice: v1=(w,0), v2=(0.5w, h)
+            // Compute continuous cell weights for nearest row + adjacent row so horizontal seams match identically
+            const row = Math.floor(ty / h);
+            const shift = (row & 1) ? 0.5 * w : 0;
+            const a = mod(tx - shift, w) / w - 0.5;
+            const b = mod(ty, h) / h - 0.5;
+            if (featherFrac <= 0.002) {
+              sampleLocal(a * w, b * h, tmp);
+            } else {
+              // Blend horizontally within current row, and vertically across adjacent brick row (shifted by ±0.5w)
+              const f = featherFrac;
+              const tmpRow = [0, 0, 0, 0];
+              const tmpRow2 = [0, 0, 0, 0];
+              const sampleBrickRow = (rIdx, bv, out) => {
+                const shR = (rIdx & 1) ? 0.5 * w : 0;
+                const av = mod(tx - shR, w) / w - 0.5;
+                sampleLatticeBlend(av * w, bv * h, w, 0, 0, 0, av, 0, f, 0, out);
+              };
+              let sb = 0, wb = 1;
+              if (b > 0.5 - f) { sb = 1; wb = 0.5 + 0.5 * smoothCos((0.5 - b) / f); }
+              else if (b < -0.5 + f) { sb = -1; wb = 0.5 + 0.5 * smoothCos((b + 0.5) / f); }
+              sampleBrickRow(row, b, tmpRow);
+              if (sb !== 0) {
+                sampleBrickRow(row + sb, b - sb, tmpRow2);
+                const wi = 1 - wb;
+                tmp[0] = tmpRow[0] * wb + tmpRow2[0] * wi;
+                tmp[1] = tmpRow[1] * wb + tmpRow2[1] * wi;
+                tmp[2] = tmpRow[2] * wb + tmpRow2[2] * wi;
+                tmp[3] = tmpRow[3] * wb + tmpRow2[3] * wi;
+              } else {
+                tmp[0] = tmpRow[0]; tmp[1] = tmpRow[1]; tmp[2] = tmpRow[2]; tmp[3] = tmpRow[3];
+              }
+            }
+          } else if (state.tiling === 'halfdrop') {
+            // Exact half-drop lattice: v1=(w, 0.5h), v2=(0, h)
+            const col = Math.floor(tx / w);
+            const shift = (col & 1) ? 0.5 * h : 0;
+            const a = mod(tx, w) / w - 0.5;
+            const b = mod(ty - shift, h) / h - 0.5;
+            if (featherFrac <= 0.002) {
+              sampleLocal(a * w, b * h, tmp);
+            } else {
+              const f = featherFrac;
+              const tmpCol = [0, 0, 0, 0];
+              const tmpCol2 = [0, 0, 0, 0];
+              const sampleDropCol = (cIdx, av, out) => {
+                const shC = (cIdx & 1) ? 0.5 * h : 0;
+                const bv = mod(ty - shC, h) / h - 0.5;
+                sampleLatticeBlend(av * w, bv * h, 0, 0, 0, h, 0, bv, 0, f, out);
+              };
+              let sa = 0, wa = 1;
+              if (a > 0.5 - f) { sa = 1; wa = 0.5 + 0.5 * smoothCos((0.5 - a) / f); }
+              else if (a < -0.5 + f) { sa = -1; wa = 0.5 + 0.5 * smoothCos((a + 0.5) / f); }
+              sampleDropCol(col, a, tmpCol);
+              if (sa !== 0) {
+                sampleDropCol(col + sa, a - sa, tmpCol2);
+                const wi = 1 - wa;
+                tmp[0] = tmpCol[0] * wa + tmpCol2[0] * wi;
+                tmp[1] = tmpCol[1] * wa + tmpCol2[1] * wi;
+                tmp[2] = tmpCol[2] * wa + tmpCol2[2] * wi;
+                tmp[3] = tmpCol[3] * wa + tmpCol2[3] * wi;
+              } else {
+                tmp[0] = tmpCol[0]; tmp[1] = tmpCol[1]; tmp[2] = tmpCol[2]; tmp[3] = tmpCol[3];
+              }
+            }
+          } else {
+            const a = mod(tx, w) / w - 0.5;
+            const b = mod(ty, h) / h - 0.5;
+            sampleLatticeBlend(a * w, b * h, w, 0, 0, h, a, b, featherFrac, featherFrac, tmp);
+          }
+        }
+        else if (shape === 'rhombus') {
+          const w = geom.w, h = geom.h;
+          // Oblique lattice coords: u = (a + b) * w/2, v = (a - b) * h/2
+          const A = tx / w + ty / h;
+          const B = tx / w - ty / h;
+          if (seamMode === 'mirror') {
+            const a = triWave(A);
+            const b = triWave(B);
+            sampleLocal((a + b) * w * 0.5, (a - b) * h * 0.5, tmp);
+          } else {
+            const a = mod(A + 0.5, 1) - 0.5;
+            const b = mod(B + 0.5, 1) - 0.5;
+            const u = (a + b) * w * 0.5;
+            const v = (a - b) * h * 0.5;
+            sampleLatticeBlend(u, v, w * 0.5, h * 0.5, w * 0.5, -h * 0.5, a, b, featherFrac, featherFrac, tmp);
+          }
+        }
+        else if (shape === 'rhomboid') {
+          const w = geom.w, h = geom.h, sx = geom.effSx;
+          // Lattice: v1 = (w, 0), v2 = (-sx, h)
+          const B = ty / h;
+          const A = (tx + B * sx) / w;
+          if (seamMode === 'mirror') {
+            const a = triWave(A);
+            const b = triWave(B);
+            const u = a * w - b * sx;
+            const v = b * h;
+            sampleLocal(u, v, tmp);
+          } else {
+            const a = mod(A + 0.5, 1) - 0.5;
+            const b = mod(B + 0.5, 1) - 0.5;
+            const u = a * w - b * sx;
+            const v = b * h;
+            sampleLatticeBlend(u, v, w, 0, -sx, h, a, b, featherFrac, featherFrac, tmp);
+          }
+        }
+        else if (shape === 'hexagon') {
+          const R = geom.R;
+          const stretch = geom.stretch;
+          const isPointy = geom.orient === 'pointy';
+          // Unstretch into regular hexagon space
+          const ux = isPointy ? tx / stretch : tx;
+          const uy = isPointy ? ty : ty / stretch;
+
+          let qf, rf;
+          if (isPointy) {
+            qf = (SQRT3 / 3 * ux - uy / 3) / R;
+            rf = (2 / 3 * uy) / R;
+          } else {
+            qf = (2 / 3 * ux) / R;
+            rf = (-ux / 3 + SQRT3 / 3 * uy) / R;
+          }
+          const [rq, rr] = cubeRoundHex(qf, rf);
+          const hx = isPointy ? R * SQRT3 * (rq + rr * 0.5) : R * 1.5 * rq;
+          const hy = isPointy ? R * 1.5 * rr : R * SQRT3 * (rr + rq * 0.5);
+          // Local regular-hex offset
+          let dx = ux - hx;
+          let dy = uy - hy;
+
+          if (seamMode === 'mirror') {
+            // 6-fold dihedral kaleidoscope (D6): fold angle into [0, 30°]
+            const rad = Math.hypot(dx, dy);
+            let ang = Math.atan2(dy, dx);
+            if (!isPointy) ang += Math.PI / 6;
+            const sector = Math.PI / 3; // 60°
+            let m = mod(ang, sector);
+            if (m > sector * 0.5) m = sector - m; // mirror across 30°
+            if (!isPointy) m -= Math.PI / 6;
+            const fx = rad * Math.cos(m);
+            const fy = rad * Math.sin(m);
+            sampleLocal(isPointy ? fx * stretch : fx, isPointy ? fy : fy * stretch, tmp);
+          } else if (featherFrac > 0.002) {
+            // Exact C1 partition-of-unity Voronoi blending across all 6 edges AND 3-way vertices!
+            // Cell weight depends solely on signed distance phi(p - c_j) to cell j's boundary,
+            // guaranteeing identical weights from either side of every edge or corner.
+            const inrad = R * SQRT3 * 0.5;
+            const fDist = inrad * featherFrac * 0.95;
+            const normals = isPointy ? hexNormalsPointy : hexNormalsFlat;
+            const hexPhi = (ox, oy) => {
+              let m = -Infinity;
+              for (let k = 0; k < 6; k++) {
+                const d = Math.abs(ox * normals[k][0] + oy * normals[k][1]) - inrad;
+                if (d > m) m = d;
+              }
+              return m;
+            };
+            const phi0 = hexPhi(dx, dy);
+            if (phi0 <= -fDist) {
+              sampleLocal(isPointy ? dx * stretch : dx, isPointy ? dy : dy * stretch, tmp);
+            } else {
+              let sumW = 0, r = 0, g = 0, bl = 0, al = 0;
+              // Center cell (j = -1) plus 6 adjacent hex centers
+              const w0 = smoothCos((fDist - phi0) / (2 * fDist));
+              if (w0 > 0) {
+                sampleLocal(isPointy ? dx * stretch : dx, isPointy ? dy : dy * stretch, tmp2);
+                r += tmp2[0] * w0; g += tmp2[1] * w0; bl += tmp2[2] * w0; al += tmp2[3] * w0;
+                sumW += w0;
+              }
+              for (let k = 0; k < 6; k++) {
+                const nx = normals[k][0], ny = normals[k][1];
+                const ox = dx - nx * 2 * inrad;
+                const oy = dy - ny * 2 * inrad;
+                const ph = hexPhi(ox, oy);
+                if (ph < fDist) {
+                  const wk = smoothCos((fDist - ph) / (2 * fDist));
+                  if (wk > 0) {
+                    sampleLocal(isPointy ? ox * stretch : ox, isPointy ? oy : oy * stretch, tmp2);
+                    r += tmp2[0] * wk; g += tmp2[1] * wk; bl += tmp2[2] * wk; al += tmp2[3] * wk;
+                    sumW += wk;
+                  }
+                }
+              }
+              const inv = 1 / sumW;
+              tmp[0] = r * inv; tmp[1] = g * inv; tmp[2] = bl * inv; tmp[3] = al * inv;
+            }
+          } else {
+            sampleLocal(isPointy ? dx * stretch : dx, isPointy ? dy : dy * stretch, tmp);
+          }
+        }
+        else if (shape === 'triangle') {
+          const s = geom.s;
+          const h = geom.h;
+          const hRatio = geom.hRatio;
+
+          if (geom.tiling === 'kaleidoscope') {
+            // Flat-top hexagon lattice of radius s composed of 6 alternating mirrored equilateral triangles
+            const R = s;
+            const ux = tx;
+            const uy = ty / hRatio; // normalize to equilateral height (√3/2 * s)
+            const qf = (2 / 3 * ux) / R;
+            const rf = (-ux / 3 + SQRT3 / 3 * uy) / R;
+            const [rq, rr] = cubeRoundHex(qf, rf);
+            const hx = R * 1.5 * rq;
+            const hy = R * SQRT3 * (rr + rq * 0.5);
+            const dx = ux - hx;
+            const dy = uy - hy;
+
+            // Wedge k in 0..5, where wedge 0 spans [60°, 120°] (pointing straight down)
+            let ang = Math.atan2(dy, dx); // [-π, π]
+            let shifted = mod(ang - Math.PI / 3, 2 * Math.PI); // [0, 2π)
+            const wedge = Math.floor(shifted / (Math.PI / 3)) % 6; // 0..5
+            const centerAng = Math.PI / 3 + (wedge + 0.5) * (Math.PI / 3);
+            // Rotate point so wedge center angle maps to +90° (+Y axis)
+            const da = Math.PI / 2 - centerAng;
+            const cA = Math.cos(da), sA = Math.sin(da);
+            let wx = dx * cA - dy * sA;
+            let wy = dx * sA + dy * cA;
+            if (wedge & 1) wx = -wx; // odd wedges mirror horizontally -> mathematically seamless everywhere!
+            // Map to source triangle (apex at 0, -2h/3; base at +h/3)
+            const u = wx;
+            const v = (wy - SQRT3 * s / 3) * hRatio;
+            sampleLocal(u, v, tmp);
+          }
+          else if (geom.tiling === 'mirror') {
+            // Continuous rhombus triangle-wave mirror + vertical base fold (100% seamless!)
+            const A = tx / s + ty / (2 * h);
+            const B = tx / s - ty / (2 * h);
+            const a = triWave(A);
+            const b = triWave(B);
+            const rx = (a + b) * s * 0.5;
+            const ry = (a - b) * h; // [-h, h]
+            // Fold bottom triangle across base y=0 so both halves mirror upright triangle
+            const u = rx;
+            const v = h * 0.5 - Math.abs(ry);
+            sampleLocal(u, v, tmp);
+          }
+          else {
+            // 180° Rotate Pair -> exact parallelogram with v1=(s,0), v2=(shift, h)
+            const shift = (geom.frac.p / geom.frac.q) * s;
+            const B = ty / h;
+            const A = (tx - B * shift) / s;
+            const sc = mod(A, 1); // [0, 1)
+            const tc = mod(B, 1); // [0, 1)
+
+            // Wait: in upright triangle: B=(0,0) -> (-s/2, h/2), C=(1,0) -> (s/2, h/2), A=(0,1) -> (shift-s/2, -h/2)
+            // Note: sample in local coords using apexOff = shift - s/2
+            const sh = shift;
+            function triToUV(sc0, tc0) {
+              return [
+                -s * 0.5 + sc0 * s + tc0 * sh,
+                 h * 0.5 - tc0 * h
+              ];
+            }
+
+            if (seamMode === 'mirror') {
+              // Continuous triangle-wave mirror across parallelogram lattice (exact period 2s × 2qh)
+              // Reflect across diagonal a+b=1 using (1-b, 1-a), which is exact identity along a+b=1!
+              const a = triWave(A - 0.5) + 0.5; // [0, 1]
+              const b = triWave(B - 0.5) + 0.5; // [0, 1]
+              const [uu, vv] = (a + b <= 1) ? triToUV(a, b) : triToUV(1 - b, 1 - a);
+              sampleLocal(uu, vv, tmp);
+            } else if (featherFrac > 0.002) {
+              // Exact symmetric barycentric partition-of-unity across ALL 3 triangle edges!
+              // In canonical upright triangle coords (p, q) with p>=0, q>=0, p+q<=1:
+              //   edge 0 (p=0, left): neighbor 180° around midpoint is (-p, 1-q)
+              //   edge 1 (q=0, base): neighbor 180° around midpoint is (1-p, -q)
+              //   edge 2 (p+q=1, right): neighbor 180° around midpoint is (1-p, 1-q)
+              const inLower = (sc + tc <= 1);
+              const p0 = inLower ? sc : 1 - sc;
+              const q0 = inLower ? tc : 1 - tc;
+              const l0 = p0, l1 = q0, l2 = 1 - p0 - q0;
+              const fB = featherFrac * 0.65;
+              const triPhi = (pp, qq) => Math.max(-pp, -qq, pp + qq - 1);
+
+              const phMain = triPhi(p0, q0);
+              if (phMain <= -fB) {
+                const [uMain, vMain] = triToUV(p0, q0);
+                sampleLocal(uMain, vMain, tmp);
+              } else {
+                // Collect main triangle + adjacent triangles across close edges (symmetric at corners!)
+                const cands = [[p0, q0, phMain]];
+                if (l0 < fB) cands.push([-p0, 1 - q0, triPhi(-p0, 1 - q0)]);
+                if (l1 < fB) cands.push([1 - p0, -q0, triPhi(1 - p0, -q0)]);
+                if (l2 < fB) cands.push([1 - p0, 1 - q0, triPhi(1 - p0, 1 - q0)]);
+                // Also include vertex-adjacent neighbors when very close to a vertex
+                if (l0 < fB && l1 < fB) {
+                  cands.push([p0 - 1, q0, triPhi(p0 - 1, q0)]);
+                  cands.push([p0, q0 - 1, triPhi(p0, q0 - 1)]);
+                }
+                if (l0 < fB && l2 < fB) {
+                  cands.push([p0 - 1, q0, triPhi(p0 - 1, q0)]);
+                  cands.push([p0, q0 + 1, triPhi(p0, q0 + 1)]);
+                }
+                if (l1 < fB && l2 < fB) {
+                  cands.push([p0 + 1, q0, triPhi(p0 + 1, q0)]);
+                  cands.push([p0, q0 - 1, triPhi(p0, q0 - 1)]);
+                }
+
+                let sumW = 0, r = 0, g = 0, bl = 0, al = 0;
+                for (let i = 0; i < cands.length; i++) {
+                  const [cp, cq, cph] = cands[i];
+                  if (cph < fB) {
+                    const wk = smoothCos((fB - cph) / (2 * fB));
+                    if (wk > 0) {
+                      const [uu, vv] = triToUV(cp, cq);
+                      sampleLocal(uu, vv, tmp2);
+                      r += tmp2[0] * wk; g += tmp2[1] * wk; bl += tmp2[2] * wk; al += tmp2[3] * wk;
+                      sumW += wk;
+                    }
+                  }
+                }
+                const inv = 1 / sumW;
+                tmp[0] = r * inv; tmp[1] = g * inv; tmp[2] = bl * inv; tmp[3] = al * inv;
+              }
+            } else {
+              const [uu, vv] = (sc + tc <= 1) ? triToUV(sc, tc) : triToUV(1 - sc, 1 - tc);
+              sampleLocal(uu, vv, tmp);
+            }
+          }
+        }
+
+        dst[idx]     = tmp[0];
+        dst[idx + 1] = tmp[1];
+        dst[idx + 2] = tmp[2];
+        dst[idx + 3] = tmp[3];
+      }
+    }
+
+    ctx.putImageData(imgData, 0, 0);
+  }
+
+  // Renders single cutout polygon motif with transparent background for export option
+  function renderSingleMotif(targetCanvas, geom, targetMaxDim) {
+    const poly = geom.poly;
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (const [x, y] of poly) {
+      if (x < minX) minX = x; if (x > maxX) maxX = x;
+      if (y < minY) minY = y; if (y > maxY) maxY = y;
+    }
+    const bw = maxX - minX, bh = maxY - minY;
+    const scale = targetMaxDim ? (targetMaxDim / Math.max(bw, bh)) : 1;
+    const outW = Math.max(16, Math.round(bw * scale));
+    const outH = Math.max(16, Math.round(bh * scale));
+
+    targetCanvas.width = outW;
+    targetCanvas.height = outH;
+    const ctx = targetCanvas.getContext('2d');
+    ctx.clearRect(0, 0, outW, outH);
+
+    ctx.save();
+    ctx.beginPath();
+    poly.forEach(([x, y], i) => {
+      const px = (x - minX) * scale;
+      const py = (y - minY) * scale;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    });
+    ctx.closePath();
+    ctx.clip();
+
+    // Draw rotated source image mapped to motif coordinates
+    ctx.translate(-minX * scale, -minY * scale);
+    ctx.scale(scale, scale);
+    ctx.rotate(-state.rot * DEG);
+    ctx.drawImage(srcImage, -state.cx, -state.cy);
+    ctx.restore();
+  }
+
+  // ==================== Preview Tile Update ====================
+  function ensureTileFresh() {
+    if (!tileDirty || !srcImageData) return;
+    const geom = getShapeGeom();
+    const nativeW = Math.max(16, Math.round(geom.periodW));
+    const nativeH = Math.max(16, Math.round(geom.periodH));
+    // Fast responsive preview cap (max 512px longest side)
+    const maxPreview = 480;
+    const k = Math.min(1, maxPreview / Math.max(nativeW, nativeH));
+    const outW = Math.max(24, Math.round(nativeW * k));
+    const outH = Math.max(24, Math.round(nativeH * k));
+
+    renderSeamlessTile(tileCanvas, outW, outH, geom);
+    lastTileMeta = {
+      tileW: outW,
+      tileH: outH,
+      nativeW,
+      nativeH,
+      exact: geom.exact,
+      rows: geom.rows,
+      frac: geom.frac
+    };
+    tileDirty = false;
+    updateExportBadge(geom);
+  }
+
+  function computeExportDims(geom) {
+    const type = state.exportType;
+    const res = state.exportScale;
+    let baseW, baseH;
+    if (type === 'motif') {
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (const [x, y] of geom.poly) {
+        if (x < minX) minX = x; if (x > maxX) maxX = x;
+        if (y < minY) minY = y; if (y > maxY) maxY = y;
+      }
+      baseW = maxX - minX;
+      baseH = maxY - minY;
+    } else {
+      baseW = geom.periodW;
+      baseH = geom.periodH;
+    }
+    const mult = type === 'sheet2' ? 2 : type === 'sheet3' ? 3 : 1;
+    let tileW = Math.max(16, Math.round(baseW));
+    let tileH = Math.max(16, Math.round(baseH));
+    if (res !== 'native') {
+      const target = parseInt(res, 10);
+      const scale = target / (Math.max(baseW, baseH) * mult);
+      tileW = Math.max(16, Math.round(baseW * scale));
+      tileH = Math.max(16, Math.round(baseH * scale));
+    }
+    return { tileW, tileH, totalW: tileW * mult, totalH: tileH * mult, mult };
+  }
+
+  function updateExportBadge(geom) {
+    const g = geom || getShapeGeom();
+    const { totalW, totalH } = computeExportDims(g);
+    $('tileDimText').textContent = `${totalW} × ${totalH} px`;
+    const badge = $('tileMetaBadge');
+    const exactEl = $('tileExactText');
+    if (state.exportType === 'motif') {
+      badge.classList.remove('warn');
+      exactEl.textContent = t('motifSuffix');
+    } else if (g.exact) {
+      badge.classList.remove('warn');
+      exactEl.textContent = g.rows > 1 ? `${t('exactSeamless')} (${g.rows} ${t('rowsUnit')})` : t('exactSeamless');
+    } else {
+      badge.classList.add('warn');
+      exactEl.textContent = `${t('rectifiedSeamless')} (${g.rows} ${t('rowsUnit')})`;
+    }
+    $('prevStatusText').textContent = `${t('panePreview')} · ${Math.round(g.periodW)}×${Math.round(g.periodH)} px`;
+  }
+
+  // ==================== Source Canvas Rendering & Handles ====================
+  function fitSourceView() {
+    if (!srcW || !srcH) return;
+    const rect = srcWrap.getBoundingClientRect();
+    const pad = 28;
+    const z = Math.min((rect.width - pad * 2) / srcW, (rect.height - pad * 2) / srcH);
+    state.srcZoom = clamp(z, 0.08, 12);
+    state.srcPanX = 0;
+    state.srcPanY = 0;
+    $('srcZoomLabel').textContent = `${Math.round(state.srcZoom * 100)}%`;
+  }
+
+  function srcImgToScreen(ix, iy) {
+    const rect = srcWrap.getBoundingClientRect();
+    return [
+      rect.width / 2 + state.srcPanX + (ix - srcW / 2) * state.srcZoom,
+      rect.height / 2 + state.srcPanY + (iy - srcH / 2) * state.srcZoom
+    ];
+  }
+
+  function screenToSrcImg(sx, sy) {
+    const rect = srcWrap.getBoundingClientRect();
+    return [
+      (sx - rect.width / 2 - state.srcPanX) / state.srcZoom + srcW / 2,
+      (sy - rect.height / 2 - state.srcPanY) / state.srcZoom + srcH / 2
+    ];
+  }
+
+  function localToSrcImg(lx, ly) {
+    const r = state.rot * DEG;
+    const c = Math.cos(r), s = Math.sin(r);
+    return [state.cx + lx * c - ly * s, state.cy + lx * s + ly * c];
+  }
+
+  function srcImgToLocal(ix, iy) {
+    const dx = ix - state.cx;
+    const dy = iy - state.cy;
+    const r = -state.rot * DEG;
+    const c = Math.cos(r), s = Math.sin(r);
+    return [dx * c - dy * s, dx * s + dy * c];
+  }
+
+  function getFrameHandles(geom) {
+    const handles = [];
+    // Primary corner/vertex resize handle
+    let minY = Infinity, maxX = -Infinity, minX = Infinity, maxY = -Infinity;
+    for (const [x, y] of geom.poly) {
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+    }
+
+    // Rotation handle above top edge
+    const rotLocal = [0, minY - 28 / state.srcZoom];
+    handles.push({ id: 'rotate', local: rotLocal, kind: 'rot' });
+
+    if (geom.shape === 'square' || geom.shape === 'rectangle') {
+      handles.push({ id: 'size-br', local: [geom.w / 2, geom.h / 2], kind: 'corner' });
+      handles.push({ id: 'size-tl', local: [-geom.w / 2, -geom.h / 2], kind: 'corner' });
+      if (geom.shape === 'rectangle') {
+        handles.push({ id: 'width', local: [geom.w / 2, 0], kind: 'edge' });
+        handles.push({ id: 'height', local: [0, geom.h / 2], kind: 'edge' });
+      }
+    } else if (geom.shape === 'rhombus') {
+      handles.push({ id: 'rhom-e', local: [geom.w / 2, 0], kind: 'corner' });
+      handles.push({ id: 'rhom-n', local: [0, -geom.h / 2], kind: 'edge' });
+      handles.push({ id: 'rhom-s', local: [0, geom.h / 2], kind: 'edge' });
+    } else if (geom.shape === 'rhomboid') {
+      handles.push({ id: 'skew', local: [geom.sx / 2, -geom.h / 2], kind: 'skew' });
+      handles.push({ id: 'width', local: [geom.w / 2, 0], kind: 'edge' });
+      handles.push({ id: 'height', local: [0, geom.h / 2], kind: 'edge' });
+      handles.push({ id: 'size-br', local: geom.poly[2], kind: 'corner' });
+    } else if (geom.shape === 'hexagon') {
+      handles.push({ id: 'hex-r', local: geom.poly[0], kind: 'corner' });
+      handles.push({ id: 'hex-r2', local: geom.poly[3], kind: 'corner' });
+    } else if (geom.shape === 'triangle') {
+      handles.push({ id: 'tri-c', local: geom.poly[2], kind: 'corner' });
+      handles.push({ id: 'tri-a', local: geom.poly[0], kind: geom.tiling === 'rotate' ? 'skew' : 'edge' });
+    }
+
+    return handles.map((h) => {
+      const [ix, iy] = localToSrcImg(h.local[0], h.local[1]);
+      const [sx, sy] = srcImgToScreen(ix, iy);
+      return { ...h, ix, iy, sx, sy };
+    });
+  }
+
+  function pointInPoly(px, py, poly) {
+    let inside = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const xi = poly[i][0], yi = poly[i][1];
+      const xj = poly[j][0], yj = poly[j][1];
+      if (((yi > py) !== (yj > py)) && (px < (xj - xi) * (py - yi) / (yj - yi + 1e-9) + xi)) {
+        inside = !inside;
+      }
+    }
+    return inside;
+  }
+
+  function drawSourceCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = srcWrap.getBoundingClientRect();
+    const cw = Math.max(1, Math.floor(rect.width));
+    const ch = Math.max(1, Math.floor(rect.height));
+    if (srcCanvas.width !== Math.floor(cw * dpr) || srcCanvas.height !== Math.floor(ch * dpr)) {
+      srcCanvas.width = Math.floor(cw * dpr);
+      srcCanvas.height = Math.floor(ch * dpr);
+    }
+    srcCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    srcCtx.clearRect(0, 0, cw, ch);
+
+    if (!srcImage) return;
+
+    const geom = getShapeGeom();
+
+    // Draw source bitmap
+    srcCtx.save();
+    srcCtx.translate(cw / 2 + state.srcPanX, ch / 2 + state.srcPanY);
+    srcCtx.scale(state.srcZoom, state.srcZoom);
+    srcCtx.translate(-srcW / 2, -srcH / 2);
+
+    // Subtle shadow behind image
+    srcCtx.shadowColor = 'rgba(0,0,0,0.45)';
+    srcCtx.shadowBlur = 18 / state.srcZoom;
+    srcCtx.drawImage(srcImage, 0, 0);
+    srcCtx.shadowBlur = 0;
+
+    // Dim area outside selection polygon using evenodd rule
+    srcCtx.save();
+    srcCtx.beginPath();
+    srcCtx.rect(-srcW * 2, -srcH * 2, srcW * 5, srcH * 5);
+    srcCtx.translate(state.cx, state.cy);
+    srcCtx.rotate(state.rot * DEG);
+    geom.poly.forEach(([x, y], i) => i === 0 ? srcCtx.moveTo(x, y) : srcCtx.lineTo(x, y));
+    srcCtx.closePath();
+    srcCtx.fillStyle = 'rgba(10, 12, 18, 0.48)';
+    srcCtx.fill('evenodd');
+    srcCtx.restore();
+
+    // Optional ghost neighbor tiling outlines
+    if (state.showGhost) {
+      srcCtx.save();
+      srcCtx.translate(state.cx, state.cy);
+      srcCtx.rotate(state.rot * DEG);
+      srcCtx.strokeStyle = 'rgba(129, 140, 248, 0.34)';
+      srcCtx.lineWidth = 1 / state.srcZoom;
+      srcCtx.setLineDash([4 / state.srcZoom, 4 / state.srcZoom]);
+      const [v1x, v1y] = geom.v1;
+      const [v2x, v2y] = geom.v2;
+      for (let m = -1; m <= 1; m++) {
+        for (let n = -1; n <= 1; n++) {
+          if (m === 0 && n === 0) continue;
+          const ox = m * v1x + n * v2x;
+          const oy = m * v1y + n * v2y;
+          srcCtx.beginPath();
+          geom.poly.forEach(([x, y], i) => i === 0 ? srcCtx.moveTo(x + ox, y + oy) : srcCtx.lineTo(x + ox, y + oy));
+          srcCtx.closePath();
+          srcCtx.stroke();
+        }
+      }
+      srcCtx.setLineDash([]);
+      srcCtx.restore();
+    }
+
+    // Active selection outline + feather inner indicator
+    srcCtx.save();
+    srcCtx.translate(state.cx, state.cy);
+    srcCtx.rotate(state.rot * DEG);
+
+    // Center crosshair
+    const chLen = 7 / state.srcZoom;
+    srcCtx.strokeStyle = 'rgba(255,255,255,0.65)';
+    srcCtx.lineWidth = 1 / state.srcZoom;
+    srcCtx.beginPath();
+    srcCtx.moveTo(-chLen, 0); srcCtx.lineTo(chLen, 0);
+    srcCtx.moveTo(0, -chLen); srcCtx.lineTo(0, chLen);
+    srcCtx.stroke();
+
+    // Inner feather guide when blend mode active
+    if (state.seam === 'blend' && state.feather > 0 && !(geom.shape === 'triangle' && (geom.tiling === 'kaleidoscope' || geom.tiling === 'mirror'))) {
+      const f = 1 - clamp(state.feather, 0, 45) / 100 * 0.85;
+      srcCtx.beginPath();
+      geom.poly.forEach(([x, y], i) => i === 0 ? srcCtx.moveTo(x * f, y * f) : srcCtx.lineTo(x * f, y * f));
+      srcCtx.closePath();
+      srcCtx.strokeStyle = 'rgba(34, 211, 238, 0.55)';
+      srcCtx.lineWidth = 1 / state.srcZoom;
+      srcCtx.setLineDash([3 / state.srcZoom, 3 / state.srcZoom]);
+      srcCtx.stroke();
+      srcCtx.setLineDash([]);
+    }
+
+    // Crisp outer stroke
+    srcCtx.beginPath();
+    geom.poly.forEach(([x, y], i) => i === 0 ? srcCtx.moveTo(x, y) : srcCtx.lineTo(x, y));
+    srcCtx.closePath();
+    srcCtx.strokeStyle = '#0f1116';
+    srcCtx.lineWidth = 3.5 / state.srcZoom;
+    srcCtx.stroke();
+    srcCtx.strokeStyle = state.frameSel ? '#facc15' : 'rgba(129, 140, 248, 0.55)';
+    srcCtx.lineWidth = (state.frameSel ? 2.4 : 2) / state.srcZoom;
+    srcCtx.stroke();
+    srcCtx.restore();
+
+    srcCtx.restore(); // end image transform
+    // Handles: bright yellow and usable when the frame is selected, dim otherwise
+    srcCtx.save();
+    srcCtx.globalAlpha = state.frameSel ? 1 : 0.3;
+
+    // Draw screen-space handles (always crisp fixed size!)
+    const handles = getFrameHandles(geom);
+    let minY = Infinity;
+    for (const [, y] of geom.poly) if (y < minY) minY = y;
+    const [topIx, topIy] = localToSrcImg(0, minY);
+    const [topSx, topSy] = srcImgToScreen(topIx, topIy);
+    const rotH = handles.find((h) => h.kind === 'rot');
+    if (rotH) {
+      srcCtx.strokeStyle = state.frameSel ? '#facc15' : 'rgba(129, 140, 248, 0.85)';
+      srcCtx.lineWidth = 1.5;
+      srcCtx.beginPath();
+      srcCtx.moveTo(topSx, topSy);
+      srcCtx.lineTo(rotH.sx, rotH.sy);
+      srcCtx.stroke();
+    }
+
+    for (const h of handles) {
+      srcCtx.beginPath();
+      if (h.kind === 'rot') {
+        srcCtx.arc(h.sx, h.sy, 6.5, 0, Math.PI * 2);
+        srcCtx.fillStyle = '#171a22';
+        srcCtx.fill();
+        srcCtx.lineWidth = 2;
+        srcCtx.strokeStyle = state.frameSel ? '#facc15' : '#22d3ee';
+        srcCtx.stroke();
+      } else if (h.kind === 'skew') {
+        srcCtx.save();
+        srcCtx.translate(h.sx, h.sy);
+        srcCtx.rotate(Math.PI / 4);
+        srcCtx.rect(-5, -5, 10, 10);
+        srcCtx.fillStyle = '#f59e0b';
+        srcCtx.fill();
+        srcCtx.lineWidth = 1.8;
+        srcCtx.strokeStyle = '#0f1116';
+        srcCtx.stroke();
+        srcCtx.restore();
+      } else if (h.kind === 'edge') {
+        srcCtx.arc(h.sx, h.sy, 5, 0, Math.PI * 2);
+        srcCtx.fillStyle = '#ffffff';
+        srcCtx.fill();
+        srcCtx.lineWidth = 2;
+        srcCtx.strokeStyle = state.frameSel ? '#facc15' : '#6366f1';
+        srcCtx.stroke();
+      } else {
+        srcCtx.rect(h.sx - 5, h.sy - 5, 10, 10);
+        srcCtx.fillStyle = '#ffffff';
+        srcCtx.fill();
+        srcCtx.lineWidth = 2;
+        srcCtx.strokeStyle = state.frameSel ? '#facc15' : '#6366f1';
+        srcCtx.stroke();
+      }
+    }
+    srcCtx.restore();
+  }
+
+  // ==================== Preview Canvas Rendering ====================
+  function drawPreviewCanvas() {
+    ensureTileFresh();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = prevWrap.getBoundingClientRect();
+    const cw = Math.max(1, Math.floor(rect.width));
+    const ch = Math.max(1, Math.floor(rect.height));
+    if (prevCanvas.width !== Math.floor(cw * dpr) || prevCanvas.height !== Math.floor(ch * dpr)) {
+      prevCanvas.width = Math.floor(cw * dpr);
+      prevCanvas.height = Math.floor(ch * dpr);
+    }
+    prevCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    prevCtx.clearRect(0, 0, cw, ch);
+
+    if (!srcImageData || !tileCanvas.width) return;
+
+    const tw = tileCanvas.width;
+    const th = tileCanvas.height;
+
+    if (state.previewMode === 'single') {
+      const pad = 28;
+      const fit = Math.min((cw - pad * 2) / tw, (ch - pad * 2) / th);
+      const dw = tw * fit;
+      const dh = th * fit;
+      const dx = (cw - dw) / 2;
+      const dy = (ch - dh) / 2;
+      prevCtx.save();
+      prevCtx.shadowColor = 'rgba(0,0,0,0.48)';
+      prevCtx.shadowBlur = 24;
+      prevCtx.drawImage(tileCanvas, dx, dy, dw, dh);
+      prevCtx.restore();
+      if (state.showSeamGrid) {
+        prevCtx.strokeStyle = 'rgba(16, 185, 129, 0.85)';
+        prevCtx.lineWidth = 1.5;
+        prevCtx.setLineDash([5, 4]);
+        prevCtx.strokeRect(dx, dy, dw, dh);
+        prevCtx.setLineDash([]);
+      }
+      $('prevZoomLabel').textContent = '1×';
+      return;
+    }
+
+    // Repeat mode: fit ~3 tiles across canvas scaled by previewZoomFactor
+    const baseFit = Math.min(cw / (tw * 3), ch / (th * 3));
+    const drawW = Math.max(24, tw * baseFit * state.previewZoomFactor);
+    const drawH = Math.max(24, th * baseFit * state.previewZoomFactor);
+
+    const startX = mod(state.previewPanX, drawW) - drawW;
+    const startY = mod(state.previewPanY, drawH) - drawH;
+
+    // Draw repeated tiles seamlessly (slight 0.5px overlap prevents subpixel anti-aliasing lines in browser canvas)
+    prevCtx.imageSmoothingEnabled = true;
+    for (let y = startY; y < ch; y += drawH) {
+      for (let x = startX; x < cw; x += drawW) {
+        const ix = Math.floor(x);
+        const iy = Math.floor(y);
+        const iw = Math.ceil(x + drawW) - ix;
+        const ih = Math.ceil(y + drawH) - iy;
+        prevCtx.drawImage(tileCanvas, ix, iy, iw, ih);
+      }
+    }
+
+    // Optional tile boundary grid overlay
+    if (state.showSeamGrid) {
+      prevCtx.strokeStyle = 'rgba(16, 185, 129, 0.75)';
+      prevCtx.lineWidth = 1;
+      prevCtx.setLineDash([5, 4]);
+      prevCtx.beginPath();
+      for (let x = startX; x < cw + drawW; x += drawW) {
+        prevCtx.moveTo(x, 0);
+        prevCtx.lineTo(x, ch);
+      }
+      for (let y = startY; y < ch + drawH; y += drawH) {
+        prevCtx.moveTo(0, y);
+        prevCtx.lineTo(cw, y);
+      }
+      prevCtx.stroke();
+      prevCtx.setLineDash([]);
+    }
+
+    const approxCols = (cw / drawW).toFixed(1).replace(/\.0$/, '');
+    $('prevZoomLabel').textContent = `${approxCols}×`;
+  }
+
+  let rafPending = false;
+  function scheduleRender(dirty = false) {
+    if (dirty) tileDirty = true;
+    if (rafPending) return;
+    rafPending = true;
+    requestAnimationFrame(() => {
+      rafPending = false;
+      drawSourceCanvas();
+      drawPreviewCanvas();
+    });
+  }
+
+  // ==================== Interactive Pointer Handling (Source) ====================
+  let drag = null;
+
+  srcWrap.addEventListener('pointerdown', (e) => {
+    if (!srcImage) return;
+    const rect = srcWrap.getBoundingClientRect();
+    const sx = e.clientX - rect.left;
+    const sy = e.clientY - rect.top;
+    const [ix, iy] = screenToSrcImg(sx, sy);
+
+    srcWrap.setPointerCapture(e.pointerId);
+
+    // Middle mouse or Space+drag or right-click -> pan
+    if (e.button === 1 || e.button === 2 || spaceHeld) {
+      drag = { mode: 'pan', startSx: sx, startSy: sy, startPanX: state.srcPanX, startPanY: state.srcPanY };
+      return;
+    }
+
+    const geom = getShapeGeom();
+    const handles = state.frameSel ? getFrameHandles(geom) : [];
+
+    // Hit test handles first
+    for (const h of handles) {
+      const dist = Math.hypot(sx - h.sx, sy - h.sy);
+      if (dist <= 13) {
+        drag = {
+          mode: 'handle',
+          handleId: h.id,
+          startIx: ix, startIy: iy,
+          startState: { ...state }
+        };
+        return;
+      }
+    }
+
+    // Hit test inside frame polygon -> move frame
+    const [lx, ly] = srcImgToLocal(ix, iy);
+    if (state.frameSel && pointInPoly(lx, ly, geom.poly)) {
+      drag = {
+        mode: 'move',
+        startIx: ix, startIy: iy,
+        startCx: state.cx, startCy: state.cy
+      };
+      return;
+    }
+
+    // Outside frame -> pan canvas smoothly
+    drag = { mode: 'pan', startSx: sx, startSy: sy, startPanX: state.srcPanX, startPanY: state.srcPanY };
+  });
+
+  srcWrap.addEventListener('pointermove', (e) => {
+    if (!srcImage) return;
+    const rect = srcWrap.getBoundingClientRect();
+    const sx = e.clientX - rect.left;
+    const sy = e.clientY - rect.top;
+
+    if (!drag) {
+      // Update cursor hint
+      const geom = getShapeGeom();
+      const handles = getFrameHandles(geom);
+      let cursor = 'grab';
+      for (const h of handles) {
+        if (Math.hypot(sx - h.sx, sy - h.sy) <= 13) {
+          cursor = h.kind === 'rot' ? 'crosshair' : h.kind === 'skew' ? 'ew-resize' : 'nwse-resize';
+          break;
+        }
+      }
+      if (cursor === 'grab') {
+        const [ix, iy] = screenToSrcImg(sx, sy);
+        const [lx, ly] = srcImgToLocal(ix, iy);
+        if (pointInPoly(lx, ly, geom.poly)) cursor = 'move';
+      }
+      srcWrap.style.cursor = spaceHeld ? 'grab' : cursor;
+      return;
+    }
+
+    if (drag.mode === 'pan') {
+      state.srcPanX = drag.startPanX + (sx - drag.startSx);
+      state.srcPanY = drag.startPanY + (sy - drag.startSy);
+      scheduleRender(false);
+      return;
+    }
+
+    const [ix, iy] = screenToSrcImg(sx, sy);
+
+    if (drag.mode === 'move') {
+      state.cx = drag.startCx + (ix - drag.startIx);
+      state.cy = drag.startCy + (iy - drag.startIy);
+      scheduleRender(true);
+      return;
+    }
+
+    if (drag.mode === 'handle') {
+      const id = drag.handleId;
+      const [lx, ly] = srcImgToLocal(ix, iy);
+      const maxSize = Math.max(srcW, srcH) * 1.5;
+
+      if (id === 'rotate') {
+        const ang = Math.atan2(iy - state.cy, ix - state.cx) / DEG + 90;
+        let deg = ((ang + 180) % 360 + 360) % 360 - 180;
+        if (e.shiftKey) deg = Math.round(deg / 15) * 15;
+        state.rot = Math.round(deg);
+      } else if (id === 'size-br' || id === 'size-tl') {
+        if (state.shape === 'square') {
+          state.size = clamp(Math.round(Math.max(Math.abs(lx), Math.abs(ly)) * 2), 24, maxSize);
+        } else {
+          const w = clamp(Math.abs(lx) * 2, 24, maxSize);
+          const h = clamp(Math.abs(ly) * 2, 24, maxSize);
+          state.size = Math.round(w);
+          state.aspect = clamp(w / h, 0.4, 2.5);
+        }
+      } else if (id === 'width') {
+        const curH = state.size / state.aspect;
+        const newW = clamp(Math.abs(lx) * 2, 24, maxSize);
+        state.size = Math.round(newW);
+        state.aspect = clamp(newW / curH, 0.4, 2.5);
+      } else if (id === 'height') {
+        const newH = clamp(Math.abs(ly) * 2, 24, maxSize);
+        state.aspect = clamp(state.size / newH, 0.4, 2.5);
+      } else if (id === 'rhom-e') {
+        const curH = 2 * state.size * Math.sin(state.angle * DEG / 2);
+        const newW = clamp(Math.abs(lx) * 2, 24, maxSize);
+        state.size = clamp(Math.round(Math.hypot(newW / 2, curH / 2)), 24, maxSize);
+        state.angle = clamp(Math.round(2 * Math.atan2(curH, newW) / DEG), 30, 150);
+      } else if (id === 'rhom-n' || id === 'rhom-s') {
+        const curW = 2 * state.size * Math.cos(state.angle * DEG / 2);
+        const newH = clamp(Math.abs(ly) * 2, 24, maxSize);
+        state.size = clamp(Math.round(Math.hypot(curW / 2, newH / 2)), 24, maxSize);
+        state.angle = clamp(Math.round(2 * Math.atan2(newH, curW) / DEG), 30, 150);
+      } else if (id === 'skew') {
+        const curW = Math.max(24, state.size);
+        state.skew = clamp((lx * 2) / curW, -0.65, 0.65);
+      } else if (id === 'hex-r' || id === 'hex-r2') {
+        const dist = Math.hypot(lx, ly);
+        state.size = clamp(Math.round(dist), 24, maxSize);
+      } else if (id === 'tri-c') {
+        state.size = clamp(Math.round(Math.abs(lx) * 2), 24, maxSize);
+      } else if (id === 'tri-a') {
+        if (state.tiling === 'rotate') {
+          state.apex = clamp(lx / Math.max(24, state.size), -0.5, 0.5);
+        } else {
+          const baseH = state.size * (SQRT3 / 2);
+          state.aspect = clamp(Math.abs(ly) * 1.5 / Math.max(16, baseH), 0.45, 2.2);
+        }
+      }
+
+      syncControlsFromState();
+      scheduleRender(true);
+    }
+  });
+
+  function endDrag() { drag = null; }
+  srcWrap.addEventListener('pointerup', endDrag);
+  srcWrap.addEventListener('pointercancel', endDrag);
+  srcWrap.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  srcWrap.addEventListener('wheel', (e) => {
+    if (!srcImage) return;
+    e.preventDefault();
+    const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
+    const rect = srcWrap.getBoundingClientRect();
+    const sx = e.clientX - rect.left;
+    const sy = e.clientY - rect.top;
+    const [ixBefore, iyBefore] = screenToSrcImg(sx, sy);
+    state.srcZoom = clamp(state.srcZoom * factor, 0.08, 16);
+    const [sxAfter, syAfter] = srcImgToScreen(ixBefore, iyBefore);
+    state.srcPanX += sx - sxAfter;
+    state.srcPanY += sy - syAfter;
+    $('srcZoomLabel').textContent = `${Math.round(state.srcZoom * 100)}%`;
+    scheduleRender(false);
+  }, { passive: false });
+
+  // Preview pan & zoom
+  let prevDrag = null;
+  prevWrap.addEventListener('pointerdown', (e) => {
+    if (state.previewMode !== 'repeat') return;
+    prevWrap.setPointerCapture(e.pointerId);
+    prevDrag = { x: e.clientX, y: e.clientY, px: state.previewPanX, py: state.previewPanY };
+    prevWrap.style.cursor = 'grabbing';
+  });
+  prevWrap.addEventListener('pointermove', (e) => {
+    if (!prevDrag) return;
+    state.previewPanX = prevDrag.px + (e.clientX - prevDrag.x);
+    state.previewPanY = prevDrag.py + (e.clientY - prevDrag.y);
+    scheduleRender(false);
+  });
+  prevWrap.addEventListener('pointerup', () => { prevDrag = null; prevWrap.style.cursor = 'grab'; });
+  prevWrap.addEventListener('pointercancel', () => { prevDrag = null; prevWrap.style.cursor = 'grab'; });
+  prevWrap.style.cursor = 'grab';
+
+  prevWrap.addEventListener('wheel', (e) => {
+    if (state.previewMode !== 'repeat') return;
+    e.preventDefault();
+    const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
+    state.previewZoomFactor = clamp(state.previewZoomFactor * factor, 0.3, 6);
+    scheduleRender(false);
+  }, { passive: false });
+
+  let spaceHeld = false;
+  window.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+    if (e.code === 'Space') { spaceHeld = true; }
+    const step = e.shiftKey ? 10 : 1;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); state.cx -= step; scheduleRender(true); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); state.cx += step; scheduleRender(true); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); state.cy -= step; scheduleRender(true); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); state.cy += step; scheduleRender(true); }
+    else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+      e.preventDefault();
+      exportPNG();
+    } else if (e.key.toLowerCase() === 'r') {
+      fitSourceView();
+      state.previewPanX = 0; state.previewPanY = 0; state.previewZoomFactor = 1;
+      scheduleRender(false);
+    }
+  });
+  window.addEventListener('keyup', (e) => { if (e.code === 'Space') spaceHeld = false; });
+
+  // ==================== Built-in Sample Texture Generator ====================
+  function generateSampleBitmap() {
+    const W = 900, H = 680;
+    const c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const ctx = c.getContext('2d');
+
+    // Warm rich organic backdrop gradient
+    const bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, '#1e3545');
+    bg.addColorStop(0.5, '#2b4f5a');
+    bg.addColorStop(1, '#3d2f44');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Deterministic pseudo-random for reproducible attractive sample
+    let seed = 4219;
+    const rand = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+
+    // Layered soft bokeh washes
+    const washColors = ['#e07a5f', '#f2cc8f', '#81b29a', '#68d3d8', '#c084fc', '#f4a261'];
+    for (let i = 0; i < 42; i++) {
+      const x = rand() * W, y = rand() * H;
+      const r = 60 + rand() * 140;
+      const col = washColors[i % washColors.length];
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, col + '52');
+      g.addColorStop(1, col + '00');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Fine ceramic / terrazzo / botanical shapes
+    for (let i = 0; i < 110; i++) {
+      const x = rand() * W, y = rand() * H;
+      const rad = 12 + rand() * 44;
+      const rot = rand() * Math.PI * 2;
+      const col = washColors[Math.floor(rand() * washColors.length)];
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.fillStyle = col + (i % 3 === 0 ? 'cc' : '77');
+      ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+      ctx.lineWidth = 1.5;
+
+      const kind = i % 4;
+      if (kind === 0) {
+        // Botanical leaf
+        ctx.beginPath();
+        ctx.moveTo(-rad, 0);
+        ctx.quadraticCurveTo(0, -rad * 0.65, rad, 0);
+        ctx.quadraticCurveTo(0, rad * 0.65, -rad, 0);
+        ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-rad * 0.85, 0); ctx.lineTo(rad * 0.85, 0); ctx.stroke();
+      } else if (kind === 1) {
+        // Concentric ring motif
+        ctx.beginPath(); ctx.arc(0, 0, rad * 0.55, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(0, 0, rad * 0.78, 0, Math.PI * 2); ctx.stroke();
+      } else if (kind === 2) {
+        // Diamond petal
+        ctx.beginPath();
+        ctx.moveTo(0, -rad * 0.7); ctx.lineTo(rad * 0.45, 0);
+        ctx.lineTo(0, rad * 0.7); ctx.lineTo(-rad * 0.45, 0);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      } else {
+        // Terrazzo pebble
+        const pts = 5 + (i % 3);
+        ctx.beginPath();
+        for (let k = 0; k < pts; k++) {
+          const a = (k / pts) * Math.PI * 2;
+          const rr = rad * (0.45 + rand() * 0.45);
+          k === 0 ? ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr) : ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+        }
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Crisp gold sparkle dots
+    for (let i = 0; i < 240; i++) {
+      ctx.fillStyle = `rgba(255, 245, 214, ${(0.18 + rand() * 0.55).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(rand() * W, rand() * H, 1 + rand() * 2.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    loadCanvasAsSource(c, 'sample-botanical');
+    showToast(t('sampleLoaded'));
+  }
+
+  function loadCanvasAsSource(canvas, name) {
+    srcImage = canvas;
+    srcW = canvas.width;
+    srcH = canvas.height;
+    srcName = name.replace(/\.[^.]+$/, '') || 'pattern';
+    const ctx = canvas.getContext('2d');
+    srcImageData = ctx.getImageData(0, 0, srcW, srcH).data;
+
+    // Reset selection to center nicely sized
+    const minDim = Math.min(srcW, srcH);
+    state.cx = srcW / 2;
+    state.cy = srcH / 2;
+    state.size = clamp(Math.round(minDim * 0.42), 48, 800);
+    const maxS = Math.max(800, Math.round(Math.max(srcW, srcH)));
+    $('sizeSlider').max = String(maxS);
+
+    $('dropOverlay').classList.add('hidden');
+    fitSourceView();
+    syncControlsFromState();
+    scheduleRender(true);
+  }
+
+  function loadFile(file) {
+    if (!file || !file.type.startsWith('image/')) {
+      showToast(t('unsupportedFile'));
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      // Cap extreme memory only if huge (> 4096px) while keeping crisp quality
+      const maxDim = 4096;
+      let w = img.naturalWidth || 1024, h = img.naturalHeight || 1024;
+      if (Math.max(w, h) > maxDim) {
+        const sc = maxDim / Math.max(w, h);
+        w = Math.round(w * sc);
+        h = Math.round(h * sc);
+      }
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      loadCanvasAsSource(c, file.name);
+      showToast(`${t('imageLoaded')}${file.name} (${w}×${h})`);
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      showToast(t('unsupportedFile'));
+    };
+    img.src = url;
+  }
+
+  // ==================== Export PNG ====================
+  function exportPNG() {
+    if (!srcImageData) return;
+    const geom = getShapeGeom();
+    const { tileW, tileH, totalW, totalH, mult } = computeExportDims(geom);
+
+    const out = document.createElement('canvas');
+    if (state.exportType === 'motif') {
+      renderSingleMotif(out, geom, state.exportScale === 'native' ? 0 : parseInt(state.exportScale, 10));
+    } else if (mult === 1) {
+      renderSeamlessTile(out, tileW, tileH, geom);
+    } else {
+      const single = document.createElement('canvas');
+      renderSeamlessTile(single, tileW, tileH, geom);
+      out.width = totalW;
+      out.height = totalH;
+      const octx = out.getContext('2d');
+      for (let r = 0; r < mult; r++) {
+        for (let c = 0; c < mult; c++) {
+          octx.drawImage(single, c * tileW, r * tileH);
+        }
+      }
+    }
+
+    const suffix = state.exportType === 'motif' ? 'motif' : (mult > 1 ? `seamless-${mult}x${mult}` : 'seamless');
+    Studio.exportImage({
+      name: `${srcName}-${state.shape}-${suffix}-${out.width}x${out.height}`,
+      format: 'png',
+      getCanvas: () => {
+        const copy = document.createElement('canvas');
+        copy.width = out.width; copy.height = out.height;
+        copy.getContext('2d').drawImage(out, 0, 0);
+        return copy;
+      }
+    });
+  }
+
+  // ---- Shell integration ----
+  function receive(p) {
+    if (p.kind === 'svg') {
+      loadFile(new File([p.svg], `${p.name || 'image'}.svg`, { type: 'image/svg+xml' }));
+    } else {
+      fetch(p.dataUrl).then((r) => r.blob()).then((b) => loadFile(new File([b], `${p.name || 'image'}.png`, { type: b.type || 'image/png' })));
+    }
+  }
+  window.__studio = { receive };
+
+  // ==================== UI Sync & Bilingual Update ====================
+  function applyI18n() {
+    document.documentElement.lang = state.lang === 'zh' ? 'zh-CN' : 'en';
+    document.title = state.lang === 'zh' ? '无缝纹理工坊 · Seamless Studio' : 'Seamless Studio · 无缝纹理工坊';
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      el.textContent = t(el.dataset.i18n);
+    });
+    document.querySelectorAll('[data-i18n-title]').forEach((el) => {
+      el.title = t(el.dataset.i18nTitle);
+    });
+    document.querySelectorAll('#langSeg button').forEach((b) => {
+      b.classList.toggle('active', b.dataset.lang === state.lang);
+    });
+    $('frameSelBtn').textContent = t(state.frameSel ? 'frameUnselect' : 'frameSelect');
+    $('frameSelBtn').classList.toggle('active', state.frameSel);
+    syncShapeUI();
+    updateExportBadge();
+  }
+
+  function buildPresets(container, items, onPick) {
+    container.innerHTML = '';
+    for (const item of items) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip' + (item.active ? ' active' : '');
+      btn.textContent = item.label;
+      btn.addEventListener('click', () => onPick(item.value));
+      container.appendChild(btn);
+    }
+  }
+
+  function syncShapeUI() {
+    const sh = state.shape;
+    // Active shape card
+    document.querySelectorAll('#shapeGrid .shape-card').forEach((b) => {
+      b.classList.toggle('active', b.dataset.shape === sh);
+    });
+
+    // Shape description
+    const descMap = {
+      square: 'descSquare', rectangle: 'descRect', rhombus: 'descRhombus',
+      rhomboid: 'descRhomboid', hexagon: 'descHex', triangle: 'descTri'
+    };
+    $('shapeDesc').textContent = t(descMap[sh]);
+
+    // Size label
+    const sizeLabels = {
+      square: 'paramSide', rectangle: 'paramWidth', rhombus: 'paramSide',
+      rhomboid: 'paramBase', hexagon: 'paramRadius', triangle: 'paramBase'
+    };
+    $('sizeLabel').textContent = t(sizeLabels[sh]);
+
+    // Visibility of contextual controls
+    const showAspect = sh === 'rectangle' || sh === 'rhomboid' || sh === 'hexagon' || sh === 'triangle';
+    $('aspectCtrl').style.display = showAspect ? '' : 'none';
+    if (showAspect) {
+      $('aspectLabel').textContent = sh === 'hexagon' ? t('paramHexAspect') : sh === 'triangle' ? t('paramTriAspect') : t('paramAspect');
+      const presets = sh === 'rectangle'
+        ? [['4:3', 4/3], ['3:2', 1.5], ['16:9', 16/9], ['2:3', 2/3], ['1:2', 0.5]]
+        : sh === 'rhomboid'
+        ? [['1:1', 1], ['4:3', 4/3], ['3:2', 1.5], ['2:1', 2]]
+        : sh === 'hexagon'
+        ? [['1.0', 1], ['1.25', 1.25], ['0.8', 0.8]]
+        : [[t('presetEqui'), 1], ['1.25×', 1.25], ['0.8×', 0.8]];
+      buildPresets($('aspectPresets'), presets.map(([label, v]) => ({
+        label, value: v, active: Math.abs(state.aspect - v) < 0.02
+      })), (v) => { state.aspect = v; syncControlsFromState(); scheduleRender(true); });
+    }
+
+    $('angleCtrl').style.display = sh === 'rhombus' ? '' : 'none';
+    if (sh === 'rhombus') {
+      buildPresets($('anglePresets'), [
+        { label: t('presetIso'), value: 60, active: Math.abs(state.angle - 60) < 2 },
+        { label: t('presetCard'), value: 118, active: Math.abs(state.angle - 118) < 2 },
+        { label: t('presetWide'), value: 45, active: Math.abs(state.angle - 45) < 2 }
+      ], (v) => { state.angle = v; syncControlsFromState(); scheduleRender(true); });
+    }
+
+    $('skewCtrl').style.display = sh === 'rhomboid' ? '' : 'none';
+    if (sh === 'rhomboid') {
+      buildPresets($('skewPresets'), [
+        { label: '-1/2', value: -0.5, active: Math.abs(state.skew + 0.5) < 0.02 },
+        { label: '-1/3', value: -1/3, active: Math.abs(state.skew + 1/3) < 0.02 },
+        { label: '1/4', value: 0.25, active: Math.abs(state.skew - 0.25) < 0.02 },
+        { label: '1/3', value: 1/3, active: Math.abs(state.skew - 1/3) < 0.02 },
+        { label: '1/2', value: 0.5, active: Math.abs(state.skew - 0.5) < 0.02 }
+      ], (v) => { state.skew = v; syncControlsFromState(); scheduleRender(true); });
+    }
+
+    $('orientCtrl').style.display = sh === 'hexagon' ? '' : 'none';
+    document.querySelectorAll('#orientSeg button').forEach((b) => {
+      b.classList.toggle('active', b.dataset.orient === state.orient);
+    });
+
+    const showTiling = sh === 'square' || sh === 'rectangle' || sh === 'triangle';
+    $('tilingCtrl').style.display = showTiling ? '' : 'none';
+    if (showTiling) {
+      const seg = $('tilingSeg');
+      seg.innerHTML = '';
+      const opts = sh === 'triangle'
+        ? [
+            ['kaleidoscope', t('tilingKaleid')],
+            ['rotate', t('tilingRotPair')],
+            ['mirror', t('tilingMirPair')]
+          ]
+        : [
+            ['grid', t('tilingGrid')],
+            ['brick', t('tilingBrick')],
+            ['halfdrop', t('tilingHalfDrop')]
+          ];
+      for (const [val, label] of opts) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = label;
+        b.classList.toggle('active', state.tiling === val);
+        b.addEventListener('click', () => {
+          state.tiling = val;
+          syncShapeUI();
+          scheduleRender(true);
+        });
+        seg.appendChild(b);
+      }
+    }
+
+    $('triApexCtrl').style.display = (sh === 'triangle' && state.tiling === 'rotate') ? '' : 'none';
+    if (sh === 'triangle' && state.tiling === 'rotate') {
+      buildPresets($('apexPresets'), [
+        { label: t('presetRightL'), value: -0.5, active: Math.abs(state.apex + 0.5) < 0.02 },
+        { label: t('presetEqui'), value: 0, active: Math.abs(state.apex) < 0.02 },
+        { label: t('presetRightR'), value: 0.5, active: Math.abs(state.apex - 0.5) < 0.02 }
+      ], (v) => { state.apex = v; syncControlsFromState(); scheduleRender(true); });
+    }
+
+    // Seam section adjustments for intrinsically seamless triangle modes
+    const triAutoSeamless = sh === 'triangle' && (state.tiling === 'kaleidoscope' || state.tiling === 'mirror');
+    $('seamSeg').style.display = triAutoSeamless ? 'none' : '';
+    $('featherCtrl').style.display = (!triAutoSeamless && state.seam === 'blend') ? '' : 'none';
+    const seamHint = $('seamHint');
+    if (triAutoSeamless) {
+      seamHint.style.display = '';
+      seamHint.textContent = state.tiling === 'kaleidoscope' ? t('seamHintKaleid') : t('seamHintMirPair');
+    } else {
+      seamHint.style.display = 'none';
+    }
+    document.querySelectorAll('#seamSeg button').forEach((b) => {
+      b.classList.toggle('active', b.dataset.seam === state.seam);
+    });
+  }
+
+  function syncControlsFromState() {
+    $('sizeSlider').value = String(clamp(Math.round(state.size), 24, parseInt($('sizeSlider').max, 10)));
+    $('sizeInput').value = String(Math.round(state.size));
+    $('aspectSlider').value = String(state.aspect);
+    $('aspectVal').textContent = state.aspect.toFixed(2);
+    $('angleSlider').value = String(state.angle);
+    $('angleVal').textContent = `${Math.round(state.angle)}°`;
+    $('skewSlider').value = String(state.skew);
+    const geom = getShapeGeom();
+    $('skewVal').textContent = state.shape === 'rhomboid' && geom.frac
+      ? `${geom.frac.p}/${geom.frac.q}`
+      : state.skew.toFixed(2);
+    $('snapPeriodicChk').checked = state.snapPeriodic;
+    $('apexSlider').value = String(state.apex);
+    $('apexVal').textContent = state.apex.toFixed(2);
+    $('rotSlider').value = String(state.rot);
+    $('rotVal').textContent = `${Math.round(state.rot)}°`;
+    $('featherSlider').value = String(state.feather);
+    $('featherVal').textContent = `${Math.round(state.feather)}%`;
+    $('showGhostChk').checked = state.showGhost;
+    syncShapeUI();
+    updateExportBadge(geom);
+  }
+
+  // ==================== Event Bindings ====================
+  $('uploadBtn').addEventListener('click', () => $('fileInput').click());
+  $('fileInput').addEventListener('change', (e) => {
+    if (e.target.files && e.target.files[0]) loadFile(e.target.files[0]);
+    e.target.value = '';
+  });
+  $('sampleBtn').addEventListener('click', generateSampleBitmap);
+  $('exportBtn').addEventListener('click', exportPNG);
+  {
+    const setLang = (l) => { const b = document.querySelector(`#langSeg button[data-lang="${l}"]`); if (b) b.click(); };
+    if (Studio.isModule) {
+      $('langSeg').style.display = 'none';
+      Studio.onLang(setLang);
+      setTimeout(() => setLang(Studio.lang), 0);
+    }
+  }
+
+  // Drag & drop anywhere on window/source wrap
+  const dropOverlay = $('dropOverlay');
+  let dragCounter = 0;
+  window.addEventListener('dragenter', (e) => {
+    e.preventDefault();
+    dragCounter++;
+    dropOverlay.classList.remove('hidden');
+    dropOverlay.classList.add('drag-over');
+  });
+  window.addEventListener('dragleave', (e) => {
+    e.preventDefault();
+    dragCounter = Math.max(0, dragCounter - 1);
+    if (dragCounter === 0) {
+      dropOverlay.classList.remove('drag-over');
+      if (srcImage) dropOverlay.classList.add('hidden');
+    }
+  });
+  window.addEventListener('dragover', (e) => e.preventDefault());
+  window.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dragCounter = 0;
+    dropOverlay.classList.remove('drag-over');
+    const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (file) loadFile(file);
+    else if (srcImage) dropOverlay.classList.add('hidden');
+  });
+
+  // Language switch
+  document.querySelectorAll('#langSeg button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.lang = btn.dataset.lang;
+      try { localStorage.setItem('seamless_studio_lang', state.lang); } catch {}
+      applyI18n();
+      syncControlsFromState();
+      scheduleRender(false);
+    });
+  });
+
+  // View mode switch
+  document.querySelectorAll('#viewModeSeg button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.viewMode = btn.dataset.view;
+      document.querySelectorAll('#viewModeSeg button').forEach((b) => b.classList.toggle('active', b === btn));
+      const ws = $('workspace');
+      ws.classList.remove('mode-source', 'mode-preview');
+      if (state.viewMode === 'source') ws.classList.add('mode-source');
+      if (state.viewMode === 'preview') ws.classList.add('mode-preview');
+      setTimeout(() => { fitSourceView(); scheduleRender(false); }, 10);
+    });
+  });
+
+  // Shape cards
+  document.querySelectorAll('#shapeGrid .shape-card').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const next = btn.dataset.shape;
+      if (next === state.shape) return;
+      state.shape = next;
+      // Sensible defaults when switching shape prototypes
+      if (next === 'rectangle') { state.aspect = 1.5; state.tiling = 'grid'; }
+      else if (next === 'square') { state.aspect = 1; state.tiling = 'grid'; }
+      else if (next === 'rhombus') { state.angle = 116; }
+      else if (next === 'rhomboid') { state.aspect = 1.35; state.skew = 1 / 3; }
+      else if (next === 'hexagon') { state.aspect = 1; state.orient = 'pointy'; }
+      else if (next === 'triangle') { state.aspect = 1; state.apex = 0; state.tiling = 'kaleidoscope'; }
+      syncControlsFromState();
+      scheduleRender(true);
+    });
+  });
+
+  // Sliders & numeric inputs
+  $('sizeSlider').addEventListener('input', (e) => {
+    state.size = parseFloat(e.target.value);
+    $('sizeInput').value = String(Math.round(state.size));
+    scheduleRender(true);
+  });
+  $('sizeInput').addEventListener('change', (e) => {
+    const v = clamp(parseInt(e.target.value, 10) || 120, 24, 4096);
+    state.size = v;
+    if (v > parseInt($('sizeSlider').max, 10)) $('sizeSlider').max = String(v);
+    syncControlsFromState();
+    scheduleRender(true);
+  });
+  $('aspectSlider').addEventListener('input', (e) => {
+    state.aspect = parseFloat(e.target.value);
+    syncControlsFromState();
+    scheduleRender(true);
+  });
+  $('angleSlider').addEventListener('input', (e) => {
+    state.angle = parseFloat(e.target.value);
+    syncControlsFromState();
+    scheduleRender(true);
+  });
+  $('skewSlider').addEventListener('input', (e) => {
+    state.skew = parseFloat(e.target.value);
+    syncControlsFromState();
+    scheduleRender(true);
+  });
+  $('snapPeriodicChk').addEventListener('change', (e) => {
+    state.snapPeriodic = e.target.checked;
+    syncControlsFromState();
+    scheduleRender(true);
+  });
+  document.querySelectorAll('#orientSeg button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.orient = btn.dataset.orient;
+      syncShapeUI();
+      scheduleRender(true);
+    });
+  });
+  $('apexSlider').addEventListener('input', (e) => {
+    state.apex = parseFloat(e.target.value);
+    syncControlsFromState();
+    scheduleRender(true);
+  });
+  $('rotSlider').addEventListener('input', (e) => {
+    state.rot = parseFloat(e.target.value);
+    $('rotVal').textContent = `${Math.round(state.rot)}°`;
+    scheduleRender(true);
+  });
+  $('frameSelBtn').addEventListener('click', () => {
+    state.frameSel = !state.frameSel;
+    $('frameSelBtn').textContent = t(state.frameSel ? 'frameUnselect' : 'frameSelect');
+    $('frameSelBtn').classList.toggle('active', state.frameSel);
+    scheduleRender(false);
+  });
+  document.querySelectorAll('[data-rot]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.rot = parseFloat(btn.dataset.rot);
+      syncControlsFromState();
+      scheduleRender(true);
+    });
+  });
+  document.querySelectorAll('#seamSeg button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.seam = btn.dataset.seam;
+      syncShapeUI();
+      scheduleRender(true);
+    });
+  });
+  $('featherSlider').addEventListener('input', (e) => {
+    state.feather = parseFloat(e.target.value);
+    $('featherVal').textContent = `${Math.round(state.feather)}%`;
+    scheduleRender(true);
+  });
+  $('showGhostChk').addEventListener('change', (e) => {
+    state.showGhost = e.target.checked;
+    scheduleRender(false);
+  });
+  $('resetFrameBtn').addEventListener('click', () => {
+    if (!srcW) return;
+    state.cx = srcW / 2;
+    state.cy = srcH / 2;
+    state.size = clamp(Math.round(Math.min(srcW, srcH) * 0.42), 48, 800);
+    state.rot = 0;
+    state.apex = 0;
+    syncControlsFromState();
+    scheduleRender(true);
+  });
+
+  // Export options
+  $('exportTypeSel').addEventListener('change', (e) => {
+    state.exportType = e.target.value;
+    updateExportBadge();
+  });
+  $('exportScaleSel').addEventListener('change', (e) => {
+    state.exportScale = e.target.value;
+    updateExportBadge();
+  });
+
+  // Pane toolbar buttons
+  $('srcZoomIn').addEventListener('click', () => {
+    state.srcZoom = clamp(state.srcZoom * 1.25, 0.08, 16);
+    $('srcZoomLabel').textContent = `${Math.round(state.srcZoom * 100)}%`;
+    scheduleRender(false);
+  });
+  $('srcZoomOut').addEventListener('click', () => {
+    state.srcZoom = clamp(state.srcZoom / 1.25, 0.08, 16);
+    $('srcZoomLabel').textContent = `${Math.round(state.srcZoom * 100)}%`;
+    scheduleRender(false);
+  });
+  $('srcFitBtn').addEventListener('click', () => { fitSourceView(); scheduleRender(false); });
+  $('srcCenterSelBtn').addEventListener('click', () => {
+    if (!srcW) return;
+    state.cx = srcW / 2; state.cy = srcH / 2;
+    scheduleRender(true);
+  });
+
+  document.querySelectorAll('#previewModeSeg button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.previewMode = btn.dataset.pmode;
+      document.querySelectorAll('#previewModeSeg button').forEach((b) => b.classList.toggle('active', b === btn));
+      $('prevRepeatPill').style.display = state.previewMode === 'repeat' ? '' : 'none';
+      scheduleRender(false);
+    });
+  });
+  $('showSeamGridBtn').addEventListener('click', () => {
+    state.showSeamGrid = !state.showSeamGrid;
+    $('showSeamGridBtn').style.color = state.showSeamGrid ? '#6ee7b7' : '';
+    scheduleRender(false);
+  });
+  $('prevZoomIn').addEventListener('click', () => {
+    state.previewZoomFactor = clamp(state.previewZoomFactor * 1.25, 0.3, 6);
+    scheduleRender(false);
+  });
+  $('prevZoomOut').addEventListener('click', () => {
+    state.previewZoomFactor = clamp(state.previewZoomFactor / 1.25, 0.3, 6);
+    scheduleRender(false);
+  });
+
+  // Resize observer
+  const ro = new ResizeObserver(() => scheduleRender(false));
+  ro.observe(srcWrap);
+  ro.observe(prevWrap);
+
+  // Toast helper
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  // ==================== Boot ====================
+  applyI18n();
+  generateSampleBitmap();
+  // Keep initial boot subtle without toast noise
+  $('toast').classList.remove('show');
+})();
+</script>
+</body>
+</html>

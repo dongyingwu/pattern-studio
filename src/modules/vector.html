@@ -1,0 +1,3648 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>矢量无缝纹理工坊 · Vector Pattern Studio</title>
+<style>
+  :root {
+    --bg-app: #0f1116;
+    --bg-panel: #171a22;
+    --bg-elev: #1f232d;
+    --bg-hover: #272c38;
+    --bg-input: #12151c;
+    --border: #2a2f3c;
+    --border-strong: #3a4152;
+    --text: #eef1f7;
+    --text-dim: #9aa3b5;
+    --text-muted: #697387;
+    --accent: #6366f1;
+    --accent-bright: #818cf8;
+    --accent-soft: rgba(99, 102, 241, 0.16);
+    --cyan: #22d3ee;
+    --success: #10b981;
+    --success-soft: rgba(16, 185, 129, 0.14);
+    --danger: #ef4444;
+    --danger-soft: rgba(239, 68, 68, 0.14);
+    --warn: #f59e0b;
+    --radius: 10px;
+    --radius-sm: 7px;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: var(--bg-app); color: var(--text);
+    font-family: var(--font); font-size: 13px; line-height: 1.4;
+    overflow: hidden;
+  }
+
+  .app { display: flex; flex-direction: column; width: 100vw; height: 100vh; height: 100dvh; }
+
+  /* Top Bar */
+  .topbar {
+    height: 52px; flex-shrink: 0;
+    background: var(--bg-panel); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 14px; gap: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .brand-logo {
+    width: 30px; height: 30px; border-radius: 8px;
+    background: linear-gradient(135deg, #22d3ee, #6366f1);
+    display: grid; place-items: center; flex-shrink: 0;
+    box-shadow: 0 2px 10px rgba(34, 211, 238, 0.28);
+  }
+  .brand-title { font-size: 14px; font-weight: 650; letter-spacing: -0.01em; white-space: nowrap; }
+
+  .suite-switch {
+    display: inline-flex; background: var(--bg-input); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 2px; gap: 2px; text-decoration: none;
+  }
+  .suite-switch a {
+    color: var(--text-dim); text-decoration: none; font-size: 11px; font-weight: 500;
+    padding: 3px 8px; border-radius: 5px; white-space: nowrap;
+  }
+  .suite-switch a:hover { color: var(--text); }
+  .suite-switch a.active { background: var(--bg-hover); color: var(--text); }
+
+  .topbar-center { display: flex; align-items: center; gap: 6px; }
+  .topbar-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+  /* Buttons */
+  .btn {
+    appearance: none; border: 1px solid var(--border); background: var(--bg-elev);
+    color: var(--text); font-family: inherit; font-size: 12px; font-weight: 500;
+    padding: 6px 10px; border-radius: var(--radius-sm); cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px;
+    transition: background 0.14s, border-color 0.14s, transform 0.08s;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+  .btn:active { transform: translateY(0.5px); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; padding: 6px 12px; }
+  .btn-primary:hover { background: #5558e6; border-color: #5558e6; }
+  .btn-ghost { background: transparent; border-color: transparent; padding: 4px 7px; color: var(--text-dim); }
+  .btn-ghost:hover { background: var(--bg-hover); color: var(--text); border-color: transparent; }
+  .btn-ghost.active { color: var(--accent-bright); background: var(--accent-soft); }
+  .btn-icon { padding: 4px; width: 26px; height: 26px; justify-content: center; }
+  .btn-danger:hover { background: var(--danger-soft); border-color: rgba(239,68,68,0.4); color: #fca5a5; }
+
+  /* Segmented */
+  .segmented {
+    display: inline-flex; background: var(--bg-input); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 2px; gap: 2px;
+  }
+  .segmented button {
+    appearance: none; border: none; background: transparent; color: var(--text-dim);
+    font-family: inherit; font-size: 11px; font-weight: 500; padding: 4px 8px;
+    border-radius: 5px; cursor: pointer; transition: background 0.14s, color 0.14s; white-space: nowrap;
+  }
+  .segmented button:hover { color: var(--text); }
+  .segmented button.active { background: var(--bg-hover); color: var(--text); }
+  .segmented.full { display: flex; width: 100%; }
+  .segmented.full button { flex: 1; text-align: center; padding: 5px 5px; }
+  .lang-toggle button.active { background: var(--accent-soft); color: var(--accent-bright); }
+
+  /* Main Layout */
+  .main { flex: 1; display: flex; min-height: 0; overflow: hidden; }
+
+  .sidebar {
+    width: 256px; flex-shrink: 0; background: var(--bg-panel);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .sidebar-right {
+    width: 266px; flex-shrink: 0; background: var(--bg-panel);
+    border-left: 1px solid var(--border);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .sidebar-scroll {
+    flex: 1; overflow-y: auto; padding: 11px;
+    display: flex; flex-direction: column; gap: 12px;
+    scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent;
+  }
+  .sidebar-scroll::-webkit-scrollbar { width: 5px; }
+  .sidebar-scroll::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+
+  .section {
+    display: flex; flex-direction: column; gap: 8px;
+    padding-bottom: 12px; border-bottom: 1px solid var(--border);
+  }
+  .section:last-child { border-bottom: none; padding-bottom: 4px; }
+  .section-title {
+    font-size: 10.5px; font-weight: 650; text-transform: uppercase;
+    letter-spacing: 0.05em; color: var(--text-muted);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  /* Shape Grid */
+  .shape-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .shape-card {
+    appearance: none; background: var(--bg-elev); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); color: var(--text-dim); padding: 7px 3px 6px;
+    cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    transition: background 0.14s, border-color 0.14s, color 0.14s; font-family: inherit;
+  }
+  .shape-card:hover { background: var(--bg-hover); color: var(--text); border-color: var(--border-strong); }
+  .shape-card.active { background: var(--accent-soft); border-color: var(--accent); color: var(--text); }
+  .shape-card svg { width: 24px; height: 24px; }
+  .shape-card .shape-name { font-size: 11px; font-weight: 600; line-height: 1.1; text-align: center; }
+  .shape-card .shape-sub { font-size: 9px; color: var(--text-muted); line-height: 1.1; }
+  .shape-card.active .shape-sub { color: var(--accent-bright); }
+
+  /* Add Object Tool Grid */
+  .tool-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+  .tool-btn {
+    appearance: none; background: var(--bg-elev); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); color: var(--text-dim); padding: 7px 2px 5px;
+    cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px;
+    font-family: inherit; font-size: 10px; font-weight: 500;
+    transition: background 0.12s, border-color 0.12s, color 0.12s;
+  }
+  .tool-btn:hover { background: var(--bg-hover); color: var(--text); border-color: var(--border-strong); }
+  .tool-btn.active { background: rgba(34, 211, 238, 0.15); border-color: var(--cyan); color: #67e8f9; }
+  .tool-btn svg { width: 17px; height: 17px; }
+
+  /* Controls */
+  .ctrl { display: flex; flex-direction: column; gap: 3px; }
+  .ctrl-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .ctrl-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .ctrl-label { font-size: 11.5px; color: var(--text-dim); display: flex; align-items: center; gap: 4px; }
+  .ctrl-val {
+    font-size: 11px; font-variant-numeric: tabular-nums; color: var(--text);
+    background: var(--bg-input); border: 1px solid var(--border);
+    border-radius: 5px; padding: 1px 5px; min-width: 44px; text-align: right;
+  }
+
+  .num-field {
+    display: flex; align-items: center; justify-content: space-between; gap: 4px;
+    background: var(--bg-input); border: 1px solid var(--border);
+    border-radius: 5px; padding: 3px 6px;
+  }
+  .num-field span { font-size: 10.5px; color: var(--text-muted); font-weight: 600; }
+  .num-field input {
+    width: 100%; min-width: 0; background: transparent; border: none; color: var(--text);
+    font-family: inherit; font-size: 11.5px; text-align: right; outline: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .text-input {
+    width: 100%; background: var(--bg-input); border: 1px solid var(--border);
+    border-radius: 5px; color: var(--text); font-family: inherit; font-size: 12px;
+    padding: 5px 8px; outline: none;
+  }
+  .text-input:focus { border-color: var(--accent); }
+
+  .color-row { display: flex; align-items: center; gap: 5px; }
+  input[type="color"] {
+    -webkit-appearance: none; appearance: none;
+    width: 26px; height: 24px; border: 1px solid var(--border-strong);
+    border-radius: 5px; padding: 0; background: transparent; cursor: pointer; flex-shrink: 0;
+  }
+  input[type="color"]::-webkit-color-swatch-wrapper { padding: 1px; }
+  input[type="color"]::-webkit-color-swatch { border: none; border-radius: 3px; }
+
+  input[type="range"] {
+    -webkit-appearance: none; appearance: none; width: 100%; height: 4px;
+    background: var(--bg-input); border: 1px solid var(--border);
+    border-radius: 99px; outline: none; cursor: pointer; margin: 3px 0;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 13px; height: 13px;
+    border-radius: 50%; background: var(--text); border: 2px solid var(--accent);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.4); cursor: pointer;
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 13px; height: 13px; border-radius: 50%;
+    background: var(--text); border: 2px solid var(--accent); cursor: pointer;
+  }
+
+  select {
+    width: 100%; background: var(--bg-input); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); color: var(--text); font-family: inherit;
+    font-size: 11.5px; padding: 5px 8px; outline: none; cursor: pointer;
+  }
+
+  .chip-row { display: flex; flex-wrap: wrap; gap: 4px; }
+  .chip {
+    appearance: none; background: var(--bg-input); border: 1px solid var(--border);
+    color: var(--text-dim); border-radius: 5px; font-family: inherit; font-size: 10.5px;
+    padding: 3px 6px; cursor: pointer; transition: background 0.12s, color 0.12s, border-color 0.12s;
+  }
+  .chip:hover { color: var(--text); border-color: var(--border-strong); }
+  .chip.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-bright); }
+
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    cursor: pointer; user-select: none;
+  }
+  .toggle-row span { font-size: 11.5px; color: var(--text-dim); }
+  .switch {
+    position: relative; width: 30px; height: 17px; background: var(--bg-input);
+    border: 1px solid var(--border); border-radius: 99px; transition: background 0.15s, border-color 0.15s; flex-shrink: 0;
+  }
+  .switch::after {
+    content: ""; position: absolute; top: 2px; left: 2px; width: 11px; height: 11px;
+    border-radius: 50%; background: var(--text-dim); transition: transform 0.15s, background 0.15s;
+  }
+  input[type="checkbox"]:checked + .switch { background: var(--accent); border-color: var(--accent); }
+  input[type="checkbox"]:checked + .switch::after { transform: translateX(13px); background: #fff; }
+  .sr-only { position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none; }
+
+  /* Layer List */
+  .layer-list {
+    display: flex; flex-direction: column; gap: 3px;
+    max-height: 220px; overflow-y: auto; padding-right: 2px;
+    scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent;
+  }
+  .layer-item {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--bg-elev); border: 1px solid var(--border);
+    border-radius: 6px; padding: 4px 6px; cursor: pointer;
+    transition: background 0.12s, border-color 0.12s;
+  }
+  .layer-item:hover { background: var(--bg-hover); }
+  .layer-item.active { background: var(--accent-soft); border-color: var(--accent); }
+  .layer-item.hidden-item { opacity: 0.48; }
+  .layer-swatch {
+    width: 16px; height: 16px; border-radius: 4px;
+    border: 1px solid rgba(255,255,255,0.2); flex-shrink: 0;
+  }
+  .layer-name {
+    flex: 1; min-width: 0; font-size: 11.5px; color: var(--text);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .layer-acts { display: flex; align-items: center; gap: 1px; flex-shrink: 0; }
+  .layer-act {
+    appearance: none; background: transparent; border: none; color: var(--text-muted);
+    width: 20px; height: 20px; border-radius: 4px; cursor: pointer;
+    display: grid; place-items: center; padding: 0;
+  }
+  .layer-act:hover { background: rgba(255,255,255,0.08); color: var(--text); }
+  .layer-act.del:hover { color: #fca5a5; background: var(--danger-soft); }
+  .layer-act svg { width: 12px; height: 12px; }
+
+  .hint-box {
+    background: var(--bg-input); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 7px 9px;
+    font-size: 11px; color: var(--text-dim); line-height: 1.4;
+  }
+  .meta-badge {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    background: var(--success-soft); border: 1px solid rgba(16, 185, 129, 0.3);
+    border-radius: var(--radius-sm); padding: 5px 8px; font-size: 11px; color: #6ee7b7;
+  }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+
+  /* Tool panel (docked or in its own window) */
+  .tool-dock { display: flex; flex-shrink: 0; }
+  .tool-dock.empty { display: none; }
+  .toolpanel {
+    width: 252px; flex-shrink: 0; background: var(--bg-panel); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; min-height: 0; height: 100%;
+  }
+  body.tp-window { margin: 0; height: 100vh; background: var(--bg-panel); color: var(--text); overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 12px; }
+  body.tp-window .toolpanel { width: 100%; border-right: 0; }
+  .tp-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border-bottom: 1px solid var(--border);
+    font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-dim); }
+  .tp-scroll { flex: 1; overflow-y: auto; overflow-x: hidden; }
+  .tp-sec { border-bottom: 1px solid var(--border); }
+  .tp-sec-h { all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 6px; padding: 8px 10px; cursor: pointer;
+    font-size: 11px; font-weight: 650; color: var(--text-dim); letter-spacing: .03em; }
+  .tp-sec-h:hover { color: var(--text); }
+  .tp-caret { display: inline-block; transition: transform .15s; font-size: 9px; color: var(--text-muted); }
+  .tp-sec.open .tp-caret { transform: rotate(90deg); }
+  .tp-sec-b { display: none; flex-direction: column; gap: 8px; padding: 0 10px 10px; }
+  .tp-sec.open .tp-sec-b { display: flex; }
+  .tp-tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .tp-tool, .tp-mini {
+    appearance: none; height: 32px; padding: 0; display: grid; place-items: center; cursor: pointer;
+    background: var(--bg-elev); border: 1px solid var(--border); border-radius: 7px; color: var(--text-dim);
+  }
+  .tp-mini { height: 28px; width: 28px; background: transparent; border-color: transparent; }
+  .tp-tool svg { width: 18px; height: 18px; } .tp-mini svg { width: 16px; height: 16px; }
+  .tp-tool:hover, .tp-mini:hover { background: var(--bg-hover); color: var(--text); }
+  .tp-tool.active, .tp-mini.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-bright); }
+  .tp-tool:disabled, .tp-mini:disabled { opacity: .35; cursor: default; background: transparent; }
+  .tp-danger:hover { color: #fca5a5; }
+  .tp-actions { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; justify-items: center; }
+  .tp-row { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .tp-between { justify-content: space-between; }
+  .tp-label { font-size: 11.5px; color: var(--text-dim); }
+  .tp-grow { flex: 1; } .tp-right { margin-left: auto; }
+  .tp-hint { font-size: 10.5px; color: var(--text-muted); line-height: 1.45; }
+  .tp-colorline { display: flex; align-items: center; gap: 7px; }
+  .tp-swatch { position: relative; width: 30px; height: 30px; border-radius: 7px; cursor: pointer; flex-shrink: 0;
+    box-shadow: 0 0 0 1px var(--border-strong), inset 0 0 0 2px var(--bg-panel); }
+  .tp-swatch input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+  .tp-swatch-sm { width: 24px; height: 24px; border-radius: 6px; }
+  .tp-swatch-ring::after { content: ''; position: absolute; inset: 8px; border-radius: 3px; background: var(--bg-panel); box-shadow: 0 0 0 1px var(--border-strong); pointer-events: none; }
+  .tp-swatch.none { background: linear-gradient(135deg, transparent 44%, #ef4444 44% 56%, transparent 56%), var(--bg-input) !important; }
+  .tp-none { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+  .tp-seg { display: flex; } .tp-seg button { flex: 1; }
+  .tp-grad { display: flex; flex-direction: column; gap: 7px; padding: 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-input); }
+  .tp-numlbl { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--text-dim); margin-right: 6px; }
+  .tp-num { width: 46px; background: var(--bg-input); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 3px 5px; font: inherit; }
+  .studio-add-k { all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; padding: 7px 10px; border-radius: 8px; cursor: pointer;
+    font-weight: 650; font-size: 12px; color: #1a1410; background: linear-gradient(135deg, #e8c796, #e07a5f); box-shadow: 0 1px 0 rgba(255,255,255,.25) inset; }
+  .studio-add-k:hover { filter: brightness(1.07); }
+  .studio-add-k .plus { font-size: 15px; line-height: 1; }
+  .tp-bg { display: flex; align-items: center; gap: 6px; padding-bottom: 8px; border-bottom: 1px dashed var(--border); }
+  .tp-bg input[type=color] { width: 30px; height: 26px; padding: 0; border: 1px solid var(--border-strong); border-radius: 6px; background: none; }
+  .tp-pathbox.off { opacity: .42; }
+  .tp-pathbox { display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px dashed var(--border-strong); border-radius: 8px; }
+  .tp-layers { max-height: 260px; overflow-y: auto; }
+  .layer-item.multi { box-shadow: inset 2px 0 0 var(--cyan); }
+  .layer-indent { color: var(--text-muted); font-size: 10px; margin-left: -2px; }
+
+  /* Workspace */
+  .workspace {
+    flex: 1; display: grid; grid-template-columns: 1fr;
+    background: var(--border); min-width: 0; min-height: 0;
+  }
+  .workspace .pane-preview { display: none; }
+  .workspace.mode-pattern .pane-preview { display: flex; }
+  .workspace.mode-pattern .pane-edit { display: none; }
+  .frame-sel-btn { display: block; width: 100%; margin-top: 7px; padding: 6px 10px; border-radius: 7px; border: 1px solid #1e3a8a; background: #1e3a8a; color: #fff;
+    font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .frame-sel-btn:hover { background: #22439e; }
+  .frame-sel-btn.active { box-shadow: 0 0 0 2px #facc15; }
+
+  .pane {
+    position: relative; background: var(--bg-app);
+    display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden;
+  }
+  .pane-header {
+    height: 36px; flex-shrink: 0; background: rgba(23, 26, 34, 0.92);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 10px; gap: 6px; z-index: 2;
+  }
+  .pane-title {
+    font-size: 11.5px; font-weight: 600; color: var(--text-dim);
+    display: flex; align-items: center; gap: 6px; white-space: nowrap;
+  }
+  .pane-tools { display: flex; align-items: center; gap: 4px; }
+
+  .stage-wrap {
+    position: relative; flex: 1; min-height: 0; overflow: hidden;
+    background-image:
+      linear-gradient(45deg, #161922 25%, transparent 25%),
+      linear-gradient(-45deg, #161922 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #161922 75%),
+      linear-gradient(-45deg, transparent 75%, #161922 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+    touch-action: none;
+  }
+  .stage-wrap > svg { display: block; width: 100%; height: 100%; user-select: none; }
+
+  .canvas-pill {
+    position: absolute; bottom: 10px; left: 10px;
+    background: rgba(23, 26, 34, 0.88); border: 1px solid var(--border);
+    backdrop-filter: blur(6px); border-radius: 99px;
+    padding: 3px 10px; font-size: 11px; color: var(--text-dim);
+    pointer-events: none; font-variant-numeric: tabular-nums;
+  }
+  .canvas-pill-right { left: auto; right: 10px; }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(16px);
+    background: #1f2430; border: 1px solid var(--border-strong); color: var(--text);
+    padding: 8px 14px; border-radius: 99px; font-size: 12px;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.45);
+    opacity: 0; pointer-events: none; transition: opacity 0.18s, transform 0.18s; z-index: 100;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Responsive */
+  @media (max-width: 760px) {
+    .main { flex-direction: column-reverse; overflow: auto; }
+    body, html { overflow: auto; }
+    .app { height: auto; min-height: 100vh; }
+    .sidebar, .sidebar-right { width: 100%; border-right: none; border-left: none; border-top: 1px solid var(--border); }
+    .sidebar-scroll { overflow: visible; }
+    .workspace { height: 68vh; min-height: 460px; }
+    .topbar-center, .suite-switch { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round">
+          <path d="M12 2L20 7V17L12 22L4 17V7Z"/>
+          <circle cx="12" cy="12" r="3.2"/>
+        </svg>
+      </div>
+      <div class="brand-title" data-i18n="appTitle">矢量无缝纹理工坊</div>
+      <span style="font-size:11px;color:var(--text-muted);white-space:nowrap;" data-i18n="appSub">SVG Pattern Studio · 离线跨平台</span>
+    </div>
+
+    <div class="topbar-center">
+      <div class="segmented" id="viewModeSeg">
+        <button data-view="source" class="active" data-i18n="viewSource">源图</button>
+        <button data-view="pattern" data-i18n="viewPattern">图案</button>
+      </div>
+      <button class="btn btn-ghost btn-icon" id="undoBtn" type="button" data-i18n-title="undoTitle" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+      </button>
+      <button class="btn btn-ghost btn-icon" id="redoBtn" type="button" data-i18n-title="redoTitle" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>
+      </button>
+    </div>
+
+    <div class="topbar-actions">
+      <button class="btn" id="newSheetBtn" type="button" data-i18n-title="newSheetTip">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="14 3 14 9 20 9"/></svg>
+        <span data-i18n="newSheet">新建空白</span>
+      </button>
+      <input type="file" id="importSvgInput" accept=".svg,image/svg+xml" hidden />
+      <button class="btn" id="importSvgBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span data-i18n="importSvg">导入 SVG</span>
+      </button>
+      <div class="segmented lang-toggle" id="langSeg">
+        <button data-lang="zh" class="active">中文</button>
+        <button data-lang="en">EN</button>
+      </div>
+      <button class="btn btn-primary" id="exportBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span data-i18n="exportSvg">导出 SVG</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="main">
+    <!-- Left Sidebar: Frame Guide & Add Objects -->
+    <aside class="sidebar">
+      <div class="sidebar-scroll">
+        <!-- Prototype Guide Frame -->
+        <section class="section">
+          <div class="section-title">
+            <span data-i18n="secFrame">参考框形状（Guide Frame）</span>
+          </div>
+          <div class="shape-grid" id="shapeGrid">
+            <button class="shape-card active" data-shape="square" type="button">
+              <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="7" width="22" height="22" fill="currentColor" fill-opacity="0.14"/></svg>
+              <span class="shape-name" data-i18n="shapeSquare">正方形</span>
+              <span class="shape-sub">Square</span>
+            </button>
+            <button class="shape-card" data-shape="rectangle" type="button">
+              <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="28" height="16" fill="currentColor" fill-opacity="0.14"/></svg>
+              <span class="shape-name" data-i18n="shapeRect">长方形</span>
+              <span class="shape-sub">Rectangle</span>
+            </button>
+            <button class="shape-card" data-shape="rhombus" type="button">
+              <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2"><polygon points="18,4 30,18 18,32 6,18" fill="currentColor" fill-opacity="0.14"/></svg>
+              <span class="shape-name" data-i18n="shapeRhombus">菱形</span>
+              <span class="shape-sub">Rhombus</span>
+            </button>
+            <button class="shape-card" data-shape="rhomboid" type="button">
+              <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11,9 32,9 25,27 4,27" fill="currentColor" fill-opacity="0.14"/></svg>
+              <span class="shape-name" data-i18n="shapeRhomboid">斜方形</span>
+              <span class="shape-sub">Rhomboid</span>
+            </button>
+            <button class="shape-card" data-shape="hexagon" type="button">
+              <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2"><polygon points="18,4 30,11 30,25 18,32 6,25 6,11" fill="currentColor" fill-opacity="0.14"/></svg>
+              <span class="shape-name" data-i18n="shapeHex">六边形</span>
+              <span class="shape-sub">Hexagon</span>
+            </button>
+            <button class="shape-card" data-shape="triangle" type="button">
+              <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2"><polygon points="18,6 31,29 5,29" fill="currentColor" fill-opacity="0.14"/></svg>
+              <span class="shape-name" data-i18n="shapeTri">三角形</span>
+              <span class="shape-sub">Triangle</span>
+            </button>
+          </div>
+
+          <div class="ctrl">
+            <div class="ctrl-row">
+              <label class="ctrl-label" for="sizeSlider" id="sizeLabel" data-i18n="paramSide">边长</label>
+              <span class="ctrl-val" id="sizeVal">240 px</span>
+            </div>
+            <input id="sizeSlider" type="range" min="100" max="480" step="2" value="240" />
+          </div>
+
+          <div class="ctrl" id="aspectCtrl">
+            <div class="ctrl-row">
+              <label class="ctrl-label" for="aspectSlider" id="aspectLabel" data-i18n="paramAspect">宽高比</label>
+              <span class="ctrl-val" id="aspectVal">1.50</span>
+            </div>
+            <input id="aspectSlider" type="range" min="0.45" max="2.2" step="0.01" value="1.5" />
+          </div>
+
+          <div class="ctrl" id="angleCtrl">
+            <div class="ctrl-row">
+              <label class="ctrl-label" for="angleSlider" data-i18n="paramAngle">水平内角</label>
+              <span class="ctrl-val" id="angleVal">60°</span>
+            </div>
+            <input id="angleSlider" type="range" min="35" max="145" step="1" value="60" />
+            <div class="chip-row" id="anglePresets"></div>
+          </div>
+
+          <div class="ctrl" id="skewCtrl">
+            <div class="ctrl-row">
+              <label class="ctrl-label" for="skewSlider" data-i18n="paramSkew">错切比例</label>
+              <span class="ctrl-val" id="skewVal">1/3</span>
+            </div>
+            <input id="skewSlider" type="range" min="-0.5" max="0.5" step="0.01" value="0.333" />
+            <div class="chip-row" id="skewPresets"></div>
+          </div>
+
+          <div class="ctrl" id="orientCtrl">
+            <div class="segmented full" id="orientSeg">
+              <button data-orient="pointy" class="active" data-i18n="orientPointy">尖顶</button>
+              <button data-orient="flat" data-i18n="orientFlat">平顶</button>
+            </div>
+          </div>
+
+          <div class="ctrl">
+            <div class="ctrl-row">
+              <label class="ctrl-label" for="frameRotSlider" data-i18n="frameRot">框旋转角度</label>
+              <span class="ctrl-val" id="frameRotVal">0°</span>
+            </div>
+            <input id="frameRotSlider" type="range" min="-180" max="180" step="1" value="0" />
+            <div class="chip-row">
+              <button class="chip" data-frot="-45" type="button">-45°</button>
+              <button class="chip" data-frot="0" type="button">0°</button>
+              <button class="chip" data-frot="30" type="button">30°</button>
+              <button class="chip" data-frot="45" type="button">45°</button>
+              <button class="chip" data-frot="90" type="button">90°</button>
+            </div>
+            <button class="frame-sel-btn" id="moveFrameBtn" type="button" data-i18n="moveFrameBtn">选择框</button>
+          </div>
+          <div class="ctrl" id="tilingCtrl">
+            <div class="ctrl-row"><span class="ctrl-label" data-i18n="paramTiling">拼接规则</span></div>
+            <div class="segmented full" id="tilingSeg"></div>
+          </div>
+
+          <div class="ctrl" id="triApexCtrl">
+            <div class="ctrl-row">
+              <label class="ctrl-label" for="apexSlider" data-i18n="paramApex">顶点偏移</label>
+              <span class="ctrl-val" id="apexVal">0.00</span>
+            </div>
+            <input id="apexSlider" type="range" min="-0.5" max="0.5" step="0.01" value="0" />
+            <div class="chip-row" id="apexPresets"></div>
+          </div>
+
+          <label class="toggle-row">
+            <span data-i18n="showGuide">显示参考框与辅助网格</span>
+            <input type="checkbox" id="showGuideChk" class="sr-only" checked />
+            <span class="switch"></span>
+          </label>
+          <label class="toggle-row">
+            <span data-i18n="showGhost">画布实时显示跨边镜像</span>
+            <input type="checkbox" id="showGhostChk" class="sr-only" checked />
+            <span class="switch"></span>
+          </label>
+          <label class="toggle-row">
+            <span data-i18n="clipToCell">按参考框裁剪对象</span>
+            <input type="checkbox" id="clipToCellChk" class="sr-only" />
+            <span class="switch"></span>
+          </label>
+        </section>
+
+        <!-- Export Settings -->
+        <section class="section">
+          <div class="section-title" data-i18n="secExport">导出设置 (SVG)</div>
+          <select id="exportModeSel">
+            <option value="tile" data-i18n="expTile">单个无缝周期 SVG（推荐）</option>
+            <option value="pattern" data-i18n="expPattern">SVG &lt;pattern&gt; 定义（网页即用）</option>
+            <option value="sheet2" data-i18n="expSheet2">2 × 2 平铺矢量大图</option>
+            <option value="sheet3" data-i18n="expSheet3">3 × 3 平铺矢量大图</option>
+          </select>
+          <label class="toggle-row">
+            <span data-i18n="includeGuideExport">导出时包含参考框图层</span>
+            <input type="checkbox" id="includeGuideChk" class="sr-only" />
+            <span class="switch"></span>
+          </label>
+          <div class="meta-badge">
+            <span style="display:flex;align-items:center;gap:6px;"><span class="dot"></span><span id="tileDimText">240 × 240</span></span>
+            <span id="tileExactText" data-i18n="pureVector">纯矢量</span>
+          </div>
+        </section>
+      </div>
+    </aside>
+
+
+    <!-- Tool panel: docked here, or popped out into its own window -->
+    <div class="tool-dock" id="toolDock">
+    <aside class="toolpanel" id="toolPanel">
+      <div class="tp-head">
+        <span data-i18n="toolPanel"></span>
+        <button class="tp-mini" type="button" id="tpPopBtn" data-i18n-title="tpPopTip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="14" height="14" rx="2"/><path d="M13 3h8v8M21 3l-9 9"/></svg></button>
+      </div>
+      <div class="tp-scroll">
+
+      <section class="tp-sec open" data-sec="tools">
+        <button class="tp-sec-h" type="button"><span class="tp-caret">▸</span><span data-i18n="tpTools"></span></button>
+        <div class="tp-sec-b">
+          <div class="tp-tools">
+            <button class="tp-tool" id="tpSelect" type="button" data-i18n-title="qbSelect"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l14 8-6.5 1.5L9.5 19z"/></svg></button>
+            <button class="tp-tool" id="lineToolBtn" type="button" data-i18n-title="tpLinePen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19L9 8l6 7 5-11"/><rect x="2.5" y="17.5" width="3" height="3" fill="currentColor"/><rect x="7.5" y="6.5" width="3" height="3" fill="currentColor"/><rect x="13.5" y="13.5" width="3" height="3" fill="currentColor"/></svg></button>
+            <button class="tp-tool" id="drawModeBtn" type="button" data-i18n-title="qbPen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20c4-1 6-4 8-8s4-6 8-7"/><circle cx="4" cy="20" r="1.2" fill="currentColor"/></svg></button>
+            <button class="tp-tool" id="editNodesBtn" type="button" data-i18n-title="tpNodes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18C8 6 16 18 19 6"/><rect x="3" y="16" width="4" height="4" fill="currentColor"/><rect x="17" y="4" width="4" height="4" fill="currentColor"/><rect x="10" y="10" width="4" height="4"/></svg></button>
+          </div>
+          <div class="tp-tools" id="addToolGrid">
+            <button class="tool-btn tp-tool" data-add="circle" type="button" data-i18n-title="objCircle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="12" rx="8.5" ry="5.5"/></svg></button>
+            <button class="tool-btn tp-tool" data-add="polygon" type="button" data-i18n-title="objPoly"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l7 4v8l-7 4-7-4V8z"/></svg></button>
+            <button class="tool-btn tp-tool" data-add="star" type="button" data-i18n-title="objStar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l2.3 5 5.4.5-4.1 3.6 1.2 5.3L12 15.7 7.2 18.4l1.2-5.3L4.3 9.5 9.7 9z"/></svg></button>
+            <button class="tp-tool" type="button" id="toPathBtn" data-i18n-title="toPath"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="1" stroke-dasharray="3 2"/><rect x="2.5" y="2.5" width="3" height="3" fill="currentColor"/><rect x="18.5" y="2.5" width="3" height="3" fill="currentColor"/><rect x="18.5" y="18.5" width="3" height="3" fill="currentColor"/><rect x="2.5" y="18.5" width="3" height="3" fill="currentColor"/></svg></button>
+          </div>
+          <div class="tp-row">
+            <label class="tp-numlbl"><span data-i18n="tpPolySides"></span><input type="number" id="newPolySides" class="tp-num" min="3" max="16" step="1" value="6" /></label>
+            <label class="tp-numlbl"><span data-i18n="tpStarPoints"></span><input type="number" id="newStarPoints" class="tp-num" min="3" max="16" step="1" value="5" /></label>
+          </div>
+          <div id="propPathWrap" class="tp-pathbox off">
+            <div class="tp-row">
+              <button class="chip" type="button" id="nodeSharpBtn" data-i18n="nodeSharp"></button>
+              <button class="chip" type="button" id="nodeSmoothBtn" data-i18n="nodeSmooth"></button>
+              <button class="chip" type="button" id="nodeDelBtn" data-i18n="nodeDel"></button>
+            </div>
+            <div class="tp-row">
+              <button class="chip" type="button" id="closePathBtn" data-i18n="pathClose"></button>
+              <button class="chip" type="button" id="simplifyPathBtn" data-i18n="pathSimplify"></button>
+            </div>
+            <div class="tp-hint" data-i18n="pathHint"></div>
+          </div>
+          <div class="tp-hint" id="tpToolHint" data-i18n="tpToolHint"></div>
+        </div>
+      </section>
+
+      <section class="tp-sec open" data-sec="colors">
+        <button class="tp-sec-h" type="button"><span class="tp-caret">▸</span><span data-i18n="tpColors"></span></button>
+        <div class="tp-sec-b">
+          <div class="tp-bg">
+            <span class="tp-label tp-grow" data-i18n="bgColor"></span>
+            <input type="color" id="bgColorInput" value="#1e2433" />
+            <label class="chip tp-none"><input type="checkbox" id="bgTransChk" checked /><span data-i18n="noneVal"></span></label>
+          </div>
+          <div class="tp-colorline">
+            <label class="tp-swatch" id="fillSw"><input type="color" id="inpFill" value="#81b29a" data-no-cmyk /></label>
+            <span class="tp-label tp-grow" data-i18n="propFill"></span>
+            <label class="chip tp-none"><input type="checkbox" id="inpFillNone" /><span data-i18n="noneVal"></span></label>
+          </div>
+          <div class="segmented tp-seg" id="fillTypeSeg">
+            <button data-ftype="solid" class="active" data-i18n="fillSolid"></button>
+            <button data-ftype="linear" data-i18n="fillLinear"></button>
+            <button data-ftype="radial" data-i18n="fillRadial"></button>
+          </div>
+          <div id="gradCtrls" class="tp-grad" style="display:none;">
+            <div id="gradEditor"></div>
+            <div class="ctrl" id="gradAngleCtrl">
+              <div class="ctrl-row"><span class="tp-label" data-i18n="propGradAngle"></span><span class="ctrl-val" id="inpGradAngleVal">0°</span></div>
+              <input id="inpGradAngle" type="range" min="0" max="360" step="1" value="0" />
+            </div>
+          </div>
+          <div class="tp-colorline">
+            <label class="tp-swatch tp-swatch-ring" id="strokeSw"><input type="color" id="inpStroke" value="#f2cc8f" data-no-cmyk /></label>
+            <span class="tp-label tp-grow" data-i18n="propStroke"></span>
+            <label class="chip tp-none"><input type="checkbox" id="inpStrokeNone" /><span data-i18n="noneVal"></span></label>
+          </div>
+          <div class="ctrl-2col">
+            <div class="ctrl">
+              <div class="ctrl-row"><span class="tp-label" data-i18n="propStrokeW"></span><span class="ctrl-val" id="inpStrokeWVal">2</span></div>
+              <input id="inpStrokeW" type="range" min="0" max="20" step="0.5" value="2" />
+            </div>
+            <div class="ctrl">
+              <div class="ctrl-row"><span class="tp-label" data-i18n="propOpacity"></span><span class="ctrl-val" id="inpOpacityVal">100%</span></div>
+              <input id="inpOpacity" type="range" min="5" max="100" step="1" value="100" />
+            </div>
+          </div>
+          <div class="segmented tp-seg" id="dashSeg">
+            <button data-dash="solid" class="active" data-i18n="dashSolid"></button>
+            <button data-dash="dash" data-i18n="dashDash"></button>
+            <button data-dash="dot" data-i18n="dashDot"></button>
+          </div>
+        </div>
+      </section>
+
+
+      <section class="tp-sec open" data-sec="arrange">
+        <button class="tp-sec-h" type="button"><span class="tp-caret">▸</span><span data-i18n="tpArrange"></span></button>
+        <div class="tp-sec-b">
+          <div class="tp-actions">
+            <button class="tp-mini" type="button" id="tpUndo" data-i18n-title="undoTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button>
+            <button class="tp-mini" type="button" id="tpRedo" data-i18n-title="redoTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></svg></button>
+            <button class="tp-mini" type="button" id="dupObjBtn" data-i18n-title="btnDup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M5 15V6a1 1 0 011-1h9"/></svg></button>
+            <button class="tp-mini tp-danger" type="button" id="delObjBtn" data-i18n-title="btnDel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button>
+            <button class="tp-mini" type="button" id="groupBtn" data-i18n-title="tpGroup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/><path d="M2 2h20v20H2z" stroke-dasharray="2 2"/></svg></button>
+            <button class="tp-mini" type="button" id="ungroupBtn" data-i18n-title="tpUngroup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg></button>
+            <button class="tp-mini" type="button" id="flipHBtn" data-i18n-title="flipH"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M8 7L3 12l5 5V7zM16 7l5 5-5 5V7z"/></svg></button>
+            <button class="tp-mini" type="button" id="flipVBtn" data-i18n-title="flipV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M7 8l5-5 5 5H7zM7 16l5 5 5-5H7z"/></svg></button>
+            <button class="tp-mini" type="button" id="copyBtn" data-i18n-title="copyTip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></button>
+            <button class="tp-mini" type="button" id="pasteBtn" data-i18n-title="pasteTip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V2.5h6V4M9 11h6M9 15h4"/></svg></button>
+            <button class="tp-mini" type="button" id="centerObjBtn" data-i18n-title="centerObj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg></button>
+          </div>
+          <div class="tp-actions">
+            <button class="tp-mini" type="button" id="opUnionBtn" data-i18n-title="opUnion"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h10v6h6v10H10v-6H4z" fill="currentColor" fill-opacity=".35"/></svg></button>
+            <button class="tp-mini" type="button" id="opSubtractBtn" data-i18n-title="opSubtract"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h10v6h-4v4H4z" fill="currentColor" fill-opacity=".35"/><rect x="10" y="10" width="10" height="10" stroke-dasharray="2 2"/></svg></button>
+            <button class="tp-mini" type="button" id="opIntersectBtn" data-i18n-title="opIntersect"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="10" height="10" stroke-dasharray="2 2"/><rect x="10" y="10" width="10" height="10" stroke-dasharray="2 2"/><rect x="10" y="10" width="4" height="4" fill="currentColor"/></svg></button>
+          </div>
+          <div class="tp-hint" data-i18n="tpMultiHint"></div>
+          <button class="studio-add-k" type="button" id="toLibBtn" data-i18n-title="toLibTitle"><span class="plus">+</span><span data-i18n="toLib"></span></button>
+        </div>
+      </section>
+
+      <section class="tp-sec open" data-sec="props">
+        <button class="tp-sec-h" type="button"><span class="tp-caret">▸</span><span data-i18n="secInspector"></span></button>
+        <div class="tp-sec-b">
+          <div id="noSelHint" class="hint-box" data-i18n="noSelHint"></div>
+          <div id="inspectorBody" style="display:none;flex-direction:column;gap:8px;">
+            <div class="ctrl-2col">
+              <div class="num-field"><span>X</span><input id="inpX" type="number" step="1" /></div>
+              <div class="num-field"><span>Y</span><input id="inpY" type="number" step="1" /></div>
+              <div class="num-field"><span>W</span><input id="inpW" type="number" min="4" max="800" step="1" /></div>
+              <div class="num-field"><span>H</span><input id="inpH" type="number" min="4" max="800" step="1" /></div>
+            </div>
+            <div class="ctrl">
+              <div class="ctrl-row"><span class="tp-label" data-i18n="propRot"></span><span class="ctrl-val" id="inpRotVal">0°</span></div>
+              <input id="inpRot" type="range" min="-180" max="180" step="1" value="0" />
+            </div>
+            <div id="propSidesWrap" class="ctrl" style="display:none;">
+              <div class="ctrl-row"><span class="tp-label" data-i18n="propSides"></span><span class="ctrl-val" id="inpSidesVal">6</span></div>
+              <input id="inpSides" type="range" min="3" max="16" step="1" value="6" />
+            </div>
+            <div id="propInnerWrap" class="ctrl" style="display:none;">
+              <div class="ctrl-row"><span class="tp-label" data-i18n="propInner"></span><span class="ctrl-val" id="inpInnerVal">0.45</span></div>
+              <input id="inpInner" type="range" min="0.18" max="0.85" step="0.01" value="0.45" />
+            </div>
+            <button class="btn" id="wrapPosBtn" type="button" style="justify-content:center;" data-i18n="wrapPos"></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="tp-sec" data-sec="layers">
+        <button class="tp-sec-h" type="button"><span class="tp-caret">▸</span><span data-i18n="secLayers"></span></button>
+        <div class="tp-sec-b">
+          <div class="tp-row tp-between">
+            <span class="tp-label"><span data-i18n="secLayers"></span> (<span id="layerCount">0</span>)</span>
+            <button class="chip" id="clearAllBtn" type="button" data-i18n="clearAll"></button>
+          </div>
+          <div class="layer-list tp-layers" id="layerList"></div>
+        </div>
+      </section>
+      </div>
+    </aside>
+    </div>
+
+    <!-- Center Dual Workspace -->
+    <main class="workspace" id="workspace">
+      <!-- Edit Canvas Pane -->
+      <section class="pane pane-edit">
+        <div class="pane-header">
+          <div class="pane-title">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5"/></svg>
+            <span data-i18n="paneEdit">矢量编辑画布（参考框引导）</span>
+          </div>
+          <div class="pane-tools">
+            <button class="btn btn-ghost" id="centerFrameBtn" type="button" data-i18n="centerFrameBtn">框居中</button>
+            <button class="btn btn-ghost btn-icon" id="edZoomOut" type="button">−</button>
+            <span id="edZoomLabel" style="font-size:11px;color:var(--text-dim);min-width:36px;text-align:center;">100%</span>
+            <button class="btn btn-ghost btn-icon" id="edZoomIn" type="button">+</button>
+            <button class="btn btn-ghost" id="edResetView" type="button" data-i18n="fitBtn">复位</button>
+          </div>
+        </div>
+        <div class="stage-wrap" id="editWrap">
+          <svg id="editSvg" xmlns="http://www.w3.org/2000/svg"></svg>
+          <div class="canvas-pill" id="editHintPill" data-i18n="editHint">点击选中 · 拖拽移动 · 控制点缩放/旋转 · Delete 删除</div>
+        </div>
+      </section>
+
+      <!-- Pattern view -->
+      <section class="pane pane-preview">
+        <div class="pane-header">
+          <div class="pane-title">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+            <span data-i18n="panePreview">无缝平铺预览</span>
+          </div>
+          <div class="pane-tools">
+            <button class="btn btn-ghost" id="prevGridBtn" type="button" data-i18n="tileBox">瓦片框</button>
+            <button class="btn btn-ghost btn-icon" id="prevZoomOut" type="button">−</button>
+            <span id="prevZoomLabel" style="font-size:11px;color:var(--text-dim);min-width:34px;text-align:center;">3×</span>
+            <button class="btn btn-ghost btn-icon" id="prevZoomIn" type="button">+</button>
+          </div>
+        </div>
+        <div class="stage-wrap" id="prevWrap">
+          <svg id="prevSvg" xmlns="http://www.w3.org/2000/svg"></svg>
+          <div class="canvas-pill" id="prevInfoPill">—</div>
+          <div class="canvas-pill canvas-pill-right" data-i18n="prevPanHint">拖拽平移检查接缝</div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Right Sidebar: Layers & Object Inspector -->
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="../shared/cmyk.js"></script>
+<script src="../shared/gradient.js"></script>
+<script src="../shared/svgsafe.js"></script>
+<script src="../vendor/polygon-clipping-0.15.7.umd.min.js"></script>
+<script src="../shared/pathgeom.js"></script>
+<script src="../shared/gradient-editor.js"></script>
+<script src="../shared/studio.js"></script>
+<script>
+(() => {
+  'use strict';
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const XLINK_NS = 'http://www.w3.org/1999/xlink';
+  const SQRT3 = Math.sqrt(3);
+  const DEG = Math.PI / 180;
+
+  // ==================== Bilingual Dictionary ====================
+  const I18N = {
+    zh: {
+      appTitle: '矢量无缝纹理工坊',
+      appSub: 'SVG Pattern Studio · 离线跨平台',
+      viewSplit: '双栏对照',
+      viewEdit: '编辑画布',
+      viewPreview: '无缝预览',
+      undoTitle: '撤销 (Ctrl+Z)',
+      redoTitle: '重做 (Ctrl+Shift+Z)',
+      importSvg: '导入 SVG',
+      exportSvg: '导出 SVG',
+      secAdd: '添加矢量对象',
+      toolDraw: '画笔',
+      toolDrawActive: '画笔中 ✓',
+      objCircle: '椭圆',
+      objRect: '矩形',
+      objPoly: '多边形',
+      objStar: '星形',
+      objLeaf: '叶片',
+      objDiamond: '菱形',
+      objWave: '波浪',
+      objText: '文字',
+      objPath: '手绘路径',
+      objSvg: '导入SVG',
+      presetLabel: '模板',
+      preBot: '植物',
+      preGeo: '几何',
+      preStar: '星空',
+      secFrame: '参考框形状（Guide Frame）',
+      shapeSquare: '正方形',
+      shapeRect: '长方形',
+      shapeRhombus: '菱形',
+      shapeRhomboid: '斜方形',
+      shapeHex: '六边形',
+      shapeTri: '三角形',
+      paramSide: '边长',
+      paramWidth: '宽度',
+      paramBase: '底边长',
+      paramRadius: '外接半径',
+      paramAspect: '宽高比 (W/H)',
+      paramHexAspect: '横向拉伸',
+      paramTriAspect: '高度比例',
+      paramAngle: '水平内角',
+      paramSkew: '错切比例 (sx/W)',
+      orientPointy: '尖顶',
+      orientFlat: '平顶',
+      paramTiling: '拼接规则',
+      tilingGrid: '标准网格',
+      tilingBrick: '横砖错位',
+      tilingHalfDrop: '竖向半落',
+      tilingMirror: '镜像对称',
+      tilingKaleid: '六重万花筒',
+      tilingRotPair: '180°配对',
+      tilingMirPair: '镜像配对',
+      paramApex: '顶点偏移',
+      bgColor: '背景颜色',
+      transparent: '透明',
+      showGuide: '显示参考框与辅助网格',
+      showGhost: '画布实时显示跨边镜像',
+      clipToCell: '按参考框裁剪对象',
+      secExport: '导出设置 (SVG)',
+      expTile: '单个无缝周期 SVG（推荐）',
+      expPattern: 'SVG <pattern> 定义（网页即用）',
+      expSheet2: '2 × 2 平铺矢量大图',
+      expSheet3: '3 × 3 平铺矢量大图',
+      includeGuideExport: '导出时包含参考框图层',
+      pureVector: '纯矢量无损',
+      paneEdit: '矢量编辑画布（参考框引导）',
+      fitBtn: '复位',
+      editHint: '点击选中 · 拖拽移动 · 控制点缩放/旋转 · Delete 删除',
+      drawHint: '画笔模式：在画布上按下并拖动绘制平滑矢量路径（再次点击画笔退出）',
+      panePreview: '无缝平铺预览',
+      tileBox: '瓦片框',
+      prevPanHint: '拖拽平移检查接缝',
+      secLayers: '对象图层',
+      clearAll: '清空',
+      secInspector: '对象属性',
+      btnDup: '复制',
+      btnDel: '删除',
+      noSelHint: '点击画布或图层中的任意对象以修改位置、大小、颜色、描边、旋转与形状参数。',
+      propRot: '旋转',
+      flipH: '水平翻转',
+      flipV: '垂直翻转',
+      centerObj: '居中',
+      propFill: '填充',
+      propFillType: '填充类型', fillSolid: '纯色', fillLinear: '线性渐变', fillRadial: '径向渐变',
+      propFill2: '终点色', propGradAngle: '渐变角度',
+      qbSelect: '选择 / 移动', qbPen: '画笔：自由绘制', qbPalTip: '左键：填充 · 右键：描边', qbCmykTip: 'CMYK 取色 · 左键：填充 · 右键：描边',
+      tpPolySides: '多边形边数',
+      tpStarPoints: '星形角数',
+      opUnion: '合并形状',
+      opSubtract: '减去（底层减去上层）',
+      opIntersect: '交集',
+      toPath: '转为路径（形状或粘贴的 SVG，可编辑节点）',
+      opEmpty: '结果为空：这些形状没有重叠',
+      nodeSharp: '尖角',
+      nodeSmooth: '平滑',
+      nodeDel: '删除节点',
+      gradColor: '色标颜色',
+      gradDelStop: '删除色标',
+      gradHint: '点击色带添加色标，拖动色标调整位置；两端是起点色和终点色',
+      tpLinePen: '钢笔：点击放置节点画直线',
+      lineHint: '钢笔：每次点击加一个节点 · 点第一个节点闭合 · 双击或 Enter 结束 · Esc 取消 · 从选中开放路径的端点开始可继续延长',
+      pathClose: '闭合形状',
+      frameRot: '框旋转角度',
+      viewSource: '源图', viewPattern: '图案', newSheet: '新建空白', newSheetTip: '清空所有图形，重置参考框，从空白页开始（可撤销图形）',
+      copyTip: '复制选中图形为 SVG（Ctrl+C），可粘贴到 Inkscape / Affinity', pasteTip: '粘贴剪贴板中的 SVG 矢量（Ctrl+V），来自 Inkscape / Affinity 等',
+      copiedSel: '已复制到剪贴板（SVG）', copyNothing: '先选中要复制的图形', copyFailed: '复制失败', pasteNone: '剪贴板里没有 SVG 矢量', pastedName: '粘贴', pastedOk: '已粘贴 SVG',
+      nothingToUngroup: '这个对象里只有一个图形，无法再拆分', nothingToConvert: '没有可转换的图形',
+      toolPanel: '工具面板', tpPopTip: '弹出为独立窗口 / 停靠回来', tpTools: '工具', tpColors: '颜色与渐变', tpArrange: '编辑', tpNodes: '编辑节点（改路径形状）',
+      tpToolHint: '点形状加到画布 · 钢笔画直线 · 画笔自由绘制，首尾相接自动闭合', tpGroup: '组合（Ctrl+G）', tpUngroup: '取消组合 / 拆分粘贴的 SVG（Ctrl+Shift+G）',
+      tpMultiHint: 'Shift / Ctrl + 点击可多选，再用组合、合并、减去（底层减去上层）或交集。', gradStart: '起点色', gradSwap: '交换起点和终点',
+      pathSmooth: '平滑', pathSimplify: '简化节点', pathHint: '方点是尖角，圆点是平滑 · 拖动节点改形状 · 点线段加节点 · 双击节点删除 · Esc 退出', objGroup: '组合',
+      toLib: '加入万花筒', toLibTitle: '把选中对象存入万花筒元素库（未选中时存整组）', toLibDone: '已存入万花筒元素库：', toLibFull: '元素库已满或元素太大（含大图片），没有保存', exportImg: '导出图像',
+      propStroke: '描边',
+      noneVal: '无',
+      propStrokeW: '线宽',
+      propOpacity: '不透明',
+      propDash: '线型',
+      dashSolid: '实线',
+      dashDash: '虚线',
+      dashDot: '点线',
+      propRadius: '圆角半径',
+      propSides: '边数 / 角数',
+      propInner: '内径比例',
+      propText: '文字 / 符号',
+      wrapPos: '收束位置到参考框内',
+      presetCard: '扑克 ♦',
+      presetIso: '等距 60°',
+      presetWide: '扁菱形',
+      presetEqui: '等边',
+      presetRightL: '左直角',
+      presetRightR: '右直角',
+      exportedSvg: '已导出无缝 SVG：',
+      importedSvg: '已导入 SVG 对象：',
+      importErr: '无法解析该 SVG 文件',
+      cleared: '已清空画布对象',
+      secCmyk: 'CMYK 印刷安全色',
+      cmykAutoClamp: '选色自动限制到安全色域',
+      cmykBg: '背景',
+      cmykSnap: '吸附安全',
+      cmykSwatches: '印刷安全色板',
+      scatEarth: '自然',
+      scatPrint: '印艺',
+      scatInk: '中性',
+      cmykConvertAll: '一键转为 CMYK 安全色',
+      cmykSafeOk: 'CMYK 安全色 ✓',
+      cmykOutGamut: '超出印刷色域',
+      cmykHighInk: '总墨量 > 300%',
+      cmykConverted: '已转换安全色对象数：',
+      cmykAllSafe: '所有颜色已在 CMYK 安全色域内',
+      moveFrameBtn: '选择框',
+      moveFrameActive: '取消选择框',
+      centerFrameBtn: '框居中',
+      frameHint: '已选择框：拖动移动框，拖动黄色手柄旋转（图形不动）· 点“取消选择框”结束'
+    },
+    en: {
+      appTitle: 'Vector Pattern Studio',
+      appSub: 'Offline · Cross-Platform',
+      viewSplit: 'Split',
+      viewEdit: 'Canvas',
+      viewPreview: 'Pattern',
+      undoTitle: 'Undo (Ctrl+Z)',
+      redoTitle: 'Redo (Ctrl+Shift+Z)',
+      importSvg: 'Import SVG',
+      exportSvg: 'Export SVG',
+      secAdd: 'Add Vector Object',
+      toolDraw: 'Pen',
+      toolDrawActive: 'Drawing ✓',
+      objCircle: 'Ellipse',
+      objRect: 'Rect',
+      objPoly: 'Polygon',
+      objStar: 'Star',
+      objLeaf: 'Leaf',
+      objDiamond: 'Diamond',
+      objWave: 'Wave',
+      objText: 'Text',
+      objPath: 'Path',
+      objSvg: 'SVG',
+      presetLabel: 'Presets',
+      preBot: 'Botanical',
+      preGeo: 'Geo',
+      preStar: 'Stars',
+      secFrame: 'Guide Frame Shape',
+      shapeSquare: 'Square',
+      shapeRect: 'Rectangle',
+      shapeRhombus: 'Rhombus',
+      shapeRhomboid: 'Rhomboid',
+      shapeHex: 'Hexagon',
+      shapeTri: 'Triangle',
+      paramSide: 'Side Length',
+      paramWidth: 'Width',
+      paramBase: 'Base Width',
+      paramRadius: 'Outer Radius',
+      paramAspect: 'Aspect (W/H)',
+      paramHexAspect: 'Horizontal Stretch',
+      paramTriAspect: 'Height Ratio',
+      paramAngle: 'Interior Angle',
+      paramSkew: 'Skew Ratio (sx/W)',
+      orientPointy: 'Pointy',
+      orientFlat: 'Flat',
+      paramTiling: 'Tiling Rule',
+      tilingGrid: 'Grid',
+      tilingBrick: 'Brick',
+      tilingHalfDrop: 'Half-Drop',
+      tilingMirror: 'Mirror',
+      tilingKaleid: '6-Fold',
+      tilingRotPair: '180° Pair',
+      tilingMirPair: 'Mirror Pair',
+      paramApex: 'Apex Offset',
+      bgColor: 'Background',
+      transparent: 'None',
+      showGuide: 'Show frame guide & grid',
+      showGhost: 'Show live edge wrap ghosts',
+      clipToCell: 'Clip objects to frame cell',
+      secExport: 'Export Settings (SVG)',
+      expTile: 'Single Seamless Tile SVG (Best)',
+      expPattern: 'SVG <pattern> Markup (Web)',
+      expSheet2: '2 × 2 Tiled Vector Sheet',
+      expSheet3: '3 × 3 Tiled Vector Sheet',
+      includeGuideExport: 'Include guide frame layer',
+      pureVector: 'Pure Vector',
+      paneEdit: 'Vector Edit Canvas (Frame Guide)',
+      fitBtn: 'Reset',
+      editHint: 'Click to select · Drag to move · Handles to scale/rotate · Delete to remove',
+      drawHint: 'Pen mode: drag on canvas to sketch a smooth vector path (click Pen to exit)',
+      panePreview: 'Seamless Pattern Preview',
+      tileBox: 'Tile Box',
+      prevPanHint: 'Drag to pan & inspect seams',
+      secLayers: 'Object Layers',
+      clearAll: 'Clear',
+      secInspector: 'Object Inspector',
+      btnDup: 'Duplicate',
+      btnDel: 'Delete',
+      noSelHint: 'Click any object on the canvas or layer list to modify position, size, fill, stroke, rotation, and shape properties.',
+      propRot: 'Rotation',
+      flipH: 'Flip H',
+      flipV: 'Flip V',
+      centerObj: 'Center',
+      propFill: 'Fill',
+      propFillType: 'Fill type', fillSolid: 'Solid', fillLinear: 'Linear', fillRadial: 'Radial',
+      propFill2: 'End', propGradAngle: 'Gradient angle',
+      qbSelect: 'Select / move', qbPen: 'Brush: freehand', qbPalTip: 'Click: fill · right-click: stroke', qbCmykTip: 'CMYK colour · click: fill · right-click: stroke',
+      tpPolySides: 'Polygon sides',
+      tpStarPoints: 'Star points',
+      opUnion: 'Combine shapes',
+      opSubtract: 'Subtract (bottom minus the rest)',
+      opIntersect: 'Intersect',
+      toPath: 'Convert to path (shapes or pasted SVG, then edit nodes)',
+      opEmpty: 'Empty result: these shapes do not overlap',
+      nodeSharp: 'Sharp',
+      nodeSmooth: 'Smooth',
+      nodeDel: 'Delete node',
+      gradColor: 'Stop colour',
+      gradDelStop: 'Delete stop',
+      gradHint: 'Click the bar to add a stop, drag stops to move them; the ends are the start and end colours',
+      tpLinePen: 'Pen: click to place nodes (straight lines)',
+      lineHint: 'Pen: each click adds a node · click the first node to close · double-click or Enter to finish · Esc to cancel · start on an end of a selected open path to extend it',
+      pathClose: 'Close shape',
+      frameRot: 'Frame rotation',
+      viewSource: 'Source', viewPattern: 'Pattern', newSheet: 'New blank', newSheetTip: 'Remove all shapes and reset the frame to start from a blank sheet (Undo brings the shapes back)',
+      copyTip: 'Copy the selected shapes as SVG (Ctrl+C), to paste into Inkscape or Affinity', pasteTip: 'Paste SVG from the clipboard (Ctrl+V), from Inkscape, Affinity and others',
+      copiedSel: 'Copied to the clipboard (SVG)', copyNothing: 'Select the shapes to copy first', copyFailed: 'Copy failed', pasteNone: 'The clipboard holds no SVG', pastedName: 'Pasted', pastedOk: 'Pasted SVG',
+      nothingToUngroup: 'This object holds a single shape; there is nothing to split', nothingToConvert: 'Nothing to convert',
+      toolPanel: 'Tools', tpPopTip: 'Pop out into its own window / dock back', tpTools: 'Tools', tpColors: 'Colour and gradient', tpArrange: 'Edit', tpNodes: 'Edit nodes (reshape path)',
+      tpToolHint: 'Click a shape to add it · Pen draws straight lines · Brush draws freehand; ending near the start closes it', tpGroup: 'Group (Ctrl+G)', tpUngroup: 'Ungroup, or split a pasted SVG (Ctrl+Shift+G)',
+      tpMultiHint: 'Shift / Ctrl + click to select several, then Group, Combine, Subtract (bottom minus the rest) or Intersect.', gradStart: 'Start', gradSwap: 'Swap start and end',
+      pathSmooth: 'Smooth', pathSimplify: 'Simplify', pathHint: 'Square nodes are sharp, round nodes are smooth · drag to reshape · click the line to add a node · double-click a node to delete · Esc to finish', objGroup: 'Group',
+      toLib: 'Add to kaleidoscope', toLibTitle: 'Save the selected object (or the whole group) to the kaleidoscope element library', toLibDone: 'Saved to kaleidoscope elements: ', toLibFull: 'Not saved: the library is full or the element is too large (it holds a big image)', exportImg: 'Export image',
+      propStroke: 'Stroke',
+      noneVal: 'None',
+      propStrokeW: 'Width',
+      propOpacity: 'Opacity',
+      propDash: 'Dash',
+      dashSolid: 'Solid',
+      dashDash: 'Dash',
+      dashDot: 'Dot',
+      propRadius: 'Corner Radius',
+      propSides: 'Sides / Points',
+      propInner: 'Inner Ratio',
+      propText: 'Text / Symbol',
+      wrapPos: 'Wrap position into frame',
+      presetCard: 'Card ♦',
+      presetIso: 'Iso 60°',
+      presetWide: 'Wide',
+      presetEqui: 'Equilateral',
+      presetRightL: 'Right L',
+      presetRightR: 'Right R',
+      exportedSvg: 'Exported seamless SVG: ',
+      importedSvg: 'Imported SVG object: ',
+      importErr: 'Could not parse this SVG file',
+      cleared: 'Cleared canvas objects',
+      secCmyk: 'CMYK-Safe Colors',
+      cmykAutoClamp: 'Auto-clamp to CMYK gamut',
+      cmykBg: 'BG',
+      cmykSnap: 'Snap',
+      cmykSwatches: 'Print-Safe Swatches',
+      scatEarth: 'Earth',
+      scatPrint: 'Print',
+      scatInk: 'Ink',
+      cmykConvertAll: 'Convert All to CMYK Safe',
+      cmykSafeOk: 'CMYK Safe ✓',
+      cmykOutGamut: 'Out of CMYK gamut',
+      cmykHighInk: 'High ink (> 300%)',
+      cmykConverted: 'Clamped colors to CMYK safe: ',
+      cmykAllSafe: 'All colors are already CMYK safe',
+      moveFrameBtn: 'Select frame',
+      moveFrameActive: 'Unselect frame',
+      centerFrameBtn: 'Center Frame',
+      frameHint: 'Frame selected: drag to move it, drag the yellow handle to rotate it (artwork stays still) · click Unselect frame to finish'
+    }
+  };
+
+  // ==================== App State ====================
+  const savedLang = (() => {
+    try { return localStorage.getItem('seamless_studio_lang'); } catch { return null; }
+  })();
+  const defaultLang = savedLang || (navigator.language && navigator.language.toLowerCase().startsWith('zh') ? 'zh' : 'en');
+
+  const SKEW_FRACTIONS = [
+    { p: -1, q: 2, label: '-1/2' },
+    { p: -1, q: 3, label: '-1/3' },
+    { p: -1, q: 4, label: '-1/4' },
+    { p: 1, q: 4, label: '1/4' },
+    { p: 1, q: 3, label: '1/3' },
+    { p: 1, q: 2, label: '1/2' }
+  ];
+
+  const state = {
+    lang: defaultLang,
+    shape: 'square',
+    size: 240,
+    aspect: 1.5,
+    angle: 60,
+    skew: 1 / 3,
+    orient: 'pointy',
+    apex: 0,
+    tiling: 'grid',       // square/rect: grid|brick|halfdrop|mirror; rhombus/rhomboid: grid|mirror; hex: grid|mirror; tri: kaleidoscope|rotate|mirror
+    bgColor: '#1e2433',
+    bgTransparent: true,
+    showGuide: true,
+    showGhost: true,
+    clipToCell: false,
+    exportMode: 'tile',
+    includeGuide: false,
+    // Frame position in world space (artwork stays still when moving frame!)
+    frameX: 0,
+    frameRot: 0,          // frame rotation in degrees; the artwork stays still (like raster seamless)
+    frameY: 0,
+    moveFrameMode: false,
+    multi: [],            // extra selected object ids (Shift/Ctrl + click)
+    nodeEdit: false,      // editing path nodes of the selected path
+    nodeSel: null,        // index of the selected path node
+    lineMode: false,      // straight-line pen tool active
+    curFill: null,        // colours for the next new shape when nothing is selected
+    curStroke: null,
+    // View cameras
+    viewMode: 'source',   // 'source' (edit canvas) or 'pattern' (tiled preview)
+    prevZoom: 1,
+    prevPanX: 0,
+    prevPanY: 0,
+    prevShowGrid: false,
+    edZoom: 1,
+    edPanX: 0,
+    edPanY: 0,
+    // Interaction
+    drawMode: false,
+    selectedId: null,
+    // Objects (in local frame-centered coordinates!)
+    objects: []
+  };
+
+  let nextId = 1;
+  const undoStack = [];
+  const redoStack = [];
+  const MAX_UNDO = 40;
+
+  // The tool panel can live in a pop-out window; look there too.
+  let toolWin = null;
+  const $ = (id) => document.getElementById(id) || (toolWin && !toolWin.closed ? toolWin.document.getElementById(id) : null);
+  const toolPanel = document.getElementById('toolPanel');
+  function inPanel(sel) { return toolPanel.querySelectorAll(sel); }
+  function flatObjects(list) { return list.flatMap((o) => (o.children ? [o, ...flatObjects(o.children)] : [o])); }
+  const t = (k) => (I18N[state.lang] && I18N[state.lang][k]) || I18N.en[k] || k;
+  const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+  const mod = (a, b) => { const m = a % b; return m < 0 ? m + b : m; };
+  const gcd = (a, b) => { a = Math.abs(Math.round(a)); b = Math.abs(Math.round(b)); while (b) { [a, b] = [b, a % b]; } return a || 1; };
+  const fmt = (n) => (Math.round(n * 100) / 100).toString();
+
+  function bestFraction(val, maxQ = 4) {
+    if (Math.abs(val) < 0.04) return { p: 0, q: 1 };
+    let best = { p: 1, q: 3, err: Infinity };
+    for (let q = 1; q <= maxQ; q++) {
+      const p = Math.round(val * q);
+      if (p === 0) continue;
+      const err = Math.abs(val - p / q);
+      if (err < best.err - 1e-9 || (Math.abs(err - best.err) < 1e-9 && q < best.q)) {
+        const g = gcd(p, q);
+        best = { p: p / g, q: q / g, err };
+      }
+    }
+    return { p: best.p, q: best.q };
+  }
+
+  function snapshotUndo() {
+    undoStack.push(JSON.stringify(state.objects));
+    if (undoStack.length > MAX_UNDO) undoStack.shift();
+    redoStack.length = 0;
+    updateUndoButtons();
+  }
+
+  function updateUndoButtons() {
+    $('undoBtn').disabled = undoStack.length === 0;
+    $('redoBtn').disabled = redoStack.length === 0;
+  }
+
+  function undo() {
+    activeLine = null; lineHover = null;
+    if (!undoStack.length) return;
+    redoStack.push(JSON.stringify(state.objects));
+    state.objects = JSON.parse(undoStack.pop());
+    if (!state.objects.find((o) => o.id === state.selectedId)) state.selectedId = null;
+    updateUndoButtons();
+    renderAll();
+  }
+
+  function redo() {
+    activeLine = null; lineHover = null;
+    if (!redoStack.length) return;
+    undoStack.push(JSON.stringify(state.objects));
+    state.objects = JSON.parse(redoStack.pop());
+    if (!state.objects.find((o) => o.id === state.selectedId)) state.selectedId = null;
+    updateUndoButtons();
+    renderAll();
+  }
+
+  // ==================== Prototype Guide Frame Geometry ====================
+  function getShapeGeom() {
+    const sh = state.shape;
+    const size = Math.max(40, state.size);
+    const tiling = state.tiling;
+
+    if (sh === 'square') {
+      const w = size, h = size;
+      const poly = [[-w/2, -h/2], [w/2, -h/2], [w/2, h/2], [-w/2, h/2]];
+      let v1 = [w, 0], v2 = [0, h], periodW = w, periodH = h;
+      if (tiling === 'brick') { v2 = [w/2, h]; periodH = 2 * h; }
+      else if (tiling === 'halfdrop') { v1 = [w, h/2]; periodW = 2 * w; }
+      else if (tiling === 'mirror') { periodW = 2 * w; periodH = 2 * h; }
+      return { shape: sh, w, h, poly, v1, v2, periodW, periodH, tiling, mirror: tiling === 'mirror', rows: tiling === 'brick' ? 2 : 1 };
+    }
+
+    if (sh === 'rectangle') {
+      const w = size, h = Math.max(40, size / state.aspect);
+      const poly = [[-w/2, -h/2], [w/2, -h/2], [w/2, h/2], [-w/2, h/2]];
+      let v1 = [w, 0], v2 = [0, h], periodW = w, periodH = h;
+      if (tiling === 'brick') { v2 = [w/2, h]; periodH = 2 * h; }
+      else if (tiling === 'halfdrop') { v1 = [w, h/2]; periodW = 2 * w; }
+      else if (tiling === 'mirror') { periodW = 2 * w; periodH = 2 * h; }
+      return { shape: sh, w, h, poly, v1, v2, periodW, periodH, tiling, mirror: tiling === 'mirror', rows: tiling === 'brick' ? 2 : 1 };
+    }
+
+    if (sh === 'rhombus') {
+      const rad = clamp(state.angle, 30, 150) * DEG;
+      const w = 2 * size * Math.cos(rad / 2);
+      const h = 2 * size * Math.sin(rad / 2);
+      const poly = [[0, -h/2], [w/2, 0], [0, h/2], [-w/2, 0]];
+      const v1 = [w/2, h/2], v2 = [w/2, -h/2];
+      const mirror = tiling === 'mirror';
+      return {
+        shape: sh, w, h, poly, v1, v2,
+        periodW: mirror ? 2 * w : w,
+        periodH: mirror ? 2 * h : h,
+        tiling, mirror, rows: 1
+      };
+    }
+
+    if (sh === 'rhomboid') {
+      const w = size, h = Math.max(40, size / state.aspect);
+      let bestF = SKEW_FRACTIONS[4], bestD = Infinity;
+      for (const f of SKEW_FRACTIONS) {
+        const d = Math.abs(state.skew - f.p / f.q);
+        if (d < bestD) { bestD = d; bestF = f; }
+      }
+      const effSx = (bestF.p / bestF.q) * w;
+      const poly = [
+        [-w/2 + effSx/2, -h/2],
+        [ w/2 + effSx/2, -h/2],
+        [ w/2 - effSx/2,  h/2],
+        [-w/2 - effSx/2,  h/2]
+      ];
+      const mirror = tiling === 'mirror';
+      return {
+        shape: sh, w, h, effSx, frac: bestF, poly,
+        v1: [w, 0], v2: [-effSx, h],
+        periodW: mirror ? 2 * w : w,
+        periodH: mirror ? 2 * bestF.q * h : bestF.q * h,
+        tiling, mirror, rows: mirror ? 2 * bestF.q : bestF.q
+      };
+    }
+
+    if (sh === 'hexagon') {
+      const R = size * 0.62;
+      const stretch = clamp(state.aspect, 0.5, 2.0);
+      const isPointy = state.orient !== 'flat';
+      const poly = [];
+      let w, h, v1, v2, periodW, periodH;
+      if (isPointy) {
+        for (let k = 0; k < 6; k++) {
+          const a = (-90 + k * 60) * DEG;
+          poly.push([R * stretch * Math.cos(a), R * Math.sin(a)]);
+        }
+        w = SQRT3 * R * stretch; h = 2 * R;
+        v1 = [w, 0]; v2 = [w/2, 1.5 * R];
+        periodW = w; periodH = 3 * R;
+      } else {
+        for (let k = 0; k < 6; k++) {
+          const a = (k * 60) * DEG;
+          poly.push([R * Math.cos(a), R * stretch * Math.sin(a)]);
+        }
+        w = 2 * R; h = SQRT3 * R * stretch;
+        v1 = [1.5 * R, h/2]; v2 = [0, h];
+        periodW = 3 * R; periodH = h;
+      }
+      return { shape: sh, R, stretch, orient: isPointy ? 'pointy' : 'flat', w, h, poly, v1, v2, periodW, periodH, tiling, mirror: tiling === 'mirror', rows: 1 };
+    }
+
+    // Triangle
+    const s = size * 0.85;
+    const hRatio = clamp(state.aspect, 0.5, 2.0);
+    const h = s * (SQRT3 / 2) * hRatio;
+    const tm = (tiling === 'rotate' || tiling === 'mirror') ? tiling : 'kaleidoscope';
+    const apexOff = tm === 'rotate' ? clamp(state.apex, -0.5, 0.5) * s : 0;
+    const ay = tm === 'kaleidoscope' ? (-2 * h / 3) : (-h / 2);
+    const by = tm === 'kaleidoscope' ? (h / 3) : (h / 2);
+    const poly = [[apexOff, ay], [-s/2, by], [s/2, by]];
+
+    if (tm === 'kaleidoscope') {
+      return {
+        shape: sh, s, h, hRatio, apexOff: 0, poly,
+        v1: [1.5 * s, h], v2: [0, 2 * h],
+        periodW: 3 * s, periodH: 2 * h,
+        tiling: tm, mirror: false, rows: 1
+      };
+    }
+    if (tm === 'mirror') {
+      return {
+        shape: sh, s, h, hRatio, apexOff: 0, poly,
+        v1: [s/2, h], v2: [s/2, -h],
+        periodW: 2 * s, periodH: 4 * h,
+        tiling: tm, mirror: true, rows: 1
+      };
+    }
+    const shiftRatio = 0.5 + clamp(state.apex, -0.5, 0.5);
+    const frac = bestFraction(shiftRatio, 4);
+    const shift = (frac.p / frac.q) * s;
+    return {
+      shape: sh, s, h, hRatio, apexOff, shift, frac, poly,
+      v1: [s, 0], v2: [shift, h],
+      periodW: s, periodH: frac.q * h,
+      tiling: tm, mirror: false, rows: frac.q
+    };
+  }
+
+  function polyToPathD(poly) {
+    return poly.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${fmt(x)} ${fmt(y)}`).join(' ') + ' Z';
+  }
+
+  // ==================== Vector Shape Markup Generators ====================
+  function objTransformAttr(o) {
+    const sx = o.flipH ? -1 : 1;
+    const sy = o.flipV ? -1 : 1;
+    const parts = [`translate(${fmt(o.x)} ${fmt(o.y)})`];
+    if (o.rot) parts.push(`rotate(${fmt(o.rot)})`);
+    if (sx !== 1 || sy !== 1) parts.push(`scale(${sx} ${sy})`);
+    return parts.join(' ');
+  }
+
+  function styleAttrs(o) {
+    const attrs = [];
+    attrs.push(`fill="${o.fillNone ? 'none' : StudioGradient.fillValue(o)}"`);
+    if (!o.strokeNone && o.strokeW > 0) {
+      attrs.push(`stroke="${o.stroke}"`);
+      attrs.push(`stroke-width="${fmt(o.strokeW)}"`);
+      attrs.push('stroke-linecap="round" stroke-linejoin="round"');
+      if (o.dash === 'dash') attrs.push(`stroke-dasharray="${fmt(o.strokeW * 3)} ${fmt(o.strokeW * 2.2)}"`);
+      else if (o.dash === 'dot') attrs.push(`stroke-dasharray="0.1 ${fmt(o.strokeW * 2.4)}"`);
+    } else {
+      attrs.push('stroke="none"');
+    }
+    if (o.opacity < 100) attrs.push(`opacity="${fmt(o.opacity / 100)}"`);
+    if (o.fillRule === 'evenodd') attrs.push('fill-rule="evenodd"');
+    return attrs.join(' ');
+  }
+
+  function polygonPoints(rx, ry, sides, startAng = -Math.PI / 2) {
+    const pts = [];
+    for (let i = 0; i < sides; i++) {
+      const a = startAng + (i / sides) * Math.PI * 2;
+      pts.push(`${fmt(Math.cos(a) * rx)},${fmt(Math.sin(a) * ry)}`);
+    }
+    return pts.join(' ');
+  }
+
+  function starPoints(rx, ry, ptsCount, innerRatio) {
+    const pts = [];
+    const total = ptsCount * 2;
+    for (let i = 0; i < total; i++) {
+      const a = -Math.PI / 2 + (i / total) * Math.PI * 2;
+      const rMul = i % 2 === 0 ? 1 : innerRatio;
+      pts.push(`${fmt(Math.cos(a) * rx * rMul)},${fmt(Math.sin(a) * ry * rMul)}`);
+    }
+    return pts.join(' ');
+  }
+
+  function buildObjectInnerMarkup(o) {
+    const hw = o.w / 2, hh = o.h / 2;
+    const st = styleAttrs(o);
+
+    if (o.type === 'circle') {
+      return `<ellipse cx="0" cy="0" rx="${fmt(hw)}" ry="${fmt(hh)}" ${st}/>`;
+    }
+    if (o.type === 'polygon') {
+      const sides = clamp(Math.round(o.sides || 6), 3, 16);
+      return `<polygon points="${polygonPoints(hw, hh, sides)}" ${st}/>`;
+    }
+    if (o.type === 'star') {
+      const pts = clamp(Math.round(o.sides || 5), 3, 16);
+      const ir = clamp(o.inner || 0.45, 0.15, 0.9);
+      return `<polygon points="${starPoints(hw, hh, pts, ir)}" ${st}/>`;
+    }
+    if (o.type === 'path') {
+      return `<path d="${o.pts ? pathD(o) : o.d}" ${st}/>`;
+    }
+    if (o.type === 'group') {
+      const op = o.opacity < 100 ? ` opacity="${fmt(o.opacity / 100)}"` : '';
+      return `<g transform="scale(${fmt(o.w / (o.bw || o.w))} ${fmt(o.h / (o.bh || o.h))})"${op}>${o.children.map((c) => buildObjectMarkup(c, false)).join('')}</g>`;
+    }
+    if (o.type === 'svg') {
+      // Scale imported SVG content cleanly inside [-hw..hw, -hh..hh]
+      const vb = o.vb || { x: 0, y: 0, w: 100, h: 100 };
+      const sx = o.w / Math.max(1, vb.w);
+      const sy = o.h / Math.max(1, vb.h);
+      const op = o.opacity < 100 ? ` opacity="${fmt(o.opacity / 100)}"` : '';
+      return `<g transform="scale(${fmt(sx)} ${fmt(sy)}) translate(${fmt(-vb.x - vb.w / 2)} ${fmt(-vb.y - vb.h / 2)})"${op}>${o.svgInner}</g>`;
+    }
+    return '';
+  }
+
+  function buildObjectMarkup(o, interactive = false) {
+    const idAttr = interactive ? ` data-obj-id="${o.id}" style="cursor:${o.locked ? 'not-allowed' : 'move'};"` : '';
+    const gdefs = o.fillNone ? '' : StudioGradient.gradientDefs(o);
+    return `<g transform="${objTransformAttr(o)}"${idAttr}>${gdefs}${buildObjectInnerMarkup(o)}</g>`;
+  }
+
+  // ==================== Lattice Transforms & Pure Vector Tile Builder ====================
+  /**
+   * Generates list of { matrix: string } transforms that place the cell's motif group
+   * across the periodic tile rectangle [0, W] x [0, H] (including margin for overlapping objects).
+   */
+  function getLatticeInstances(geom, targetW, targetH, margin) {
+    const list = [];
+    const { shape, v1, v2, mirror, tiling } = geom;
+    const minX = -margin, maxX = targetW + margin;
+    const minY = -margin, maxY = targetH + margin;
+    const det = v1[0] * v2[1] - v1[1] * v2[0];
+    if (Math.abs(det) < 1e-4) return [{ tx: targetW / 2, ty: targetH / 2, mat: null }];
+
+    // Compute exact bounding integer range (m, n) by mapping tile bbox corners via inverse lattice matrix
+    const corners = [[minX, minY], [maxX, minY], [minX, maxY], [maxX, maxY]];
+    let mMin = Infinity, mMax = -Infinity, nMin = Infinity, nMax = -Infinity;
+    for (const [cx, cy] of corners) {
+      const m = (cx * v2[1] - cy * v2[0]) / det;
+      const n = (v1[0] * cy - v1[1] * cx) / det;
+      if (m < mMin) mMin = m; if (m > mMax) mMax = m;
+      if (n < nMin) nMin = n; if (n > nMax) nMax = n;
+    }
+    const m0 = Math.floor(mMin) - 1, m1 = Math.ceil(mMax) + 1;
+    const n0 = Math.floor(nMin) - 1, n1 = Math.ceil(nMax) + 1;
+
+    // Origin offset so primary cell aligns cleanly inside tile
+    const ox = geom.mirror && (shape === 'square' || shape === 'rectangle') ? geom.w / 2
+             : geom.mirror && (shape === 'rhombus' || shape === 'rhomboid') ? geom.w
+             : 0;
+    const oy = geom.mirror && (shape === 'square' || shape === 'rectangle') ? geom.h / 2
+             : geom.mirror && (shape === 'rhombus' || shape === 'rhomboid') ? geom.h
+             : 0;
+
+    // Guard against huge counts
+    if ((m1 - m0) * (n1 - n0) > 600) {
+      return [{ tx: targetW / 2, ty: targetH / 2, mat: null }];
+    }
+
+    for (let m = m0; m <= m1; m++) {
+      for (let n = n0; n <= n1; n++) {
+        const tx = ox + m * v1[0] + n * v2[0];
+        const ty = oy + m * v1[1] + n * v2[1];
+        if (tx < minX || tx > maxX || ty < minY || ty > maxY) continue;
+
+        if ((shape === 'square' || shape === 'rectangle') && mirror) {
+          const sx = (Math.abs(m) & 1) ? -1 : 1;
+          const sy = (Math.abs(n) & 1) ? -1 : 1;
+          list.push({ tx, ty, m, n, tf: `translate(${fmt(tx)} ${fmt(ty)}) scale(${sx} ${sy})` });
+        } else if (shape === 'rhombus' && mirror) {
+          const fa = Math.abs(m) & 1;
+          const fb = Math.abs(n) & 1;
+          const rw = geom.w, rh = geom.h;
+          let mat = '';
+          if (fa && fb) mat = ' scale(-1 -1)';
+          else if (fa) mat = ` matrix(0 ${fmt(-rh / rw)} ${fmt(-rw / rh)} 0 0 0)`;
+          else if (fb) mat = ` matrix(0 ${fmt(rh / rw)} ${fmt(rw / rh)} 0 0 0)`;
+          list.push({ tx, ty, m, n, tf: `translate(${fmt(tx)} ${fmt(ty)})${mat}` });
+        } else if (shape === 'rhomboid' && mirror) {
+          const fa = Math.abs(m) & 1;
+          const fb = Math.abs(n) & 1;
+          const k = (2 * geom.effSx) / geom.h;
+          let mat = '';
+          if (fa && fb) mat = ' scale(-1 -1)';
+          else if (fa) mat = ` matrix(-1 0 ${fmt(-k)} 1 0 0)`;
+          else if (fb) mat = ` matrix(1 0 ${fmt(k)} -1 0 0)`;
+          list.push({ tx, ty, m, n, tf: `translate(${fmt(tx)} ${fmt(ty)})${mat}` });
+        } else if (shape === 'triangle' && tiling === 'mirror') {
+          const fa = Math.abs(m) & 1;
+          const fb = Math.abs(n) & 1;
+          const rw = geom.s, rh = 2 * geom.h;
+          let mat = '';
+          if (fa && fb) mat = ' scale(-1 -1)';
+          else if (fa) mat = ` matrix(0 ${fmt(-rh / rw)} ${fmt(-rw / rh)} 0 0 0)`;
+          else if (fb) mat = ` matrix(0 ${fmt(rh / rw)} ${fmt(rw / rh)} 0 0 0)`;
+          list.push({ tx, ty, m, n, tf: `translate(${fmt(tx)} ${fmt(ty)})${mat}` });
+        } else {
+          list.push({ tx, ty, m, n, tf: `translate(${fmt(tx)} ${fmt(ty)})` });
+        }
+      }
+    }
+    return list;
+  }
+
+  function computeObjectMaxReach() {
+    let maxR = 60;
+    for (const o of state.objects) {
+      if (o.hidden) continue;
+      const r = Math.hypot(o.x - state.frameX, o.y - state.frameY) + Math.hypot(o.w / 2, o.h / 2) + (o.strokeW || 0);
+      if (r > maxR) maxR = r;
+    }
+    return Math.min(maxR, 600);
+  }
+
+  /**
+   * Builds the pure vector inner SVG markup (<defs> + content <g>) for ONE seamless repeating tile (W x H).
+   */
+  function buildTileMarkup(geom, idPrefix = 't', includeGuide = false) {
+    const W = geom.periodW, H = geom.periodH;
+    const visObjs = state.objects.filter((o) => !o.hidden);
+    const shiftAttr = (state.frameX || state.frameY || state.frameRot) ? ` transform="rotate(${fmt(-state.frameRot)}) translate(${fmt(-state.frameX)} ${fmt(-state.frameY)})"` : '';
+    const objsMarkup = `<g${shiftAttr}>${visObjs.map((o) => buildObjectMarkup(o, false)).join('')}</g>`;
+    const defs = [];
+    const margin = computeObjectMaxReach();
+
+    const clipId = `${idPrefix}-tileclip`;
+    defs.push(`<clipPath id="${clipId}"><rect x="0" y="0" width="${fmt(W)}" height="${fmt(H)}"/></clipPath>`);
+
+    const motifId = `${idPrefix}-motif`;
+    let cellInner = objsMarkup;
+
+    // Special symmetry cell builders (pure vector <use> + optional <clipPath>!)
+    if (geom.shape === 'hexagon' && geom.mirror) {
+      // D6 6-fold dihedral kaleidoscope inside regular hex, stretched by stretch!
+      const isPointy = geom.orient === 'pointy';
+      const R = geom.R;
+      const wedgeClipId = `${idPrefix}-hexwedge`;
+      // Fundamental 30° wedge from (0,0)
+      const a0 = isPointy ? -Math.PI / 6 : 0;
+      const a1 = a0 + Math.PI / 6;
+      const wR = R * 1.15;
+      defs.push(`<clipPath id="${wedgeClipId}"><path d="M0 0 L${fmt(Math.cos(a0) * wR)} ${fmt(Math.sin(a0) * wR)} L${fmt(Math.cos(a1) * wR)} ${fmt(Math.sin(a1) * wR)} Z"/></clipPath>`);
+      const wedgeRawId = `${idPrefix}-hexwraw`;
+      defs.push(`<g id="${wedgeRawId}">${objsMarkup}</g>`);
+      const wGroup = `<g clip-path="url(#${wedgeClipId})"><use href="#${wedgeRawId}" xlink:href="#${wedgeRawId}"/></g>`;
+      const hexSymId = `${idPrefix}-hexsym`;
+      defs.push(`<g id="${hexSymId}">${wGroup}</g>`);
+      let sym = '';
+      for (let k = 0; k < 6; k++) {
+        const deg = k * 60;
+        const mirrorDeg = isPointy ? deg : deg + 60;
+        sym += `<g transform="rotate(${deg})"><use href="#${hexSymId}" xlink:href="#${hexSymId}"/></g>`;
+        sym += `<g transform="rotate(${mirrorDeg}) scale(1 -1)"><use href="#${hexSymId}" xlink:href="#${hexSymId}"/></g>`;
+      }
+      const stTf = isPointy ? `scale(${fmt(geom.stretch)} 1)` : `scale(1 ${fmt(geom.stretch)})`;
+      cellInner = `<g transform="${stTf}">${sym}</g>`;
+    } else if (geom.shape === 'triangle' && geom.tiling === 'kaleidoscope') {
+      // P3M1/P6M 6-fold star: 6 alternating normal/mirrored equilateral triangles around apex
+      const s = geom.s, h = geom.h;
+      const triRawId = `${idPrefix}-triraw`;
+      defs.push(`<g id="${triRawId}">${objsMarkup}</g>`);
+      const triClipId = `${idPrefix}-triclip`;
+      defs.push(`<clipPath id="${triClipId}"><path d="${polyToPathD(geom.poly)}"/></clipPath>`);
+      const triUnitId = `${idPrefix}-triunit`;
+      const unitBody = state.clipToCell
+        ? `<g clip-path="url(#${triClipId})"><use href="#${triRawId}" xlink:href="#${triRawId}"/></g>`
+        : `<use href="#${triRawId}" xlink:href="#${triRawId}"/>`;
+      defs.push(`<g id="${triUnitId}">${unitBody}</g>`);
+      let star = '';
+      for (let k = 0; k < 6; k++) {
+        const centerDeg = 60 + (k + 0.5) * 60 - 90;
+        const flip = (k & 1) ? ' scale(-1 1)' : '';
+        // Place triangle apex (0, -2h/3) at hex center (0, 0)
+        star += `<g transform="rotate(${fmt(centerDeg)})${flip} translate(0 ${fmt(2 * h / 3)})"><use href="#${triUnitId}" xlink:href="#${triUnitId}"/></g>`;
+      }
+      cellInner = star;
+    } else if (geom.shape === 'triangle' && geom.tiling === 'rotate') {
+      // 180° Rotate Pair -> parallelogram around diagonal AC midpoint (shift/2, 0)
+      const triRawId = `${idPrefix}-trirot`;
+      defs.push(`<g id="${triRawId}">${objsMarkup}</g>`);
+      let pair = `<use href="#${triRawId}" xlink:href="#${triRawId}"/>`;
+      if (state.clipToCell) {
+        const triClipId = `${idPrefix}-trirotclip`;
+        defs.push(`<clipPath id="${triClipId}"><path d="${polyToPathD(geom.poly)}"/></clipPath>`);
+        pair = `<g clip-path="url(#${triClipId})">${pair}</g>`;
+      }
+      const rotPair = `<g transform="translate(${fmt(geom.shift)} 0) rotate(180)">${pair}</g>`;
+      cellInner = pair + rotPair;
+    } else if (geom.shape === 'triangle' && geom.tiling === 'mirror') {
+      // Mirror pair inside diamond: top upright + bottom vertically reflected across base y = h/2
+      const triRawId = `${idPrefix}-trimir`;
+      defs.push(`<g id="${triRawId}">${objsMarkup}</g>`);
+      let top = `<use href="#${triRawId}" xlink:href="#${triRawId}"/>`;
+      if (state.clipToCell) {
+        const triClipId = `${idPrefix}-trimirclip`;
+        defs.push(`<clipPath id="${triClipId}"><path d="${polyToPathD(geom.poly)}"/></clipPath>`);
+        top = `<g clip-path="url(#${triClipId})">${top}</g>`;
+      }
+      const bot = `<g transform="translate(0 ${fmt(geom.h)}) scale(1 -1)">${top}</g>`;
+      cellInner = `<g transform="translate(0 ${fmt(-geom.h / 2)})">${top}${bot}</g>`;
+    } else if (state.clipToCell) {
+      const cellClipId = `${idPrefix}-cellclip`;
+      defs.push(`<clipPath id="${cellClipId}"><path d="${polyToPathD(geom.poly)}"/></clipPath>`);
+      cellInner = `<g clip-path="url(#${cellClipId})">${objsMarkup}</g>`;
+    }
+
+    defs.push(`<g id="${motifId}">${cellInner}</g>`);
+
+    const instances = getLatticeInstances(geom, W, H, margin);
+    let body = '';
+    if (!state.bgTransparent) {
+      body += `<rect x="0" y="0" width="${fmt(W)}" height="${fmt(H)}" fill="${state.bgColor}"/>`;
+    }
+    body += instances.map((inst) => `<g transform="${inst.tf}"><use href="#${motifId}" xlink:href="#${motifId}"/></g>`).join('');
+
+    let guideLayer = '';
+    if (includeGuide) {
+      const guides = instances.map((inst) => `<path transform="${inst.tf}" d="${polyToPathD(geom.poly)}" fill="none" stroke="#818cf8" stroke-width="1" stroke-dasharray="4 3" opacity="0.65"/>`).join('');
+      guideLayer = `<g id="guide-frame" clip-path="url(#${clipId})">${guides}<rect x="0.5" y="0.5" width="${fmt(W - 1)}" height="${fmt(H - 1)}" fill="none" stroke="#10b981" stroke-width="1" stroke-dasharray="5 3"/></g>`;
+    }
+
+    return {
+      W, H,
+      defs: defs.join(''),
+      content: `<g clip-path="url(#${clipId})">${body}</g>${guideLayer}`
+    };
+  }
+
+  // Every picked colour is kept print-safe with the shared CMYK model (shared/cmyk.js).
+  const clampHexToCmykSafe = (hex) => StudioCMYK.safeHex(hex);
+
+  function formatCmykComment() {
+    const colors = new Set();
+    if (!state.bgTransparent) colors.add(state.bgColor.toLowerCase());
+    for (const o of flatObjects(state.objects)) {
+      if (o.hidden) continue;
+      if (!o.fillNone && o.fill && o.fill.startsWith('#')) colors.add(o.fill.toLowerCase());
+      if (!o.strokeNone && o.stroke && o.strokeW > 0 && o.stroke.startsWith('#')) colors.add(o.stroke.toLowerCase());
+    }
+    if (!colors.size) return '';
+    const lines = [...colors].map((hx) => {
+      const i = StudioCMYK.info(hx);
+      return `  ${hx.toUpperCase()} -> C:${i.c}% M:${i.m}% Y:${i.y}% K:${i.k}% (TIC ${i.tic}%${i.safe ? '' : ' !'})`;
+    });
+    return `<!-- CMYK Print Color Specs (FOGRA39/SWOP approx.):\n${lines.join('\n')}\n-->\n`;
+  }
+
+  function buildFullExportSVG(mode = state.exportMode, includeGuide = state.includeGuide) {
+    const geom = getShapeGeom();
+    const { W, H, defs, content } = buildTileMarkup(geom, 'pat', includeGuide);
+    const cmykComment = formatCmykComment();
+    if (mode === 'pattern') {
+      const outW = Math.round(W * 3), outH = Math.round(H * 3);
+      return `<?xml version="1.0" encoding="UTF-8"?>\n${cmykComment}<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${outW}" height="${outH}" viewBox="0 0 ${outW} ${outH}">\n  <defs>\n    ${defs}\n    <pattern id="seamless-pattern" patternUnits="userSpaceOnUse" width="${fmt(W)}" height="${fmt(H)}">\n      ${content}\n    </pattern>\n  </defs>\n  <rect width="100%" height="100%" fill="url(#seamless-pattern)"/>\n</svg>`;
+    }
+    if (mode === 'sheet2' || mode === 'sheet3') {
+      const mult = mode === 'sheet2' ? 2 : 3;
+      const outW = W * mult, outH = H * mult;
+      let tiles = '';
+      for (let r = 0; r < mult; r++) {
+        for (let c = 0; c < mult; c++) {
+          tiles += `<use href="#tile-unit" xlink:href="#tile-unit" x="${fmt(c * W)}" y="${fmt(r * H)}"/>`;
+        }
+      }
+      return `<?xml version="1.0" encoding="UTF-8"?>\n${cmykComment}<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${Math.round(outW)}" height="${Math.round(outH)}" viewBox="0 0 ${fmt(outW)} ${fmt(outH)}">\n  <defs>\n    ${defs}\n    <g id="tile-unit">${content}</g>\n  </defs>\n  ${tiles}\n</svg>`;
+    }
+    return `<?xml version="1.0" encoding="UTF-8"?>\n${cmykComment}<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${Math.round(W)}" height="${Math.round(H)}" viewBox="0 0 ${fmt(W)} ${fmt(H)}">\n  <defs>${defs}</defs>\n  ${content}\n</svg>`;
+  }
+
+  // ==================== Render Edit Canvas (Interactive + Ghost Neighbors) ====================
+  function renderEditCanvas() {
+    const svg = $('editSvg');
+    const wrap = $('editWrap');
+    const rect = wrap.getBoundingClientRect();
+    const cw = Math.max(1, rect.width);
+    const ch = Math.max(1, rect.height);
+    svg.setAttribute('viewBox', `0 0 ${cw} ${ch}`);
+
+    const geom = getShapeGeom();
+    const visObjs = state.objects.filter((o) => !o.hidden);
+    const tx = cw / 2 + state.edPanX;
+    const ty = ch / 2 + state.edPanY;
+    const z = state.edZoom;
+
+    let defs = '';
+    const frameD = polyToPathD(geom.poly);
+    defs += `<clipPath id="ed-frame-clip"><path d="${frameD}"/></clipPath>`;
+
+    // Frame background
+    const bgFill = state.bgTransparent ? 'none' : state.bgColor;
+    const fx = state.frameX, fy = state.frameY;
+    let frameGroup = '';
+
+    // Ghost neighbor frames + wrapped object echoes relative to frame center (fx, fy)
+    // Artwork objects stay fixed at their world coordinates (o.x, o.y)!
+    const [v1x, v1y] = geom.v1;
+    const [v2x, v2y] = geom.v2;
+    const fr = state.frameRot || 0;
+    const shiftAttr = (fx || fy || fr) ? ` transform="rotate(${fmt(-fr)}) translate(${fmt(-fx)} ${fmt(-fy)})"` : '';
+    const rawObjs = visObjs.map((o) => buildObjectMarkup(o, false)).join('');
+    defs += `<g id="ed-raw-objs"><g${shiftAttr}>${rawObjs}</g></g>`;
+
+    if (state.showGhost) {
+      let ghostFrames = '';
+      let ghostObjs = '';
+      for (let m = -1; m <= 1; m++) {
+        for (let n = -1; n <= 1; n++) {
+          if (m === 0 && n === 0) continue;
+          const ox = m * v1x + n * v2x;
+          const oy = m * v1y + n * v2y;
+          let tf = `translate(${fmt(ox)} ${fmt(oy)})`;
+          if ((geom.shape === 'square' || geom.shape === 'rectangle') && geom.mirror) {
+            const sx = (Math.abs(m) & 1) ? -1 : 1;
+            const sy = (Math.abs(n) & 1) ? -1 : 1;
+            tf = `translate(${fmt(ox)} ${fmt(oy)}) scale(${sx} ${sy})`;
+          } else if (geom.shape === 'rhombus' && geom.mirror) {
+            const fa = Math.abs(m) & 1, fb = Math.abs(n) & 1;
+            const rw = geom.w, rh = geom.h;
+            if (fa && fb) tf += ' scale(-1 -1)';
+            else if (fa) tf += ` matrix(0 ${fmt(-rh / rw)} ${fmt(-rw / rh)} 0 0 0)`;
+            else if (fb) tf += ` matrix(0 ${fmt(rh / rw)} ${fmt(rw / rh)} 0 0 0)`;
+          } else if (geom.shape === 'rhomboid' && geom.mirror) {
+            const fa = Math.abs(m) & 1, fb = Math.abs(n) & 1;
+            const k = (2 * geom.effSx) / geom.h;
+            if (fa && fb) tf += ' scale(-1 -1)';
+            else if (fa) tf += ` matrix(-1 0 ${fmt(-k)} 1 0 0)`;
+            else if (fb) tf += ` matrix(1 0 ${fmt(k)} -1 0 0)`;
+          }
+          if (!state.bgTransparent) {
+            ghostFrames += `<path transform="${tf}" d="${frameD}" fill="${state.bgColor}" opacity="0.28"/>`;
+          }
+          if (state.showGuide) {
+            ghostFrames += `<path transform="${tf}" d="${frameD}" fill="none" stroke="#6366f1" stroke-width="${fmt(1 / z)}" stroke-dasharray="${fmt(4 / z)} ${fmt(4 / z)}" opacity="0.38"/>`;
+          }
+          ghostObjs += `<g transform="${tf}" opacity="0.38" pointer-events="none"><use href="#ed-raw-objs" xlink:href="#ed-raw-objs"/></g>`;
+        }
+      }
+      frameGroup += ghostFrames + ghostObjs;
+
+      // Also echo triangle/hex symmetry copies inside primary frame area
+      if (geom.shape === 'triangle' && geom.tiling === 'kaleidoscope') {
+        const h = geom.h;
+        for (let k = 1; k < 6; k++) {
+          const deg = (k + 0.5) * 60 - 30;
+          const flip = (k & 1) ? ' scale(-1 1)' : '';
+          frameGroup += `<g transform="translate(0 ${fmt(-2 * h / 3)}) rotate(${fmt(deg)})${flip} translate(0 ${fmt(2 * h / 3)})" opacity="0.34" pointer-events="none"><use href="#ed-raw-objs" xlink:href="#ed-raw-objs"/></g>`;
+        }
+      } else if (geom.shape === 'triangle' && geom.tiling === 'rotate') {
+        frameGroup += `<g transform="translate(${fmt(geom.shift)} 0) rotate(180)" opacity="0.34" pointer-events="none"><use href="#ed-raw-objs" xlink:href="#ed-raw-objs"/></g>`;
+      } else if (geom.shape === 'triangle' && geom.tiling === 'mirror') {
+        frameGroup += `<g transform="translate(0 ${fmt(geom.h)}) scale(1 -1)" opacity="0.34" pointer-events="none"><use href="#ed-raw-objs" xlink:href="#ed-raw-objs"/></g>`;
+      }
+    }
+
+    // Primary frame fill (moves independently with fx, fy)
+    frameGroup += `<path d="${frameD}" fill="${bgFill}"/>`;
+
+    let scene = `<g transform="translate(${fmt(fx)} ${fmt(fy)}) rotate(${fmt(fr)})">${frameGroup}</g>`;
+
+    // Interactive objects layer — stays completely STILL in world coordinates when frame moves!
+    const interactiveObjs = visObjs.map((o) => buildObjectMarkup(o, !state.moveFrameMode)).join('');
+    scene += state.clipToCell
+      ? `<g clip-path="url(#ed-frame-clip)" style="pointer-events:${state.moveFrameMode ? 'none' : 'auto'};">${interactiveObjs}</g>`
+      : `<g style="pointer-events:${state.moveFrameMode ? 'none' : 'auto'};">${interactiveObjs}</g>`;
+
+    // Update frame clip path in world space
+    defs = `<clipPath id="ed-frame-clip"><path transform="translate(${fmt(fx)} ${fmt(fy)}) rotate(${fmt(fr)})" d="${frameD}"/></clipPath>` +
+           `<g id="ed-raw-objs"><g${shiftAttr}>${rawObjs}</g></g>`;
+
+    // Guide frame overlay (border is always directly draggable via wide transparent hit stroke!)
+    if (state.showGuide || state.moveFrameMode) {
+      const sw = 1.8 / z;
+      const cl = 8 / z;
+      const strokeCol = state.moveFrameMode ? '#facc15' : '#818cf8';
+      scene += `<g transform="translate(${fmt(fx)} ${fmt(fy)}) rotate(${fmt(fr)})">`;
+      scene += `<g pointer-events="none" opacity="${state.moveFrameMode ? 1 : 0.55}">`;
+      scene += `<line x1="${fmt(-cl)}" y1="0" x2="${fmt(cl)}" y2="0" stroke="rgba(255,255,255,0.35)" stroke-width="${fmt(1 / z)}"/>`;
+      scene += `<line x1="0" y1="${fmt(-cl)}" x2="0" y2="${fmt(cl)}" stroke="rgba(255,255,255,0.35)" stroke-width="${fmt(1 / z)}"/>`;
+      scene += `<path d="${frameD}" fill="none" stroke="#0f1116" stroke-width="${fmt(sw + 1.4 / z)}" opacity="0.7"/>`;
+      scene += `<path d="${frameD}" fill="none" stroke="${strokeCol}" stroke-width="${fmt(sw)}" stroke-dasharray="${fmt(6 / z)} ${fmt(3 / z)}"/>`;
+      scene += `</g>`;
+      // Size handles, as in raster seamless
+      {
+        const on = !!state.moveFrameMode, col = on ? '#facc15' : '#7c8496', hs = 9 / z;
+        scene += `<g opacity="${on ? 1 : 0.35}">`;
+        for (const hd of frameHandleList(geom)) {
+          const [px, py] = hd.p;
+          scene += hd.kind === 'edge'
+            ? `<circle cx="${fmt(px)}" cy="${fmt(py)}" r="${fmt(hs * 0.55)}" fill="#ffffff" stroke="${col}" stroke-width="${fmt(2 / z)}" data-frame-handle="${hd.id}" style="cursor:pointer;"/>`
+            : hd.kind === 'skew'
+            ? `<rect x="${fmt(px - hs / 2)}" y="${fmt(py - hs / 2)}" width="${fmt(hs)}" height="${fmt(hs)}" transform="rotate(45 ${fmt(px)} ${fmt(py)})" fill="#f59e0b" stroke="#0f1116" stroke-width="${fmt(1.6 / z)}" data-frame-handle="${hd.id}" style="cursor:ew-resize;"/>`
+            : `<rect x="${fmt(px - hs / 2)}" y="${fmt(py - hs / 2)}" width="${fmt(hs)}" height="${fmt(hs)}" fill="#ffffff" stroke="${col}" stroke-width="${fmt(2 / z)}" data-frame-handle="${hd.id}" style="cursor:nwse-resize;"/>`;
+        }
+        scene += `</g>`;
+      }
+      // Frame rotate handle, like raster seamless: bright yellow and usable when the frame is selected
+      {
+        let minY = Infinity;
+        for (const [, py] of geom.poly) if (py < minY) minY = py;
+        const hy = minY - 26 / z;
+        const on = !!state.moveFrameMode;
+        const col = on ? '#facc15' : '#7c8496';
+        scene += `<g opacity="${on ? 1 : 0.35}"><line x1="0" y1="${fmt(minY)}" x2="0" y2="${fmt(hy)}" stroke="${col}" stroke-width="${fmt(1.4 / z)}" pointer-events="none"/>` +
+          `<circle cx="0" cy="${fmt(hy)}" r="${fmt(6 / z)}" fill="#171a22" stroke="${col}" stroke-width="${fmt(2 / z)}" data-frame-rot="1" style="cursor:grab;"/></g>`;
+      }
+      // Tiny drag-handle badge at top center of frame when in Move Frame mode
+      if (state.moveFrameMode) {
+        let minY = Infinity;
+        for (const [, py] of geom.poly) if (py < minY) minY = py;
+        scene += `<circle cx="0" cy="${fmt(minY)}" r="${fmt(5 / z)}" fill="#facc15" stroke="#0f1116" stroke-width="${fmt(1.5 / z)}" data-frame-drag="1" style="cursor:move;"/>`;
+      }
+      scene += `</g>`;
+    }
+
+    // Selection bounding box & resize/rotate handles
+    const sel = state.objects.find((o) => o.id === state.selectedId);
+    for (const id of state.multi) {
+      const m = state.objects.find((o) => o.id === id);
+      if (!m || m === sel || m.hidden) continue;
+      scene += `<rect transform="translate(${fmt(m.x)} ${fmt(m.y)}) rotate(${fmt(m.rot || 0)})" x="${fmt(-m.w / 2)}" y="${fmt(-m.h / 2)}" width="${fmt(m.w)}" height="${fmt(m.h)}" fill="none" stroke="#22d3ee" stroke-width="${fmt(1.2 / z)}" stroke-dasharray="${fmt(2 / z)} ${fmt(3 / z)}" pointer-events="none"/>`;
+    }
+    if (sel && !sel.hidden && state.nodeEdit && sel.pts) {
+      const P = pathPoints(sel);
+      const line = P.map((p) => `${fmt(p[0])},${fmt(p[1])}`).join(' ') + (sel.closed ? ` ${fmt(P[0][0])},${fmt(P[0][1])}` : '');
+      scene += `<g transform="${objTransformAttr(sel)}">`;
+      scene += `<polyline points="${line}" fill="none" stroke="#22d3ee" stroke-width="${fmt(1 / z)}" stroke-dasharray="${fmt(3 / z)} ${fmt(3 / z)}" opacity="0.7" pointer-events="none"/>`;
+      P.forEach((p, i) => {
+        const fillN = i === state.nodeSel ? '#22d3ee' : '#ffffff', r = 5 / z;
+        scene += p[2]
+          ? `<rect x="${fmt(p[0] - r)}" y="${fmt(p[1] - r)}" width="${fmt(2 * r)}" height="${fmt(2 * r)}" fill="${fillN}" stroke="#6366f1" stroke-width="${fmt(1.6 / z)}" data-node="${i}" style="cursor:move;"/>`
+          : `<circle cx="${fmt(p[0])}" cy="${fmt(p[1])}" r="${fmt(r)}" fill="${fillN}" stroke="#6366f1" stroke-width="${fmt(1.6 / z)}" data-node="${i}" style="cursor:move;"/>`;
+      });
+      scene += `</g>`;
+    } else if (sel && !sel.hidden && !state.drawMode) {
+      const hw = sel.w / 2, hh = sel.h / 2;
+      const hs = 8 / z;
+      const rotY = -hh - 22 / z;
+      scene += `<g transform="translate(${fmt(sel.x)} ${fmt(sel.y)}) rotate(${fmt(sel.rot || 0)})">`;
+      scene += `<rect x="${fmt(-hw)}" y="${fmt(-hh)}" width="${fmt(sel.w)}" height="${fmt(sel.h)}" fill="none" stroke="#22d3ee" stroke-width="${fmt(1.4 / z)}" stroke-dasharray="${fmt(4 / z)} ${fmt(3 / z)}" pointer-events="none"/>`;
+      scene += `<line x1="0" y1="${fmt(-hh)}" x2="0" y2="${fmt(rotY)}" stroke="#22d3ee" stroke-width="${fmt(1.3 / z)}" pointer-events="none"/>`;
+      // Rotate handle
+      scene += `<circle cx="0" cy="${fmt(rotY)}" r="${fmt(5.5 / z)}" fill="#171a22" stroke="#22d3ee" stroke-width="${fmt(1.8 / z)}" data-handle="rot" style="cursor:crosshair;"/>`;
+      // Corner resize handles
+      const corners = [[-hw, -hh, 'nw'], [hw, -hh, 'ne'], [hw, hh, 'se'], [-hw, hh, 'sw']];
+      for (const [cx, cy, cid] of corners) {
+        scene += `<rect x="${fmt(cx - hs / 2)}" y="${fmt(cy - hs / 2)}" width="${fmt(hs)}" height="${fmt(hs)}" rx="${fmt(1.5 / z)}" fill="#ffffff" stroke="#6366f1" stroke-width="${fmt(1.6 / z)}" data-handle="resize-${cid}" style="cursor:nwse-resize;"/>`;
+      }
+      scene += `</g>`;
+    }
+
+    // Straight-line pen preview
+    if (activeLine) {
+      const pts = lineHover ? [...activeLine.pts, lineHover] : activeLine.pts;
+      scene += `<polyline points="${pts.map((p) => `${fmt(p[0])},${fmt(p[1])}`).join(' ')}" fill="none" stroke="#22d3ee" stroke-width="${fmt(2 / z)}" stroke-linejoin="round" pointer-events="none"/>`;
+      activeLine.pts.forEach((p, i) => {
+        const r = (i === 0 && activeLine.pts.length >= 3 ? 6 : 4) / z;
+        scene += `<rect x="${fmt(p[0] - r)}" y="${fmt(p[1] - r)}" width="${fmt(2 * r)}" height="${fmt(2 * r)}" fill="${i === 0 ? '#22d3ee' : '#ffffff'}" stroke="#6366f1" stroke-width="${fmt(1.4 / z)}" pointer-events="none"/>`;
+      });
+    }
+
+    // Live freehand drawing preview
+    if (activeDrawPts && activeDrawPts.length > 1) {
+      const d = activeDrawPts.map((p, i) => `${i === 0 ? 'M' : 'L'}${fmt(p[0])} ${fmt(p[1])}`).join(' ');
+      scene += `<path d="${d}" fill="none" stroke="#22d3ee" stroke-width="${fmt(2.5 / z)}" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>`;
+    }
+
+    svg.innerHTML = `<defs>${defs}</defs><g transform="translate(${fmt(tx)} ${fmt(ty)}) scale(${fmt(z)})">${scene}</g>`;
+    $('edZoomLabel').textContent = `${Math.round(z * 100)}%`;
+  }
+
+  // ==================== Render Live Seamless Preview ====================
+  // ---- Pattern view (drawn only while it is shown) ----
+  function renderPreviewCanvas() {
+    const svg = $('prevSvg');
+    const wrap = $('prevWrap');
+    const rect = wrap.getBoundingClientRect();
+    const cw = Math.max(1, rect.width);
+    const ch = Math.max(1, rect.height);
+    svg.setAttribute('viewBox', `0 0 ${cw} ${ch}`);
+    const geom = getShapeGeom();
+    const { W, H, defs, content } = buildTileMarkup(geom, 'pv', false);
+    // About 3 tiles across at zoom 1
+    const baseFit = Math.min(cw / (W * 2.8), ch / (H * 2.8));
+    const scale = Math.max(0.15, baseFit * state.prevZoom);
+    const tw = W * scale, th = H * scale;
+    const patX = mod(state.prevPanX, tw), patY = mod(state.prevPanY, th);
+    let extra = `<pattern id="pv-pat" patternUnits="userSpaceOnUse" x="${fmt(patX)}" y="${fmt(patY)}" width="${fmt(W)}" height="${fmt(H)}" patternTransform="scale(${fmt(scale)})">${content}</pattern>`;
+    let gridOverlay = '';
+    if (state.prevShowGrid) {
+      extra += `<pattern id="pv-grid" patternUnits="userSpaceOnUse" x="${fmt(patX)}" y="${fmt(patY)}" width="${fmt(tw)}" height="${fmt(th)}"><rect width="${fmt(tw)}" height="${fmt(th)}" fill="none" stroke="#10b981" stroke-width="1" stroke-dasharray="5 4" opacity="0.85"/></pattern>`;
+      gridOverlay = `<rect width="${cw}" height="${ch}" fill="url(#pv-grid)" pointer-events="none"/>`;
+    }
+    svg.innerHTML = `<defs>${defs}${extra}</defs><rect width="${cw}" height="${ch}" fill="url(#pv-pat)"/>${gridOverlay}`;
+    $('prevZoomLabel').textContent = `${(cw / tw).toFixed(1).replace(/\.0$/, '')}×`;
+    $('prevInfoPill').textContent = `${Math.round(W)} × ${Math.round(H)} · ${state.objects.length} ${state.lang === 'zh' ? '个对象' : 'obj'}`;
+  }
+
+  // ---- Frame handles, as in raster seamless (usable while the frame is selected) ----
+  function frameHandleList(geom) {
+    const { w, h, poly } = geom;
+    if (geom.shape === 'square' || geom.shape === 'rectangle') {
+      const L = [{ id: 'size-br', kind: 'corner', p: [w / 2, h / 2] }, { id: 'size-tl', kind: 'corner', p: [-w / 2, -h / 2] }];
+      if (geom.shape === 'rectangle') L.push({ id: 'width', kind: 'edge', p: [w / 2, 0] }, { id: 'height', kind: 'edge', p: [0, h / 2] });
+      return L;
+    }
+    if (geom.shape === 'rhombus') return [{ id: 'rhom-e', kind: 'corner', p: [w / 2, 0] }, { id: 'rhom-n', kind: 'edge', p: [0, -h / 2] }, { id: 'rhom-s', kind: 'edge', p: [0, h / 2] }];
+    if (geom.shape === 'rhomboid') return [{ id: 'skew', kind: 'skew', p: [geom.effSx / 2, -h / 2] }, { id: 'width', kind: 'edge', p: [w / 2, 0] }, { id: 'height', kind: 'edge', p: [0, h / 2] }, { id: 'size-br', kind: 'corner', p: poly[2] }];
+    if (geom.shape === 'hexagon') return [{ id: 'hex-r', kind: 'corner', p: poly[0] }, { id: 'hex-r2', kind: 'corner', p: poly[3] }];
+    return [{ id: 'tri-c', kind: 'corner', p: poly[2] }, { id: 'tri-a', kind: geom.tiling === 'rotate' ? 'skew' : 'edge', p: poly[0] }];
+  }
+  function worldToFrameLocal(wx, wy) {
+    const r = -(state.frameRot || 0) * DEG, dx = wx - state.frameX, dy = wy - state.frameY;
+    return [dx * Math.cos(r) - dy * Math.sin(r), dx * Math.sin(r) + dy * Math.cos(r)];
+  }
+  function applyFrameHandle(id, lx, ly) {
+    const range = (el) => [parseFloat($(el).min), parseFloat($(el).max)];
+    const [smin, smax] = range('sizeSlider'), [amin, amax] = range('aspectSlider'), [gmin, gmax] = range('angleSlider');
+    const size = (v) => clamp(Math.round(v / 2) * 2, smin, smax);
+    if (id === 'size-br' || id === 'size-tl') {
+      if (state.shape === 'square') state.size = size(Math.max(Math.abs(lx), Math.abs(ly)) * 2);
+      else {
+        const w = size(Math.abs(lx) * 2), h = Math.max(24, Math.abs(ly) * 2);
+        state.size = w;
+        state.aspect = clamp(w / h, amin, amax);
+      }
+    } else if (id === 'width') {
+      const curH = state.size / state.aspect, w = size(Math.abs(lx) * 2);
+      state.size = w;
+      state.aspect = clamp(w / curH, amin, amax);
+    } else if (id === 'height') {
+      state.aspect = clamp(state.size / Math.max(24, Math.abs(ly) * 2), amin, amax);
+    } else if (id === 'rhom-e') {
+      const curH = 2 * state.size * Math.sin(state.angle * DEG / 2), w = Math.max(24, Math.abs(lx) * 2);
+      state.size = size(Math.hypot(w / 2, curH / 2));
+      state.angle = clamp(Math.round(2 * Math.atan2(curH, w) / DEG), gmin, gmax);
+    } else if (id === 'rhom-n' || id === 'rhom-s') {
+      const curW = 2 * state.size * Math.cos(state.angle * DEG / 2), h = Math.max(24, Math.abs(ly) * 2);
+      state.size = size(Math.hypot(curW / 2, h / 2));
+      state.angle = clamp(Math.round(2 * Math.atan2(h, curW) / DEG), gmin, gmax);
+    } else if (id === 'skew') {
+      if (state.shape === 'triangle') state.apex = clamp(lx / Math.max(24, state.size * 0.85), -0.5, 0.5);
+      else state.skew = clamp((lx * 2) / Math.max(24, state.size), -0.5, 0.5);
+    } else if (id === 'hex-r' || id === 'hex-r2') {
+      state.size = size(Math.hypot(lx, ly) / 0.62); // vector hexagon radius = size x 0.62
+    } else if (id === 'tri-c') {
+      state.size = size((Math.abs(lx) * 2) / 0.85); // vector triangle side = size x 0.85
+    } else if (id === 'tri-a') {
+      const hTri = state.tiling === 'mirror' ? Math.abs(ly) * 2 : Math.abs(ly) * 1.5;
+      state.aspect = clamp(hTri / Math.max(16, state.size * 0.85 * SQRT3 / 2), 0.5, 2.0);
+    }
+    syncFrameUI();
+    renderAll();
+  }
+
+  function renderAll() {
+    if (state.viewMode === 'pattern') renderPreviewCanvas(); else renderEditCanvas();
+    const tile = getShapeGeom();
+    $('tileDimText').textContent = `${Math.round(tile.periodW)} × ${Math.round(tile.periodH)}`;
+    renderLayers();
+    syncInspector();
+  }
+
+  // ==================== Interactive Pointer Handling (Edit Canvas) ====================
+  let drag = null;
+  let activeDrawPts = null;
+  let activeLine = null;   // straight-line pen in progress: { pts: world [x, y, 1], extend: path | null }
+  let lineHover = null;
+
+  function clientToWorld(clientX, clientY) {
+    const rect = $('editWrap').getBoundingClientRect();
+    const sx = clientX - rect.left;
+    const sy = clientY - rect.top;
+    return [
+      (sx - rect.width / 2 - state.edPanX) / state.edZoom,
+      (sy - rect.height / 2 - state.edPanY) / state.edZoom
+    ];
+  }
+
+  function simplifyDrawPoints(pts) {
+    if (pts.length < 3) return pts;
+    const out = [pts[0]];
+    for (let i = 1; i < pts.length - 1; i++) {
+      const prev = out[out.length - 1];
+      if (Math.hypot(pts[i][0] - prev[0], pts[i][1] - prev[1]) >= 4.5) out.push(pts[i]);
+    }
+    out.push(pts[pts.length - 1]);
+    return out;
+  }
+
+  const editWrap = $('editWrap');
+  editWrap.addEventListener('pointerdown', (e) => {
+    const [wx, wy] = clientToWorld(e.clientX, e.clientY);
+    editWrap.setPointerCapture(e.pointerId);
+
+    // Middle-click / right-click / Space -> pan
+    if (e.button === 1 || e.button === 2 || spaceHeld) {
+      drag = { mode: 'pan', sx: e.clientX, sy: e.clientY, px: state.edPanX, py: state.edPanY };
+      return;
+    }
+
+    // Frame rotate handle (only while the frame is selected)
+    if (state.moveFrameMode && e.target.closest('[data-frame-rot]')) {
+      state.selectedId = null;
+      state.multi = [];
+      state.nodeEdit = false;
+      drag = { mode: 'frame-rot' };
+      renderAll();
+      return;
+    }
+
+    // Frame size handles (only while the frame is selected)
+    const frameHandle = state.moveFrameMode && e.target.closest('[data-frame-handle]');
+    if (frameHandle) {
+      drag = { mode: 'frame-handle', id: frameHandle.dataset.frameHandle };
+      return;
+    }
+
+    // Straight-line pen: each click places a sharp node
+    if (state.lineMode) {
+      lineToolDown(wx, wy);
+      renderEditCanvas();
+      return;
+    }
+
+    // Freehand pen drawing mode
+    if (state.drawMode) {
+      activeDrawPts = [[wx, wy]];
+      drag = { mode: 'draw' };
+      renderEditCanvas();
+      return;
+    }
+
+    // Explicit Move Frame mode -> dragging anywhere slides ONLY the guide frame (artwork stays completely still!)
+    if (state.moveFrameMode) {
+      drag = { mode: 'move-frame', startWx: wx, startWy: wy, fx: state.frameX, fy: state.frameY };
+      return;
+    }
+
+    // Path node handles
+    const nodeEl = e.target.closest('[data-node]');
+    if (nodeEl && state.nodeEdit) {
+      const obj = selected();
+      if (obj && obj.pts) { snapshotUndo(); state.nodeSel = parseInt(nodeEl.dataset.node, 10); drag = { mode: 'node', obj, i: state.nodeSel }; renderAll(); return; }
+    }
+
+    // Node mode: clicking on the line adds a node there (and starts dragging it)
+    if (state.nodeEdit) {
+      const sel = selected();
+      if (sel && sel.pts) {
+        const sxs = sel.w / (sel.bw || sel.w), sys = sel.h / (sel.bh || sel.h);
+        const [lx, ly] = worldToPathLocal(sel, wx, wy);
+        const seg = StudioPathGeom.nearestOnPath(sel, lx * sxs, ly * sys);
+        if (seg.d < 8 / state.edZoom) {
+          snapshotUndo();
+          const a = sel.pts[seg.i], b = sel.pts[(seg.i + 1) % sel.pts.length];
+          const np = [seg.p[0] / sxs, seg.p[1] / sys];
+          if (a[2] && b[2]) np.push(1);
+          sel.pts.splice(seg.i + 1, 0, np);
+          state.nodeSel = seg.i + 1;
+          drag = { mode: 'node', obj: sel, i: state.nodeSel };
+          renderAll();
+          return;
+        }
+      }
+    }
+
+    // Check resize / rotate handle hit
+    const handleEl = e.target.closest('[data-handle]');
+    if (handleEl && state.selectedId) {
+      const obj = state.objects.find((o) => o.id === state.selectedId);
+      if (obj && !obj.locked) {
+        snapshotUndo();
+        const hName = handleEl.dataset.handle;
+        drag = {
+          mode: hName === 'rot' ? 'rotate' : 'resize',
+          obj,
+          startW: obj.w, startH: obj.h,
+          startDist: Math.hypot(wx - obj.x, wy - obj.y)
+        };
+        return;
+      }
+    }
+
+    // Check object hit
+    const objEl = e.target.closest('[data-obj-id]');
+    if (objEl) {
+      const oid = parseInt(objEl.dataset.objId, 10);
+      const obj = state.objects.find((o) => o.id === oid);
+      if (obj) {
+        if (e.shiftKey || e.ctrlKey || e.metaKey) { toggleMulti(oid); renderAll(); return; }
+        if (!selectionIds().includes(oid)) state.multi = [];
+        if (oid !== state.selectedId) state.nodeEdit = false;
+        state.selectedId = oid;
+        if (!obj.locked) {
+          snapshotUndo();
+          const others = selectionIds().filter((id) => id !== oid).map((id) => state.objects.find((o) => o.id === id)).filter(Boolean);
+          drag = { mode: 'move', obj, startWx: wx, startWy: wy, ox: obj.x, oy: obj.y, others: others.map((o) => ({ o, ox: o.x, oy: o.y })) };
+        }
+        renderAll();
+        return;
+      }
+    }
+
+    // Empty area: deselect & pan
+    state.selectedId = null;
+    state.multi = [];
+    state.nodeEdit = false;
+    drag = { mode: 'pan', sx: e.clientX, sy: e.clientY, px: state.edPanX, py: state.edPanY };
+    renderAll();
+  });
+
+  editWrap.addEventListener('pointermove', (e) => {
+    if (state.lineMode && activeLine && !drag) {
+      lineHover = clientToWorld(e.clientX, e.clientY);
+      renderEditCanvas();
+      return;
+    }
+    if (!drag) return;
+    if (drag.mode === 'pan') {
+      state.edPanX = drag.px + (e.clientX - drag.sx);
+      state.edPanY = drag.py + (e.clientY - drag.sy);
+      renderEditCanvas();
+      return;
+    }
+    const [wx, wy] = clientToWorld(e.clientX, e.clientY);
+    if (drag.mode === 'draw' && activeDrawPts) {
+      const last = activeDrawPts[activeDrawPts.length - 1];
+      if (Math.hypot(wx - last[0], wy - last[1]) > 2.5) {
+        activeDrawPts.push([wx, wy]);
+        renderEditCanvas();
+      }
+      return;
+    }
+    if (drag.mode === 'frame-handle') {
+      applyFrameHandle(drag.id, ...worldToFrameLocal(wx, wy));
+      return;
+    }
+    if (drag.mode === 'frame-rot') {
+      let deg = Math.atan2(wy - state.frameY, wx - state.frameX) / DEG + 90;
+      deg = ((deg + 180) % 360 + 360) % 360 - 180;
+      if (e.shiftKey) deg = Math.round(deg / 15) * 15;
+      setFrameRot(deg);
+      return;
+    }
+    if (drag.mode === 'move-frame') {
+      state.frameX = Math.round(drag.fx + (wx - drag.startWx));
+      state.frameY = Math.round(drag.fy + (wy - drag.startWy));
+      renderEditCanvas();
+      return;
+    }
+    if (drag.mode === 'node') {
+      const sharp = drag.obj.pts[drag.i][2];
+      const lp = worldToPathLocal(drag.obj, wx, wy);
+      drag.obj.pts[drag.i] = sharp ? [lp[0], lp[1], 1] : lp;
+      renderEditCanvas();
+      return;
+    }
+    if (drag.mode === 'move') {
+      drag.obj.x = Math.round(drag.ox + (wx - drag.startWx));
+      drag.obj.y = Math.round(drag.oy + (wy - drag.startWy));
+      for (const m of drag.others || []) { m.o.x = Math.round(m.ox + (wx - drag.startWx)); m.o.y = Math.round(m.oy + (wy - drag.startWy)); }
+      renderEditCanvas();
+      syncInspector();
+      return;
+    }
+    if (drag.mode === 'rotate') {
+      let deg = Math.atan2(wy - drag.obj.y, wx - drag.obj.x) / DEG + 90;
+      deg = ((deg + 180) % 360 + 360) % 360 - 180;
+      if (e.shiftKey) deg = Math.round(deg / 15) * 15;
+      drag.obj.rot = Math.round(deg);
+      renderEditCanvas();
+      syncInspector();
+      return;
+    }
+    if (drag.mode === 'resize') {
+      const o = drag.obj;
+      const r = -(o.rot || 0) * DEG;
+      const dx = wx - o.x, dy = wy - o.y;
+      const lx = Math.abs(dx * Math.cos(r) - dy * Math.sin(r));
+      const ly = Math.abs(dx * Math.sin(r) + dy * Math.cos(r));
+      if (e.shiftKey) {
+        const k = clamp(Math.hypot(dx, dy) / Math.max(8, drag.startDist), 0.15, 10);
+        o.w = clamp(Math.round(drag.startW * k), 8, 800);
+        o.h = clamp(Math.round(drag.startH * k), 8, 800);
+      } else {
+        o.w = clamp(Math.round(lx * 2), 8, 800);
+        o.h = clamp(Math.round(ly * 2), 8, 800);
+      }
+      renderEditCanvas();
+      syncInspector();
+    }
+  });
+
+  function finishEditDrag() {
+    if (drag && drag.mode === 'node') { normalizePath(drag.obj); drag = null; renderAll(); return; }
+    if (drag && drag.mode === 'draw' && activeDrawPts && activeDrawPts.length > 2) {
+      const pts = simplifyDrawPoints(activeDrawPts);
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (const [x, y] of pts) {
+        if (x < minX) minX = x; if (x > maxX) maxX = x;
+        if (y < minY) minY = y; if (y > maxY) maxY = y;
+      }
+      const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+      const rel = pts.map(([x, y]) => [x - cx, y - cy]);
+      // Ending near the start closes the shape (and fills it).
+      const first = pts[0], end = pts[pts.length - 1];
+      const closed = pts.length > 3 && Math.hypot(first[0] - end[0], first[1] - end[1]) < 14 / state.edZoom;
+      if (closed) rel.pop();
+      const w = Math.max(2, maxX - minX), h = Math.max(2, maxY - minY);
+      snapshotUndo();
+      const obj = {
+        id: nextId++, type: 'path',
+        x: cx, y: cy, w, h, bw: w, bh: h,
+        rot: 0, fill: state.curFill || '#81b29a', fillNone: !closed,
+        stroke: state.curStroke || '#f2cc8f', strokeNone: false, strokeW: 3.5,
+        dash: 'solid', opacity: 100, pts: rel, closed, smooth: true
+      };
+      state.objects.push(obj);
+      state.selectedId = obj.id;
+      activeDrawPts = null;
+      drag = null;
+      renderAll();
+      return;
+    }
+    activeDrawPts = null;
+    drag = null;
+  }
+  editWrap.addEventListener('pointerup', finishEditDrag);
+  editWrap.addEventListener('pointercancel', finishEditDrag);
+  editWrap.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  editWrap.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
+    state.edZoom = clamp(state.edZoom * factor, 0.25, 6);
+    renderEditCanvas();
+  }, { passive: false });
+
+  // Keyboard shortcuts
+  let spaceHeld = false;
+  function onEditorKeyDown(e) {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
+    if (state.lineMode && activeLine && (e.key === 'Enter' || e.key === 'Escape')) {
+      e.preventDefault();
+      if (e.key === 'Enter') finishLine(false); else { activeLine = null; lineHover = null; renderEditCanvas(); }
+      return;
+    }
+    if (e.code === 'Space') { spaceHeld = true; }
+    const sel = state.objects.find((o) => o.id === state.selectedId);
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+      e.preventDefault();
+      e.shiftKey ? redo() : undo();
+    } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c') {
+      e.preventDefault();
+      copySelection();
+    } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v') {
+      e.preventDefault();
+      pasteFromClipboard();
+    } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd' && sel) {
+      e.preventDefault();
+      duplicateSelected();
+    } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'g') {
+      e.preventDefault();
+      e.shiftKey ? ungroupSelected() : groupSelected();
+    } else if (e.key === 'Escape' && state.nodeEdit) {
+      state.nodeEdit = false;
+      renderAll();
+    } else if ((e.key === 'Delete' || e.key === 'Backspace') && sel) {
+      e.preventDefault();
+      deleteSelected();
+    } else if (sel && !sel.locked && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+      e.preventDefault();
+      const step = e.shiftKey ? 10 : 1;
+      if (e.key === 'ArrowLeft') sel.x -= step;
+      if (e.key === 'ArrowRight') sel.x += step;
+      if (e.key === 'ArrowUp') sel.y -= step;
+      if (e.key === 'ArrowDown') sel.y += step;
+      renderAll();
+    }
+  }
+  function onEditorKeyUp(e) { if (e.code === 'Space') spaceHeld = false; }
+  window.addEventListener('keydown', onEditorKeyDown);
+  window.addEventListener('keyup', onEditorKeyUp);
+
+  // ==================== Object CRUD & Presets ====================
+  const PALETTE = ['#81b29a', '#e07a5f', '#f2cc8f', '#68d3d8', '#c084fc', '#f4a261', '#93c5fd', '#fda4af'];
+
+  function addObject(type) {
+    snapshotUndo();
+    const col = state.curFill || PALETTE[state.objects.length % PALETTE.length];
+    const jitter = () => Math.round((Math.random() - 0.5) * 40);
+    const base = {
+      id: nextId++, type,
+      x: Math.round(state.frameX + jitter()), y: Math.round(state.frameY + jitter()),
+      w: 56, h: 56, rot: 0,
+      fill: col, fillNone: false,
+      stroke: '#f8fafc', strokeNone: true, strokeW: 2,
+      dash: 'solid', opacity: 100
+    };
+    if (state.curStroke) { base.stroke = state.curStroke; base.strokeNone = false; }
+    const count = (id, d) => clamp(Math.round(parseFloat($(id).value) || d), 3, 16);
+    if (type === 'circle') { base.w = 72; base.h = 48; }
+    if (type === 'polygon') { base.sides = count('newPolySides', 6); }
+    if (type === 'star') { base.sides = count('newStarPoints', 5); base.inner = 0.45; base.w = 64; base.h = 64; }
+    state.objects.push(base);
+    state.selectedId = base.id;
+    renderAll();
+  }
+
+  function duplicateSelected() {
+    const sel = state.objects.find((o) => o.id === state.selectedId);
+    if (!sel) return;
+    snapshotUndo();
+    const copy = reId(JSON.parse(JSON.stringify(sel)));
+    copy.x += 18; copy.y += 18;
+    state.objects.push(copy);
+    state.selectedId = copy.id;
+    renderAll();
+  }
+
+  function deleteSelected() {
+    const idx = state.objects.findIndex((o) => o.id === state.selectedId);
+    if (idx < 0) return;
+    snapshotUndo();
+    state.objects.splice(idx, 1);
+    state.selectedId = null;
+    renderAll();
+  }
+
+  // Import external SVG file as editable vector object
+  function importSvgFile(file) {
+    const reader = new FileReader();
+    reader.onload = () => importSvgText(String(reader.result), file.name.replace(/\.svg$/i, ''), {});
+    reader.readAsText(file);
+  }
+
+  // Length attribute in user units (px): 20mm, 15pt, 2in, 300 ...; null for percentages or empty.
+  function svgLengthPx(v) {
+    const m = /^\s*([\d.]+)\s*(px|pt|pc|mm|cm|in)?\s*$/.exec(v || '');
+    if (!m) return null;
+    return parseFloat(m[1]) * ({ px: 1, pt: 96 / 72, pc: 16, mm: 96 / 25.4, cm: 96 / 2.54, in: 96 })[m[2] || 'px'];
+  }
+
+  // opts.native: keep the SVG's own size (pasted artwork) and place it at the frame centre; otherwise fit 90 px.
+  function importSvgText(text, name, opts) {
+    try {
+      const doc = new DOMParser().parseFromString(text, 'image/svg+xml');
+      const svgEl = doc.querySelector('svg');
+      if (!svgEl || doc.querySelector('parsererror')) { showToast(t('importErr')); return; }
+      let vb = { x: 0, y: 0, w: 100, h: 100 };
+      const parts = (svgEl.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(parseFloat);
+      if (parts.length === 4 && parts[2] > 0 && parts[3] > 0) vb = { x: parts[0], y: parts[1], w: parts[2], h: parts[3] };
+      else vb = { x: 0, y: 0, w: svgLengthPx(svgEl.getAttribute('width')) || 100, h: svgLengthPx(svgEl.getAttribute('height')) || 100 };
+      StudioSvgSafe.sanitizeSvg(svgEl, `i${nextId}-`);
+      let w, h;
+      if (opts.native) {
+        w = svgLengthPx(svgEl.getAttribute('width')) || vb.w;
+        h = svgLengthPx(svgEl.getAttribute('height')) || vb.h;
+        const k = Math.min(1, 480 / Math.max(w, h));
+        w *= k; h *= k;
+      } else {
+        const sc = 90 / Math.max(vb.w, vb.h);
+        w = vb.w * sc; h = vb.h * sc;
+      }
+      snapshotUndo();
+      const obj = {
+        id: nextId++, type: 'svg', label: name,
+        x: opts.native ? state.frameX : 0, y: opts.native ? state.frameY : 0,
+        w: Math.max(8, Math.round(w)), h: Math.max(8, Math.round(h)),
+        rot: 0, fill: '#818cf8', fillNone: false,
+        stroke: '#fff', strokeNone: true, strokeW: 1, dash: 'solid', opacity: 100,
+        vb, svgInner: svgEl.innerHTML
+      };
+      state.objects.push(obj);
+      state.selectedId = obj.id;
+      state.multi = [];
+      renderAll();
+      showToast(opts.native ? t('pastedOk') : `${t('importedSvg')}${name}`);
+    } catch {
+      showToast(t('importErr'));
+    }
+  }
+
+  // ==================== Layer List & Inspector Sync ====================
+  function objDisplayName(o) {
+    if (o.label) return o.label;
+    if (o.type === 'group') return `${t('objGroup')} (${o.children.length})`;
+    const map = {
+      circle: 'objCircle', rect: 'objRect', polygon: 'objPoly', star: 'objStar',
+      leaf: 'objLeaf', diamond: 'objDiamond', wave: 'objWave', text: 'objText',
+      path: 'objPath', svg: 'objSvg'
+    };
+    return t(map[o.type] || 'objCircle');
+  }
+
+  function renderLayers() {
+    const list = $('layerList');
+    $('layerCount').textContent = String(state.objects.length);
+    list.innerHTML = '';
+    // Top-most visual layer first
+    for (let i = state.objects.length - 1; i >= 0; i--) {
+      const o = state.objects[i];
+      const row = document.createElement('div');
+      row.className = 'layer-item' + (o.id === state.selectedId ? ' active' : '') + (state.multi.includes(o.id) && o.id !== state.selectedId ? ' multi' : '') + (o.hidden ? ' hidden-item' : '');
+      const swColor = !o.fillNone ? o.fill : (!o.strokeNone ? o.stroke : '#64748b');
+      row.innerHTML = `
+        <span class="layer-swatch" style="background:${swColor};"></span>
+        <span class="layer-name">${objDisplayName(o).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span>
+        <div class="layer-acts">
+          <button class="layer-act" data-act="up" title="↑"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="18 15 12 9 6 15"/></svg></button>
+          <button class="layer-act" data-act="down" title="↓"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg></button>
+          <button class="layer-act" data-act="eye" title="Show/Hide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${o.hidden ? '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M1 1l22 22"/>' : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>'}</svg></button>
+          <button class="layer-act del" data-act="del" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></button>
+        </div>
+      `;
+      row.addEventListener('click', (e) => {
+        const actBtn = e.target.closest('[data-act]');
+        if (actBtn) {
+          e.stopPropagation();
+          const act = actBtn.dataset.act;
+          if (act === 'del') { snapshotUndo(); state.objects.splice(i, 1); if (state.selectedId === o.id) state.selectedId = null; }
+          else if (act === 'eye') { o.hidden = !o.hidden; }
+          else if (act === 'up' && i < state.objects.length - 1) { snapshotUndo(); [state.objects[i], state.objects[i + 1]] = [state.objects[i + 1], state.objects[i]]; }
+          else if (act === 'down' && i > 0) { snapshotUndo(); [state.objects[i], state.objects[i - 1]] = [state.objects[i - 1], state.objects[i]]; }
+          renderAll();
+          return;
+        }
+        if (e.shiftKey || e.ctrlKey || e.metaKey) toggleMulti(o.id);
+        else { state.multi = []; state.selectedId = o.id; }
+        renderAll();
+      });
+      list.appendChild(row);
+    }
+  }
+
+  function syncInspector() {
+    const sel = state.objects.find((o) => o.id === state.selectedId);
+    $('noSelHint').style.display = sel ? 'none' : '';
+    $('inspectorBody').style.display = sel ? 'flex' : 'none';
+    $('dupObjBtn').disabled = !sel;
+    $('delObjBtn').disabled = !sel;
+    if (!sel) {
+      if (state.curFill) $('inpFill').value = state.curFill;
+      if (state.curStroke) $('inpStroke').value = state.curStroke;
+      $('inpFillNone').checked = false;
+      $('inpStrokeNone').checked = !state.curStroke;
+      syncToolPanel();
+      return;
+    }
+
+    $('inpX').value = String(Math.round(sel.x));
+    $('inpY').value = String(Math.round(sel.y));
+    $('inpW').value = String(Math.round(sel.w));
+    $('inpH').value = String(Math.round(sel.h));
+    $('inpRot').value = String(Math.round(sel.rot || 0));
+    $('inpRotVal').textContent = `${Math.round(sel.rot || 0)}°`;
+    $('inpFill').value = sel.fill || '#81b29a';
+    $('inpFillNone').checked = !!sel.fillNone;
+    syncGradientUI(sel);
+    $('inpStroke').value = sel.stroke || '#f2cc8f';
+    $('inpStrokeNone').checked = !!sel.strokeNone;
+    $('inpStrokeW').value = String(sel.strokeW || 0);
+    $('inpStrokeWVal').textContent = fmt(sel.strokeW || 0);
+    $('inpOpacity').value = String(sel.opacity || 100);
+    $('inpOpacityVal').textContent = `${Math.round(sel.opacity || 100)}%`;
+
+    inPanel('#dashSeg button').forEach((b) => b.classList.toggle('active', b.dataset.dash === (sel.dash || 'solid')));
+
+    const hasSides = sel.type === 'polygon' || sel.type === 'star';
+    $('propSidesWrap').style.display = hasSides ? '' : 'none';
+    $('inpSides').value = String(sel.sides || (sel.type === 'star' ? 5 : 6));
+    $('inpSidesVal').textContent = String(sel.sides || (sel.type === 'star' ? 5 : 6));
+
+    $('propInnerWrap').style.display = sel.type === 'star' ? '' : 'none';
+    $('inpInner').value = String(sel.inner || 0.45);
+    $('inpInnerVal').textContent = (sel.inner || 0.45).toFixed(2);
+
+    syncToolPanel();
+  }
+
+  function syncFrameUI() {
+    const sh = state.shape;
+    document.querySelectorAll('#shapeGrid .shape-card').forEach((b) => b.classList.toggle('active', b.dataset.shape === sh));
+
+    const sizeLabels = { square: 'paramSide', rectangle: 'paramWidth', rhombus: 'paramSide', rhomboid: 'paramBase', hexagon: 'paramRadius', triangle: 'paramBase' };
+    $('sizeLabel').textContent = t(sizeLabels[sh]);
+    $('sizeSlider').value = String(state.size);
+    $('sizeVal').textContent = `${Math.round(state.size)} px`;
+
+    const showAspect = sh === 'rectangle' || sh === 'rhomboid' || sh === 'hexagon' || sh === 'triangle';
+    $('aspectCtrl').style.display = showAspect ? '' : 'none';
+    $('aspectLabel').textContent = sh === 'hexagon' ? t('paramHexAspect') : sh === 'triangle' ? t('paramTriAspect') : t('paramAspect');
+    $('aspectSlider').value = String(state.aspect);
+    $('aspectVal').textContent = state.aspect.toFixed(2);
+
+    $('angleCtrl').style.display = sh === 'rhombus' ? '' : 'none';
+    $('angleSlider').value = String(state.angle);
+    $('angleVal').textContent = `${Math.round(state.angle)}°`;
+    if (sh === 'rhombus') {
+      const box = $('anglePresets'); box.innerHTML = '';
+      [[t('presetIso'), 60], [t('presetCard'), 116], [t('presetWide'), 45]].forEach(([lbl, val]) => {
+        const b = document.createElement('button'); b.type = 'button';
+        b.className = 'chip' + (Math.abs(state.angle - val) < 2 ? ' active' : '');
+        b.textContent = lbl;
+        b.onclick = () => { state.angle = val; syncFrameUI(); renderAll(); };
+        box.appendChild(b);
+      });
+    }
+
+    $('skewCtrl').style.display = sh === 'rhomboid' ? '' : 'none';
+    const g = getShapeGeom();
+    $('skewVal').textContent = g.frac ? `${g.frac.p}/${g.frac.q}` : state.skew.toFixed(2);
+    $('skewSlider').value = String(state.skew);
+    if (sh === 'rhomboid') {
+      const box = $('skewPresets'); box.innerHTML = '';
+      SKEW_FRACTIONS.forEach((f) => {
+        const b = document.createElement('button'); b.type = 'button';
+        b.className = 'chip' + (g.frac && g.frac.p === f.p && g.frac.q === f.q ? ' active' : '');
+        b.textContent = f.label;
+        b.onclick = () => { state.skew = f.p / f.q; syncFrameUI(); renderAll(); };
+        box.appendChild(b);
+      });
+    }
+
+    $('orientCtrl').style.display = sh === 'hexagon' ? '' : 'none';
+    document.querySelectorAll('#orientSeg button').forEach((b) => b.classList.toggle('active', b.dataset.orient === state.orient));
+
+    // Tiling options per shape
+    const seg = $('tilingSeg'); seg.innerHTML = '';
+    const opts = (sh === 'square' || sh === 'rectangle')
+      ? [['grid', t('tilingGrid')], ['brick', t('tilingBrick')], ['halfdrop', t('tilingHalfDrop')], ['mirror', t('tilingMirror')]]
+      : sh === 'triangle'
+      ? [['kaleidoscope', t('tilingKaleid')], ['rotate', t('tilingRotPair')], ['mirror', t('tilingMirPair')]]
+      : [['grid', t('tilingGrid')], ['mirror', t('tilingMirror')]];
+    for (const [val, lbl] of opts) {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = lbl; b.dataset.tiling = val;
+      b.classList.toggle('active', state.tiling === val);
+      b.onclick = () => { state.tiling = val; syncFrameUI(); renderAll(); };
+      seg.appendChild(b);
+    }
+
+    $('triApexCtrl').style.display = (sh === 'triangle' && state.tiling === 'rotate') ? '' : 'none';
+    $('apexSlider').value = String(state.apex);
+    $('apexVal').textContent = state.apex.toFixed(2);
+    if (sh === 'triangle' && state.tiling === 'rotate') {
+      const box = $('apexPresets'); box.innerHTML = '';
+      [[t('presetRightL'), -0.5], [t('presetEqui'), 0], [t('presetRightR'), 0.5]].forEach(([lbl, val]) => {
+        const b = document.createElement('button'); b.type = 'button';
+        b.className = 'chip' + (Math.abs(state.apex - val) < 0.02 ? ' active' : '');
+        b.textContent = lbl;
+        b.onclick = () => { state.apex = val; syncFrameUI(); renderAll(); };
+        box.appendChild(b);
+      });
+    }
+  }
+
+  function applyI18n() {
+    document.documentElement.lang = state.lang === 'zh' ? 'zh-CN' : 'en';
+    document.title = state.lang === 'zh' ? '矢量无缝纹理工坊 · Vector Pattern Studio' : 'Vector Pattern Studio · 矢量无缝纹理工坊';
+    for (const root of [document, toolPanel]) {
+      root.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
+      root.querySelectorAll('[data-i18n-title]').forEach((el) => { el.title = t(el.dataset.i18nTitle); });
+    }
+    if (toolWin && !toolWin.closed) toolWin.document.title = t('toolPanel');
+    document.querySelectorAll('#langSeg button').forEach((b) => b.classList.toggle('active', b.dataset.lang === state.lang));
+    $('moveFrameBtn').textContent = state.moveFrameMode ? t('moveFrameActive') : t('moveFrameBtn');
+    $('editHintPill').textContent = state.drawMode ? t('drawHint') : state.moveFrameMode ? t('frameHint') : t('editHint');
+    syncFrameUI();
+    renderAll();
+  }
+
+  // ==================== Event Bindings ====================
+  document.querySelectorAll('#addToolGrid .tool-btn').forEach((b) => b.addEventListener('click', () => {
+    state.drawMode = false;
+    $('drawModeBtn').classList.remove('active');
+    $('editHintPill').textContent = t('editHint');
+    addObject(b.dataset.add);
+  }));
+  $('drawModeBtn').addEventListener('click', () => {
+    state.drawMode = !state.drawMode;
+    if (state.drawMode) state.moveFrameMode = false;
+    $('drawModeBtn').classList.toggle('active', state.drawMode);
+    $('moveFrameBtn').classList.remove('active');
+    $('moveFrameBtn').textContent = t('moveFrameBtn');
+    $('editHintPill').textContent = state.drawMode ? t('drawHint') : t('editHint');
+    editWrap.style.cursor = state.drawMode ? 'crosshair' : 'default';
+    renderEditCanvas();
+  });
+  $('moveFrameBtn').addEventListener('click', () => {
+    state.moveFrameMode = !state.moveFrameMode;
+    if (state.moveFrameMode) {
+      state.drawMode = false;
+      $('drawModeBtn').classList.remove('active');
+    }
+    $('moveFrameBtn').classList.toggle('active', state.moveFrameMode);
+    $('moveFrameBtn').textContent = state.moveFrameMode ? t('moveFrameActive') : t('moveFrameBtn');
+    $('editHintPill').textContent = state.moveFrameMode ? t('frameHint') : t('editHint');
+    editWrap.style.cursor = state.moveFrameMode ? 'move' : 'default';
+    renderEditCanvas();
+  });
+  $('centerFrameBtn').addEventListener('click', () => {
+    state.frameX = 0;
+    state.frameY = 0;
+    renderAll();
+  });
+  // Frame rotation: turns the frame and its repeat grid; the artwork stays still
+  function setFrameRot(deg) {
+    state.frameRot = clamp(Math.round(deg), -180, 180);
+    $('frameRotSlider').value = String(state.frameRot);
+    $('frameRotVal').textContent = `${state.frameRot}°`;
+    renderAll();
+  }
+  $('frameRotSlider').addEventListener('input', (e) => setFrameRot(parseFloat(e.target.value)));
+  document.querySelectorAll('[data-frot]').forEach((b) => b.addEventListener('click', () => setFrameRot(parseFloat(b.dataset.frot))));
+
+
+  document.querySelectorAll('#shapeGrid .shape-card').forEach((b) => b.addEventListener('click', () => {
+    const next = b.dataset.shape;
+    if (next === state.shape) return;
+    state.shape = next;
+    if (next === 'square') { state.aspect = 1; state.tiling = 'grid'; }
+    else if (next === 'rectangle') { state.aspect = 1.45; state.tiling = 'grid'; }
+    else if (next === 'rhombus') { state.angle = 116; state.tiling = 'grid'; }
+    else if (next === 'rhomboid') { state.aspect = 1.35; state.skew = 1/3; state.tiling = 'grid'; }
+    else if (next === 'hexagon') { state.aspect = 1; state.orient = 'pointy'; state.tiling = 'grid'; }
+    else if (next === 'triangle') { state.aspect = 1; state.apex = 0; state.tiling = 'kaleidoscope'; }
+    syncFrameUI();
+    renderAll();
+  }));
+
+  $('sizeSlider').addEventListener('input', (e) => { state.size = parseFloat(e.target.value); syncFrameUI(); renderAll(); });
+  $('aspectSlider').addEventListener('input', (e) => { state.aspect = parseFloat(e.target.value); syncFrameUI(); renderAll(); });
+  $('angleSlider').addEventListener('input', (e) => { state.angle = parseFloat(e.target.value); syncFrameUI(); renderAll(); });
+  $('skewSlider').addEventListener('input', (e) => { state.skew = parseFloat(e.target.value); syncFrameUI(); renderAll(); });
+  $('apexSlider').addEventListener('input', (e) => { state.apex = parseFloat(e.target.value); syncFrameUI(); renderAll(); });
+  document.querySelectorAll('#orientSeg button').forEach((b) => b.addEventListener('click', () => { state.orient = b.dataset.orient; syncFrameUI(); renderAll(); }));
+
+  $('bgColorInput').addEventListener('input', (e) => {
+    state.bgColor = clampHexToCmykSafe(e.target.value);
+    state.bgTransparent = false; $('bgTransChk').checked = false;
+    renderAll();
+  });
+  $('bgTransChk').addEventListener('change', (e) => { state.bgTransparent = e.target.checked; renderAll(); });
+  $('showGuideChk').addEventListener('change', (e) => { state.showGuide = e.target.checked; renderEditCanvas(); });
+  $('showGhostChk').addEventListener('change', (e) => { state.showGhost = e.target.checked; renderEditCanvas(); });
+  $('clipToCellChk').addEventListener('change', (e) => { state.clipToCell = e.target.checked; renderAll(); });
+
+  $('exportModeSel').addEventListener('change', (e) => { state.exportMode = e.target.value; });
+  $('includeGuideChk').addEventListener('change', (e) => { state.includeGuide = e.target.checked; });
+
+  // Inspector bindings
+  const bindNum = (id, fn) => $(id).addEventListener('input', (e) => {
+    const sel = state.objects.find((o) => o.id === state.selectedId);
+    if (!sel) return;
+    fn(sel, parseFloat(e.target.value));
+    renderEditCanvas(); renderLayers();
+  });
+  bindNum('inpX', (o, v) => { if (!isNaN(v)) o.x = v; });
+  bindNum('inpY', (o, v) => { if (!isNaN(v)) o.y = v; });
+  bindNum('inpW', (o, v) => { if (!isNaN(v)) o.w = clamp(v, 4, 800); });
+  bindNum('inpH', (o, v) => { if (!isNaN(v)) o.h = clamp(v, 4, 800); });
+  bindNum('inpRot', (o, v) => { o.rot = v; $('inpRotVal').textContent = `${Math.round(v)}°`; });
+  bindNum('inpStrokeW', (o, v) => { o.strokeW = v; $('inpStrokeWVal').textContent = fmt(v); });
+  bindNum('inpOpacity', (o, v) => { o.opacity = v; $('inpOpacityVal').textContent = `${Math.round(v)}%`; });
+  bindNum('inpSides', (o, v) => { o.sides = v; $('inpSidesVal').textContent = String(v); });
+  bindNum('inpInner', (o, v) => { o.inner = v; $('inpInnerVal').textContent = v.toFixed(2); });
+
+  $('inpFill').addEventListener('input', (e) => {
+    const sel = state.objects.find((o) => o.id === state.selectedId);
+    if (!sel) { state.curFill = clampHexToCmykSafe(e.target.value); syncToolPanel(); return; }
+    sel.fill = clampHexToCmykSafe(e.target.value);
+    if (sel.stops) sel.stops[0].color = sel.fill;
+    sel.fillNone = false; $('inpFillNone').checked = false;
+    renderAll();
+  });
+  $('inpFillNone').addEventListener('change', (e) => {
+    const sel = state.objects.find((o) => o.id === state.selectedId);
+    if (!sel) return;
+    sel.fillNone = e.target.checked; renderAll();
+  });
+  $('inpStroke').addEventListener('input', (e) => {
+    const sel = state.objects.find((o) => o.id === state.selectedId);
+    if (!sel) { state.curStroke = clampHexToCmykSafe(e.target.value); syncToolPanel(); return; }
+    sel.stroke = clampHexToCmykSafe(e.target.value);
+    sel.strokeNone = false; $('inpStrokeNone').checked = false;
+    if (!sel.strokeW) sel.strokeW = 2;
+    renderAll();
+  });
+
+  $('inpStrokeNone').addEventListener('change', (e) => {
+    const sel = state.objects.find((o) => o.id === state.selectedId);
+    if (!sel) return;
+    sel.strokeNone = e.target.checked; renderAll();
+  });
+  document.querySelectorAll('#dashSeg button').forEach((b) => b.addEventListener('click', () => {
+    const sel = state.objects.find((o) => o.id === state.selectedId);
+    if (!sel) return;
+    sel.dash = b.dataset.dash;
+    renderAll();
+  }));
+
+  $('flipHBtn').addEventListener('click', () => { const s = state.objects.find((o) => o.id === state.selectedId); if (s) { snapshotUndo(); s.flipH = !s.flipH; renderAll(); } });
+  $('flipVBtn').addEventListener('click', () => { const s = state.objects.find((o) => o.id === state.selectedId); if (s) { snapshotUndo(); s.flipV = !s.flipV; renderAll(); } });
+  $('centerObjBtn').addEventListener('click', () => { const s = state.objects.find((o) => o.id === state.selectedId); if (s) { snapshotUndo(); s.x = Math.round(state.frameX); s.y = Math.round(state.frameY); renderAll(); } });
+  $('wrapPosBtn').addEventListener('click', () => {
+    const s = state.objects.find((o) => o.id === state.selectedId); if (!s) return;
+    const g = getShapeGeom();
+    snapshotUndo();
+    const w = g.w || g.s || g.R * 2;
+    const h = g.h || g.s || g.R * 2;
+    s.x = Math.round(state.frameX + mod(s.x - state.frameX + w / 2, w) - w / 2);
+    s.y = Math.round(state.frameY + mod(s.y - state.frameY + h / 2, h) - h / 2);
+    renderAll();
+  });
+
+  $('dupObjBtn').addEventListener('click', duplicateSelected);
+  $('delObjBtn').addEventListener('click', deleteSelected);
+  $('clearAllBtn').addEventListener('click', () => {
+    if (!state.objects.length) return;
+    snapshotUndo();
+    state.objects = []; state.selectedId = null;
+    renderAll();
+    showToast(t('cleared'));
+  });
+
+  // Topbar actions
+  $('undoBtn').addEventListener('click', undo);
+  $('redoBtn').addEventListener('click', redo);
+  $('importSvgBtn').addEventListener('click', () => $('importSvgInput').click());
+  $('importSvgInput').addEventListener('change', (e) => {
+    if (e.target.files && e.target.files[0]) importSvgFile(e.target.files[0]);
+    e.target.value = '';
+  });
+  $('exportBtn').addEventListener('click', () => {
+    const svgCode = buildFullExportSVG();
+    const geom = getShapeGeom();
+    Studio.exportImage({
+      name: `vector-${state.shape}-${state.exportMode}-${Math.round(geom.periodW)}x${Math.round(geom.periodH)}`,
+      format: 'svg',
+      getSvg: () => svgCode
+    });
+  });
+
+  // ---- Gradient fill: start, end and inner colour stops ----
+  let gradEditing = false;
+  const gradEditor = StudioGradientEditor.create($('gradEditor'), {
+    stops: [{ offset: 0, color: '#81b29a' }, { offset: 1, color: '#ffffff' }],
+    labels: () => ({ color: t('gradColor'), del: t('gradDelStop'), hint: t('gradHint') }),
+    onChange: (stops) => {
+      const sel = selected();
+      if (!sel) return;
+      if (gradSnapFor !== sel.id) { snapshotUndo(); gradSnapFor = sel.id; }
+      sel.stops = stops.map((st) => ({ offset: st.offset, color: clampHexToCmykSafe(st.color) }));
+      sel.fill = sel.stops[0].color;
+      sel.fill2 = sel.stops[sel.stops.length - 1].color;
+      gradEditing = true;
+      renderAll();
+      gradEditing = false;
+    }
+  });
+  let gradSnapFor = null;
+  function syncGradientUI(sel) {
+    const ft = sel.fillType || 'solid';
+    inPanel('#fillTypeSeg button').forEach((b) => b.classList.toggle('active', b.dataset.ftype === ft));
+    $('gradCtrls').style.display = ft === 'solid' ? 'none' : 'flex';
+    $('gradAngleCtrl').style.display = ft === 'linear' ? '' : 'none';
+    if (!gradEditing) { gradEditor.set(StudioGradient.stopsOf(sel)); gradSnapFor = null; }
+    $('inpGradAngle').value = String(sel.gradAngle || 0);
+    $('inpGradAngleVal').textContent = `${Math.round(sel.gradAngle || 0)}°`;
+  }
+  document.querySelectorAll('#fillTypeSeg button').forEach((b) => b.addEventListener('click', () => {
+    const sel = state.objects.find((o) => o.id === state.selectedId);
+    if (!sel) return;
+    snapshotUndo();
+    sel.fillType = b.dataset.ftype;
+    if (sel.fillType !== 'solid') {
+      sel.fillNone = false; $('inpFillNone').checked = false;
+      if (!sel.fill2) sel.fill2 = '#ffffff';
+    }
+    syncGradientUI(sel);
+    renderAll();
+  }));
+  bindNum('inpGradAngle', (o, v) => { o.gradAngle = v; $('inpGradAngleVal').textContent = `${Math.round(v)}°`; });
+
+  // ---- Tool panel ----
+  const toolDock = $('toolDock');
+  function selected() { return state.objects.find((o) => o.id === state.selectedId); }
+
+  inPanel('.tp-sec-h').forEach((h) => h.addEventListener('click', () => h.parentElement.classList.toggle('open')));
+  // Every colour in the panel is picked with the CMYK picker (C, M, Y, K), not the system dialog.
+  toolPanel.addEventListener('click', (e) => {
+    const input = e.target.closest('input[type=color]');
+    if (!input) return;
+    e.preventDefault();
+    Studio.openCmykPicker(input, input.closest('label') || input);
+  }, true);
+
+  function stopLinePen() { state.lineMode = false; activeLine = null; lineHover = null; editWrap.style.cursor = 'default'; }
+  $('lineToolBtn').addEventListener('click', () => {
+    if (state.drawMode) $('drawModeBtn').click();
+    if (state.moveFrameMode) $('moveFrameBtn').click();
+    state.nodeEdit = false;
+    if (state.lineMode) stopLinePen(); else { state.lineMode = true; editWrap.style.cursor = 'crosshair'; }
+    renderAll();
+  });
+  inPanel('#addToolGrid [data-add]').forEach((b) => b.addEventListener('click', () => { stopLinePen(); syncToolPanel(); }));
+  $('tpSelect').addEventListener('click', () => {
+    if (state.drawMode) $('drawModeBtn').click();
+    if (state.moveFrameMode) $('moveFrameBtn').click();
+    stopLinePen();
+    state.nodeEdit = false;
+    renderAll();
+  });
+  $('editNodesBtn').addEventListener('click', () => {
+    const sel = selected();
+    if (!sel || sel.type !== 'path' || !sel.pts) return;
+    if (state.drawMode) $('drawModeBtn').click();
+    stopLinePen();
+    state.nodeEdit = !state.nodeEdit;
+    state.nodeSel = null;
+    renderAll();
+  });
+  $('tpUndo').addEventListener('click', () => undo());
+  $('tpRedo').addEventListener('click', () => redo());
+  $('groupBtn').addEventListener('click', () => groupSelected());
+  $('ungroupBtn').addEventListener('click', () => ungroupSelected());
+  $('opUnionBtn').addEventListener('click', () => shapeOp('union'));
+  $('opSubtractBtn').addEventListener('click', () => shapeOp('subtract'));
+  $('opIntersectBtn').addEventListener('click', () => shapeOp('intersect'));
+  $('toPathBtn').addEventListener('click', () => convertToPath());
+  ['drawModeBtn', 'moveFrameBtn'].forEach((id) => $(id).addEventListener('click', () => {
+    if (state.drawMode || state.moveFrameMode) stopLinePen();
+    setTimeout(syncToolPanel, 0);
+  }));
+
+  // ---- Path node controls ----
+  function setNodesSharp(sharp) {
+    const s = selected();
+    if (!s || !s.pts) return;
+    snapshotUndo();
+    const idx = state.nodeEdit && state.nodeSel != null ? [state.nodeSel] : s.pts.map((_, i) => i);
+    for (const i of idx) s.pts[i] = sharp ? [s.pts[i][0], s.pts[i][1], 1] : [s.pts[i][0], s.pts[i][1]];
+    renderAll();
+  }
+  $('nodeSharpBtn').addEventListener('click', () => setNodesSharp(true));
+  $('nodeSmoothBtn').addEventListener('click', () => setNodesSharp(false));
+  $('nodeDelBtn').addEventListener('click', () => {
+    const s = selected();
+    if (!s || !s.pts || state.nodeSel == null || s.pts.length <= 2) return;
+    snapshotUndo();
+    s.pts.splice(state.nodeSel, 1);
+    state.nodeSel = null;
+    normalizePath(s);
+    renderAll();
+  });
+  $('closePathBtn').addEventListener('click', () => {
+    const s = selected();
+    if (!s || !s.pts || s.closed || s.pts.length < 3) return;
+    snapshotUndo();
+    s.closed = true;
+    s.fillNone = false;
+    if (!s.fill) s.fill = state.curFill || '#81b29a';
+    renderAll();
+  });
+  $('simplifyPathBtn').addEventListener('click', () => {
+    const s = selected();
+    if (!s || !s.pts || s.pts.length <= 4) return;
+    snapshotUndo();
+    s.pts = s.pts.filter((p, i) => i % 2 === 0 || i === s.pts.length - 1);
+    state.nodeSel = null;
+    renderAll();
+  });
+
+  const CONVERTIBLE = ['circle', 'polygon', 'star'];
+  function syncToolPanel() {
+    const sel = selected();
+    const ft = sel ? (sel.fillType || 'solid') : 'solid';
+    const fill = $('inpFill').value;
+    const stops = sel && ft !== 'solid' ? StudioGradient.stopsOf(sel) : null;
+    const css = stops && stops.map((s) => `${s.color} ${Math.round(s.offset * 100)}%`).join(', ');
+    $('fillSw').style.background = !stops ? fill
+      : ft === 'linear' ? `linear-gradient(${(sel.gradAngle || 0) + 90}deg, ${css})` : `radial-gradient(circle, ${css})`;
+    $('fillSw').classList.toggle('none', $('inpFillNone').checked);
+    $('strokeSw').style.background = $('inpStroke').value;
+    $('strokeSw').classList.toggle('none', $('inpStrokeNone').checked);
+    inPanel('#fillTypeSeg button').forEach((b) => { b.disabled = !sel; });
+    $('tpSelect').classList.toggle('active', !state.drawMode && !state.moveFrameMode && !state.nodeEdit && !state.lineMode);
+    $('lineToolBtn').classList.toggle('active', !!state.lineMode);
+    $('drawModeBtn').classList.toggle('active', !!state.drawMode);
+    const isPath = !!(sel && sel.type === 'path' && sel.pts);
+    if (!isPath) state.nodeEdit = false;
+    $('editNodesBtn').disabled = !isPath;
+    $('editNodesBtn').classList.toggle('active', !!state.nodeEdit);
+    $('tpToolHint').textContent = state.lineMode ? t('lineHint') : state.drawMode ? t('drawHint') : state.nodeEdit ? t('pathHint') : t('tpToolHint');
+    const many = selectionIds().length >= 2;
+    $('groupBtn').disabled = !many;
+    ['opUnionBtn', 'opSubtractBtn', 'opIntersectBtn'].forEach((id) => { $(id).disabled = !many; });
+    $('ungroupBtn').disabled = !(sel && (sel.type === 'group' || sel.type === 'svg'));
+    $('toPathBtn').disabled = !selectionIds().some((id) => { const o = state.objects.find((x) => x.id === id); return o && (CONVERTIBLE.includes(o.type) || o.type === 'svg'); });
+    // Node options sit under the shapes and wake up in node-edit mode
+    const ne = !!state.nodeEdit && isPath;
+    $('propPathWrap').classList.toggle('off', !ne);
+    ['nodeSharpBtn', 'nodeSmoothBtn', 'simplifyPathBtn'].forEach((id) => { $(id).disabled = !ne; });
+    $('nodeDelBtn').disabled = !(ne && state.nodeSel != null);
+    $('closePathBtn').disabled = !(ne && !sel.closed && sel.pts.length >= 3);
+  }
+
+  // ---- Pop-out window ----
+  let wantPopped = Studio.canPopOut;
+  if (!Studio.canPopOut && $('tpPopBtn')) $('tpPopBtn').style.display = 'none';
+  function popOutPanel() {
+    if (!Studio.canPopOut) return;
+    if (toolWin && !toolWin.closed) { toolWin.focus(); return; }
+    const w = window.open('', 'studio-tools', 'width=300,height=820');
+    if (!w) return;
+    toolWin = w;
+    const d = w.document;
+    d.open();
+    d.write(`<!doctype html><html lang="${document.documentElement.lang}"><head><meta charset="utf-8"><title>${t('toolPanel')}</title></head><body class="tp-window"></body></html>`);
+    d.close();
+    document.querySelectorAll('style').forEach((s) => d.head.appendChild(s.cloneNode(true)));
+    d.body.appendChild(d.adoptNode(toolPanel));
+    toolDock.classList.add('empty');
+    $('tpPopBtn').classList.add('active');
+    w.addEventListener('keydown', onEditorKeyDown);
+    w.addEventListener('keyup', onEditorKeyUp);
+    w.addEventListener('pagehide', dockPanel);
+    renderAll();
+  }
+  function dockPanel() {
+    if (toolPanel.ownerDocument !== document) toolDock.appendChild(document.adoptNode(toolPanel));
+    toolDock.classList.remove('empty');
+    $('tpPopBtn').classList.remove('active');
+    toolWin = null;
+    requestAnimationFrame(renderAll);
+  }
+  // The pop-out can be closed by the user at any time: dock the panel back.
+  setInterval(() => { if (toolWin && toolWin.closed) { wantPopped = false; dockPanel(); } }, 700);
+  $('tpPopBtn').addEventListener('click', () => {
+    if (toolWin && !toolWin.closed) { wantPopped = false; toolWin.close(); dockPanel(); } else { wantPopped = true; popOutPanel(); }
+  });
+  window.addEventListener('pagehide', () => { if (toolWin && !toolWin.closed) toolWin.close(); });
+
+  // ---- Multi-selection ----
+  function selectionIds() {
+    const ids = state.multi.filter((id) => state.objects.some((o) => o.id === id));
+    if (state.selectedId && !ids.includes(state.selectedId)) ids.push(state.selectedId);
+    return ids;
+  }
+  function toggleMulti(id) {
+    const ids = selectionIds();
+    if (ids.includes(id)) {
+      state.multi = ids.filter((x) => x !== id);
+      if (state.selectedId === id) state.selectedId = state.multi[state.multi.length - 1] || null;
+    } else {
+      state.multi = [...ids, id];
+      state.selectedId = id;
+    }
+  }
+
+  // ---- Groups ----
+  function reId(o) {
+    o.id = nextId++;
+    if (o.children) o.children.forEach(reId);
+    return o;
+  }
+  function probeSvg(objs) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const probe = document.createElementNS(NS, 'svg');
+    probe.setAttribute('style', 'position:absolute;left:-9999px;top:0;width:10px;height:10px;');
+    probe.innerHTML = `<g>${objs.map((o) => buildObjectMarkup(o, false)).join('')}</g>`;
+    document.body.appendChild(probe);
+    return probe;
+  }
+  function worldBBox(objs) {
+    const probe = probeSvg(objs);
+    const bb = probe.firstChild.getBBox();
+    probe.remove();
+    return bb;
+  }
+  function groupSelected() {
+    const ids = selectionIds();
+    const objs = state.objects.filter((o) => ids.includes(o.id));
+    if (objs.length < 2) return;
+    snapshotUndo();
+    const bb = worldBBox(objs);
+    const cx = bb.x + bb.width / 2, cy = bb.y + bb.height / 2;
+    const w = Math.max(4, bb.width), h = Math.max(4, bb.height);
+    const at = Math.max(...objs.map((o) => state.objects.indexOf(o)));
+    const g = {
+      id: nextId++, type: 'group', label: '', x: cx, y: cy, w, h, bw: w, bh: h, rot: 0,
+      fill: objs[0].fill, fillNone: true, stroke: '#ffffff', strokeNone: true, strokeW: 0, dash: 'solid', opacity: 100,
+      children: objs.map((o) => ({ ...JSON.parse(JSON.stringify(o)), x: o.x - cx, y: o.y - cy }))
+    };
+    state.objects.splice(at + 1, 0, g);
+    state.objects = state.objects.filter((o) => !ids.includes(o.id));
+    state.selectedId = g.id;
+    state.multi = [];
+    renderAll();
+  }
+  function ungroupSelected() {
+    const g = selected();
+    if (g && g.type === 'svg') { ungroupSvg(g); return; }
+    if (!g || g.type !== 'group') return;
+    snapshotUndo();
+    const sx = g.w / (g.bw || g.w), sy = g.h / (g.bh || g.h);
+    const fx = g.flipH ? -1 : 1, fy = g.flipV ? -1 : 1;
+    const r = (g.rot || 0) * DEG;
+    const out = g.children.map((c0) => {
+      const c = reId(JSON.parse(JSON.stringify(c0)));
+      const lx = c.x * sx * fx, ly = c.y * sy * fy;
+      c.x = g.x + lx * Math.cos(r) - ly * Math.sin(r);
+      c.y = g.y + lx * Math.sin(r) + ly * Math.cos(r);
+      c.w *= sx; c.h *= sy;
+      if (fx * fy < 0) c.rot = -(c.rot || 0);
+      if (fx < 0) c.flipH = !c.flipH;
+      if (fy < 0) c.flipV = !c.flipV;
+      c.rot = Math.round(((c.rot || 0) + (g.rot || 0) + 540) % 360 - 180);
+      c.opacity = Math.round((c.opacity || 100) * (g.opacity || 100) / 100);
+      return c;
+    });
+    const at = state.objects.indexOf(g);
+    state.objects.splice(at, 1, ...out);
+    state.multi = out.map((c) => c.id);
+    state.selectedId = out[out.length - 1].id;
+    renderAll();
+  }
+
+  // ---- Shapes to paths, and shape operations ----
+  function convertToPath() {
+    // Pasted or imported SVG pieces in the selection become native paths you can edit.
+    const svgSel = selectionIds().map((id) => state.objects.find((o) => o.id === id)).filter((o) => o && o.type === 'svg');
+    if (svgSel.length) {
+      const made = svgSel.map((o) => [o, svgObjectToPaths(o)]).filter(([, p]) => p.length);
+      if (!made.length) { showToast(t('nothingToConvert')); return; }
+      snapshotUndo();
+      const ids = [];
+      for (const [o, paths] of made) { state.objects.splice(state.objects.indexOf(o), 1, ...paths); ids.push(...paths.map((p) => p.id)); }
+      state.multi = ids.length > 1 ? ids : [];
+      state.selectedId = ids[ids.length - 1];
+      state.nodeEdit = ids.length === 1;
+      state.nodeSel = null;
+      renderAll();
+      return;
+    }
+    const s = selected();
+    if (!s || !CONVERTIBLE.includes(s.type)) return;
+    const geo = StudioPathGeom.shapeToPath(s);
+    snapshotUndo();
+    s.type = 'path';
+    s.pts = geo.pts;
+    s.closed = true;
+    s.bw = s.w; s.bh = s.h;
+    delete s.radius; delete s.sides; delete s.inner;
+    state.nodeEdit = true;
+    state.nodeSel = null;
+    renderAll();
+  }
+  // ---- Pasted / imported SVG: split into pieces (Ungroup) and turn pieces into editable paths ----
+  const NON_ART = new Set(['defs', 'style', 'title', 'desc', 'metadata', 'script', 'namedview', 'sodipodi:namedview']);
+  function svgPieces(o) {
+    const doc = new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">${o.svgInner}</svg>`, 'image/svg+xml');
+    const root = doc.documentElement;
+    const shared = [...root.children].filter((c) => NON_ART.has(c.tagName) && c.tagName !== 'script').map((c) => c.outerHTML).join('');
+    let parent = root, wrap = (m) => m;
+    let art = [...parent.children].filter((c) => !NON_ART.has(c.tagName));
+    // A single group around everything (Inkscape layers, Affinity groups): split its contents, keep its attributes.
+    while (art.length === 1 && art[0].tagName === 'g') {
+      const g = art[0], shell = g.cloneNode(false), outer = wrap;
+      shell.removeAttribute('id');
+      wrap = (m) => outer(shell.outerHTML.replace(/<\/g>$|\/>$/, (end) => (end === '/>' ? `>${m}</g>` : `${m}</g>`)));
+      parent = g;
+      art = [...g.children].filter((c) => !NON_ART.has(c.tagName));
+    }
+    return art.map((el) => shared + wrap(el.outerHTML));
+  }
+  function ungroupSvg(o) {
+    const pieces = svgPieces(o);
+    if (pieces.length < 2) { showToast(t('nothingToUngroup')); return; }
+    const NS = 'http://www.w3.org/2000/svg';
+    const probe = document.createElementNS(NS, 'svg');
+    probe.setAttribute('style', 'position:absolute;left:-9999px;top:0;width:10px;height:10px;');
+    document.body.appendChild(probe);
+    const sx = o.w / o.vb.w, sy = o.h / o.vb.h, fx = o.flipH ? -1 : 1, fy = o.flipV ? -1 : 1, r = (o.rot || 0) * DEG;
+    const out = [];
+    for (const inner of pieces) {
+      probe.innerHTML = `<g>${inner}</g>`;
+      const bb = probe.firstChild.getBBox(); // in the SVG's own units
+      if (!bb.width && !bb.height) continue;
+      const lx = (bb.x + bb.width / 2 - (o.vb.x + o.vb.w / 2)) * sx * fx;
+      const ly = (bb.y + bb.height / 2 - (o.vb.y + o.vb.h / 2)) * sy * fy;
+      out.push({
+        ...JSON.parse(JSON.stringify(o)), id: nextId++,
+        x: o.x + lx * Math.cos(r) - ly * Math.sin(r), y: o.y + lx * Math.sin(r) + ly * Math.cos(r),
+        w: Math.max(1, bb.width * sx), h: Math.max(1, bb.height * sy),
+        vb: { x: bb.x, y: bb.y, w: Math.max(1e-3, bb.width), h: Math.max(1e-3, bb.height) }, svgInner: inner
+      });
+    }
+    probe.remove();
+    if (out.length < 2) { showToast(t('nothingToUngroup')); return; }
+    snapshotUndo();
+    state.objects.splice(state.objects.indexOf(o), 1, ...out);
+    state.multi = out.map((p) => p.id);
+    state.selectedId = out[out.length - 1].id;
+    renderAll();
+  }
+
+  // Colour value from computed style: rgb(...) -> #rrggbb.
+  const cssHex = (c) => {
+    const m = /rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/.exec(c || '');
+    return m ? '#' + [m[1], m[2], m[3]].map((v) => (+v).toString(16).padStart(2, '0')).join('') : null;
+  };
+  // A pasted piece -> native path objects (one per drawn element), in world space, with fill and stroke.
+  function svgObjectToPaths(o) {
+    const probe = probeSvg([o]);
+    const out = [];
+    const els = [...probe.querySelectorAll('path, rect, circle, ellipse, polygon, polyline, line')].filter((el) => !el.closest('defs, clipPath, mask, symbol, pattern, marker'));
+    for (const el of els) {
+      const cs = getComputedStyle(el);
+      if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+      const m = el.getCTM();
+      const scale = Math.sqrt(Math.abs(m.a * m.d - m.b * m.c)) || 1;
+      const total = el.getTotalLength();
+      if (!total) continue;
+      const n = Math.max(24, Math.min(3000, Math.ceil(total / 1)));
+      const step = total / n;
+      // Sample the outline; a jump much longer than a step is a new subpath (a moveto).
+      const subs = [[]];
+      let prev = null;
+      for (let i = 0; i <= n; i++) {
+        const p = el.getPointAtLength(Math.min(total, i * step));
+        const w = [m.a * p.x + m.c * p.y + m.e, m.b * p.x + m.d * p.y + m.f];
+        if (prev && Math.hypot(w[0] - prev[0], w[1] - prev[1]) > step * scale * 3) subs.push([]);
+        subs[subs.length - 1].push(w);
+        prev = w;
+      }
+      // Fewer nodes for smooth curves: the tolerance grows with the shape (about 3% of its size).
+      const bb = el.getBBox();
+      const tol = Math.min(4, Math.max(0.8, 0.03 * Math.max(bb.width, bb.height) * scale));
+      const rings = [];
+      for (const s of subs) {
+        if (s.length < 2) continue;
+        const closed = s.length > 3 && Math.hypot(s[0][0] - s[s.length - 1][0], s[0][1] - s[s.length - 1][1]) < Math.max(0.6, step * scale * 1.5);
+        const pts = closed ? StudioPathGeom.simplifyRing(s.slice(0, -1), tol) : StudioPathGeom.simplify(s, tol);
+        if (pts.length >= 2) rings.push({ pts: StudioPathGeom.markCorners(pts, closed, 35), closed });
+      }
+      if (!rings.length) continue;
+      // Fill: a colour, or the stops of a gradient
+      const look = { fillType: 'solid', fill: '#000000', fillNone: false, stroke: '#000000', strokeNone: true, strokeW: 0, dash: 'solid' };
+      const fillRef = /url\(\s*["']?#([^"')]+)/.exec(cs.fill || '');
+      if (cs.fill === 'none') look.fillNone = true;
+      else if (fillRef) {
+        const grad = probe.querySelector(`[id="${CSS.escape(fillRef[1])}"]`);
+        const stops = grad ? [...grad.querySelectorAll('stop')].map((st) => ({ offset: parseFloat(st.getAttribute('offset')) || 0, color: cssHex(getComputedStyle(st).stopColor) || '#000000' })) : [];
+        if (stops.length >= 2) Object.assign(look, { fillType: grad.tagName.toLowerCase().includes('radial') ? 'radial' : 'linear', stops, fill: stops[0].color, fill2: stops[stops.length - 1].color });
+        else look.fill = stops[0] ? stops[0].color : '#808080';
+      } else look.fill = cssHex(cs.fill) || '#000000';
+      if (cs.stroke && cs.stroke !== 'none' && parseFloat(cs.strokeWidth) > 0) Object.assign(look, { stroke: cssHex(cs.stroke) || '#000000', strokeNone: false, strokeW: parseFloat(cs.strokeWidth) * scale });
+      const opacity = Math.round(100 * (parseFloat(cs.opacity) || 1) * (parseFloat(cs.fillOpacity) || 1) * (o.opacity || 100) / 100);
+      const group = rings.every((rg) => rg.closed) ? [rings] : rings.map((rg) => [rg]); // open subpaths become separate paths
+      for (const part of group) {
+        const all = part.flatMap((rg) => rg.pts);
+        const xs = all.map((p) => p[0]), ys = all.map((p) => p[1]);
+        const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+        const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2, w = Math.max(1, maxX - minX), h = Math.max(1, maxY - minY);
+        const rel = (pts) => pts.map((p) => (p[2] ? [p[0] - cx, p[1] - cy, 1] : [p[0] - cx, p[1] - cy]));
+        out.push({
+          id: nextId++, type: 'path', label: o.label, x: cx, y: cy, w, h, bw: w, bh: h, rot: 0, opacity,
+          ...look, fillRule: cs.fillRule === 'evenodd' ? 'evenodd' : undefined,
+          pts: rel(part[0].pts), closed: part[0].closed, rings: part.slice(1).map((rg) => rel(rg.pts))
+        });
+      }
+    }
+    probe.remove();
+    return out;
+  }
+
+  // Fill outline of one object as polygon rings in world space (strokes are not included).
+  function objectToPolygon(o) {
+    const probe = probeSvg([o]);
+    const rings = [];
+    const els = [...probe.querySelectorAll('path, rect, ellipse, circle, polygon, polyline')].filter((el) => !el.closest('defs, clipPath, mask, symbol, pattern'));
+    for (const el of els) {
+      const m = el.getCTM();
+      const subs = el.tagName === 'path' ? (el.getAttribute('d') || '').split(/(?=M)/).filter((x) => x.trim()) : [null];
+      for (const sub of subs) {
+        let g = el;
+        if (sub !== null) { g = document.createElementNS('http://www.w3.org/2000/svg', 'path'); g.setAttribute('d', sub); el.parentNode.appendChild(g); }
+        const total = g.getTotalLength();
+        const n = Math.max(24, Math.min(1500, Math.ceil(total / 1.5)));
+        const ring = [];
+        for (let i = 0; i < n; i++) {
+          const p = g.getPointAtLength((i / n) * total);
+          ring.push([m.a * p.x + m.c * p.y + m.e, m.b * p.x + m.d * p.y + m.f]);
+        }
+        if (sub !== null) g.remove();
+        if (ring.length >= 3) rings.push([ring]);
+      }
+    }
+    probe.remove();
+    if (!rings.length) return [];
+    return rings.length === 1 ? rings[0] : polygonClipping.xor(...rings);
+  }
+  function shapeOp(op) {
+    const ids = selectionIds();
+    const objs = state.objects.filter((o) => ids.includes(o.id));
+    if (objs.length < 2) return;
+    const res = StudioPathGeom.boolean(op, objs.map(objectToPolygon));
+    if (!res.length) { showToast(t('opEmpty')); return; }
+    const geo = StudioPathGeom.multiPolygonToPath(res);
+    snapshotUndo();
+    const base = objs[0]; // the bottom shape keeps its look
+    const obj = {
+      id: nextId++, type: 'path', rot: 0, ...geo,
+      fill: base.fill, fill2: base.fill2, fillType: base.fillType, gradAngle: base.gradAngle,
+      stops: base.stops ? JSON.parse(JSON.stringify(base.stops)) : undefined, fillNone: false,
+      stroke: base.stroke, strokeNone: base.strokeNone, strokeW: base.strokeW, dash: base.dash, opacity: base.opacity || 100
+    };
+    const at = Math.max(...objs.map((o) => state.objects.indexOf(o)));
+    state.objects.splice(at + 1, 0, obj);
+    state.objects = state.objects.filter((o) => !ids.includes(o.id));
+    state.selectedId = obj.id;
+    state.multi = [];
+    renderAll();
+  }
+
+  // ---- Straight-line pen ----
+  function pathLocalToWorld(o, p) {
+    let x = p[0] * (o.w / (o.bw || o.w)), y = p[1] * (o.h / (o.bh || o.h));
+    if (o.flipH) x = -x;
+    if (o.flipV) y = -y;
+    const r = (o.rot || 0) * DEG;
+    return [o.x + x * Math.cos(r) - y * Math.sin(r), o.y + x * Math.sin(r) + y * Math.cos(r)];
+  }
+  // First click starts a line, or continues the selected open path when it lands on one of its ends.
+  function lineToolDown(wx, wy) {
+    const tol = 9 / state.edZoom;
+    if (!activeLine) {
+      const sel = selected();
+      if (sel && sel.type === 'path' && sel.pts && !sel.closed && !sel.locked && !(sel.rings && sel.rings.length)) {
+        const W = sel.pts.map((p) => (p[2] ? [...pathLocalToWorld(sel, p), 1] : pathLocalToWorld(sel, p)));
+        const near = (q) => Math.hypot(q[0] - wx, q[1] - wy) < tol;
+        if (near(W[W.length - 1])) { activeLine = { pts: W, extend: sel }; return; }
+        if (near(W[0])) { activeLine = { pts: W.reverse(), extend: sel }; return; }
+      }
+      activeLine = { pts: [[wx, wy, 1]], extend: null };
+      return;
+    }
+    const first = activeLine.pts[0], last = activeLine.pts[activeLine.pts.length - 1];
+    if (activeLine.pts.length >= 3 && Math.hypot(first[0] - wx, first[1] - wy) < tol) { finishLine(true); return; }
+    if (Math.hypot(last[0] - wx, last[1] - wy) < 1 / state.edZoom) return; // second click of a double-click
+    activeLine.pts.push([wx, wy, 1]);
+  }
+  function finishLine(closed) {
+    const L = activeLine;
+    activeLine = null; lineHover = null;
+    if (!L || L.pts.length < 2) { renderEditCanvas(); return; }
+    const xs = L.pts.map((p) => p[0]), ys = L.pts.map((p) => p[1]);
+    const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+    const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+    const w = Math.max(2, maxX - minX), h = Math.max(2, maxY - minY);
+    const pts = L.pts.map((p) => (p[2] ? [p[0] - cx, p[1] - cy, 1] : [p[0] - cx, p[1] - cy]));
+    snapshotUndo();
+    const src = L.extend;
+    const look = src
+      ? { label: src.label, hidden: src.hidden, fill: src.fill, fill2: src.fill2, fillType: src.fillType, gradAngle: (src.gradAngle || 0) + (src.rot || 0), stops: src.stops, fillNone: src.fillNone, stroke: src.stroke, strokeNone: src.strokeNone, strokeW: src.strokeW, dash: src.dash, opacity: src.opacity }
+      : { fill: state.curFill || '#81b29a', fillNone: true, stroke: state.curStroke || '#f2cc8f', strokeNone: false, strokeW: 3, dash: 'solid', opacity: 100 };
+    const obj = { id: nextId++, type: 'path', x: cx, y: cy, w, h, bw: w, bh: h, rot: 0, ...look, pts, closed };
+    if (closed) obj.fillNone = false;
+    const at = src ? state.objects.findIndex((o) => o.id === src.id) : -1;
+    if (at >= 0) state.objects.splice(at, 1, obj); else state.objects.push(obj);
+    state.selectedId = obj.id;
+    state.multi = [];
+    renderAll();
+  }
+
+  // A tile plus frame from the kaleidoscope or marbling: set the frame and make the tile the only object.
+  function placeMotif(p) {
+    const doc = new DOMParser().parseFromString(p.svg, 'image/svg+xml');
+    const svgEl = doc.querySelector('svg');
+    if (!svgEl || doc.querySelector('parsererror')) { showToast(t('importErr')); return; }
+    const v = (svgEl.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(parseFloat);
+    const vb = { x: v[0], y: v[1], w: v[2], h: v[3] };
+    StudioSvgSafe.sanitizeSvg(svgEl, `i${nextId}-`);
+    snapshotUndo();
+    stopLinePen();
+    state.nodeEdit = false;
+    const f = p.frame;
+    Object.assign(state, { shape: f.shape, tiling: f.tiling, aspect: f.aspect || 1, orient: f.orient || 'pointy', size: f.size, frameX: 0, frameY: 0 });
+    setFrameRot(0);
+    state.objects = [{
+      id: nextId++, type: 'svg', label: p.name || 'motif', x: 0, y: 0, w: f.objW, h: f.objH, rot: 0,
+      fill: '#818cf8', fillNone: false, stroke: '#ffffff', strokeNone: true, strokeW: 1, dash: 'solid', opacity: 100,
+      vb, svgInner: svgEl.innerHTML
+    }];
+    state.selectedId = null;
+    state.multi = [];
+    syncFrameUI();
+    renderAll();
+  }
+
+  // ---- Paths: points scale with the box, nodes are editable ----
+  function pathPoints(o) { return StudioPathGeom.scaledPoints(o); }
+  function pathD(o) { return StudioPathGeom.pathD(o); }
+  // World point -> the object's unscaled local point space.
+  function worldToPathLocal(o, wx, wy) {
+    const r = -(o.rot || 0) * DEG;
+    const dx = wx - o.x, dy = wy - o.y;
+    let lx = dx * Math.cos(r) - dy * Math.sin(r);
+    let ly = dx * Math.sin(r) + dy * Math.cos(r);
+    if (o.flipH) lx = -lx;
+    if (o.flipV) ly = -ly;
+    return [lx / (o.w / (o.bw || o.w)), ly / (o.h / (o.bh || o.h))];
+  }
+  // Re-centre the box on the nodes after editing, keeping the drawing where it is.
+  function normalizePath(o) {
+    const main = StudioPathGeom.scaledPoints(o);
+    const rings = (o.rings || []).map((r) => StudioPathGeom.scaledPoints(o, r));
+    const all = [main, ...rings].flat();
+    const xs = all.map((p) => p[0]), ys = all.map((p) => p[1]);
+    const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+    let cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+    const shift = (p) => (p[2] ? [p[0] - cx, p[1] - cy, 1] : [p[0] - cx, p[1] - cy]);
+    o.pts = main.map(shift);
+    if (o.rings) o.rings = rings.map((r) => r.map(shift));
+    o.w = o.bw = Math.max(2, maxX - minX);
+    o.h = o.bh = Math.max(2, maxY - minY);
+    if (o.flipH) cx = -cx;
+    if (o.flipV) cy = -cy;
+    const r = (o.rot || 0) * DEG;
+    o.x += cx * Math.cos(r) - cy * Math.sin(r);
+    o.y += cx * Math.sin(r) + cy * Math.cos(r);
+  }
+  editWrap.addEventListener('dblclick', (e) => {
+    if (state.lineMode) {
+      if (activeLine) {
+        const P = activeLine.pts, a = P[P.length - 1], b = P[P.length - 2];
+        if (P.length > 2 && Math.hypot(a[0] - b[0], a[1] - b[1]) < 9 / state.edZoom) P.pop();
+        finishLine(false);
+      }
+      return;
+    }
+    const sel = selected();
+    const nodeEl = e.target.closest('[data-node]');
+    if (nodeEl && sel && sel.pts) {
+      if (sel.pts.length <= 2) return;
+      snapshotUndo();
+      sel.pts.splice(parseInt(nodeEl.dataset.node, 10), 1);
+      state.nodeSel = null;
+      normalizePath(sel);
+      renderAll();
+      return;
+    }
+    const objEl = e.target.closest('[data-obj-id]');
+    const hit = objEl && state.objects.find((o) => o.id === parseInt(objEl.dataset.objId, 10));
+    if (hit && hit.type === 'path' && hit.pts) {
+      if (!state.nodeEdit || hit.id !== state.selectedId) { state.selectedId = hit.id; state.nodeEdit = true; state.nodeSel = null; renderAll(); }
+    }
+  });
+  syncToolPanel();
+
+  // ---- Clipboard: copy and paste SVG with Inkscape, Affinity Designer, Illustrator, Figma or a text editor ----
+  // The app's main process reads and writes the SVG clipboard formats; a plain browser falls back to text.
+  function sysClipboard() {
+    try { return (window.parent && window.parent.studioClipboard) || window.studioClipboard || null; } catch { return null; }
+  }
+  async function copySelection() {
+    const ids = selectionIds();
+    const objs = state.objects.filter((o) => ids.includes(o.id));
+    if (!objs.length) { showToast(t('copyNothing')); return; }
+    const svg = objectsToStandaloneSvg(objs);
+    const cb = sysClipboard();
+    const ok = cb ? await cb.writeSvg(svg) : await navigator.clipboard.writeText(svg).then(() => true, () => false);
+    showToast(ok ? t('copiedSel') : t('copyFailed'));
+  }
+  // 1) the main process: Inkscape's own format and plain text; 2) the page clipboard API: image/svg+xml
+  // (Electron's main process reads image/svg+xml from other programs as empty; the page API reads it fine).
+  async function readClipboardSvg() {
+    const cb = sysClipboard();
+    if (cb) {
+      const s = await cb.readSvg();
+      if (s) return s;
+    }
+    const focused = [toolPanel.ownerDocument.defaultView, window, window.parent]
+      .find((w) => { try { return w.document.hasFocus(); } catch { return false; } }) || window;
+    try {
+      for (const item of await focused.navigator.clipboard.read()) {
+        for (const type of ['image/svg+xml', 'text/plain']) {
+          if (!item.types.includes(type)) continue;
+          const s = await (await item.getType(type)).text();
+          if (/<svg[\s>]/i.test(s)) return s;
+        }
+      }
+    } catch { /* clipboard not readable from here */ }
+    return null;
+  }
+  async function pasteFromClipboard() {
+    const svg = await readClipboardSvg();
+    if (!svg) { showToast(t('pasteNone')); return; }
+    importSvgText(svg, t('pastedName'), { native: true });
+  }
+  $('copyBtn').addEventListener('click', copySelection);
+  $('pasteBtn').addEventListener('click', pasteFromClipboard);
+
+  // ---- Kaleidoscope element library ----
+  function objectsToStandaloneSvg(objs) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const probe = document.createElementNS(NS, 'svg');
+    probe.setAttribute('style', 'position:absolute;left:-9999px;top:0;width:10px;height:10px;');
+    const inner = objs.map((o) => buildObjectMarkup(o, false)).join('');
+    probe.innerHTML = `<g>${inner}</g>`;
+    document.body.appendChild(probe);
+    const bb = probe.firstChild.getBBox();
+    probe.remove();
+    const pad = Math.max(2, ...objs.map((o) => (o.strokeNone ? 0 : (o.strokeW || 0))));
+    const x = bb.x - pad, y = bb.y - pad, w = bb.width + pad * 2, h = bb.height + pad * 2;
+    return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="${fmt(x)} ${fmt(y)} ${fmt(w)} ${fmt(h)}" width="${Math.round(w)}" height="${Math.round(h)}">${inner}</svg>`;
+  }
+  $('toLibBtn').addEventListener('click', () => {
+    const ids = selectionIds();
+    const sel = ids.length === 1 ? selected() : null;
+    const objs = ids.length ? state.objects.filter((o) => ids.includes(o.id)) : state.objects.filter((o) => !o.hidden);
+    if (!objs.length) return;
+    const name = sel ? objDisplayName(sel) : (state.lang === 'zh' ? '组合' : 'Group');
+    if (Studio.addElement({ name, svg: objectsToStandaloneSvg(objs) })) showToast(`${t('toLibDone')}${name}`);
+    else showToast(t('toLibFull'));
+  });
+
+  // ---- Shell integration ----
+  function receive(p) {
+    if (p.kind === 'svg' && p.frame) { placeMotif(p); return; }
+    if (p.kind === 'svg') {
+      importSvgFile(new File([p.svg], `${p.name || 'image'}.svg`, { type: 'image/svg+xml' }));
+      return;
+    }
+    const img = new Image();
+    img.onload = () => {
+      const w = img.naturalWidth, h = img.naturalHeight;
+      const sc = 160 / Math.max(w, h);
+      snapshotUndo();
+      const obj = {
+        id: nextId++, type: 'svg', label: p.name || 'image', x: 0, y: 0,
+        w: Math.max(16, Math.round(w * sc)), h: Math.max(16, Math.round(h * sc)), rot: 0,
+        fill: '#818cf8', fillNone: false, stroke: '#fff', strokeNone: true, strokeW: 1, dash: 'solid', opacity: 100,
+        vb: { x: 0, y: 0, w, h }, svgInner: `<image width="${w}" height="${h}" href="${p.dataUrl}" xlink:href="${p.dataUrl}"/>`
+      };
+      state.objects.push(obj);
+      state.selectedId = obj.id;
+      renderAll();
+    };
+    img.src = p.dataUrl;
+  }
+  const setLang = (l) => { const b = document.querySelector(`#langSeg button[data-lang="${l}"]`); if (b) b.click(); };
+  window.__studio = {
+    receive,
+    onShow() { if (wantPopped && Studio.isModule) popOutPanel(); },
+    onHide() { if (toolWin && !toolWin.closed) { toolWin.close(); dockPanel(); } },
+    toolDoc: () => toolPanel.ownerDocument
+  };
+  if (Studio.isModule) {
+    $('langSeg').style.display = 'none';
+    Studio.onLang(setLang);
+    setTimeout(() => setLang(Studio.lang), 0);
+  }
+
+  // Language & view mode
+  document.querySelectorAll('#langSeg button').forEach((b) => b.addEventListener('click', () => {
+    state.lang = b.dataset.lang;
+    try { localStorage.setItem('seamless_studio_lang', state.lang); } catch {}
+    applyI18n();
+  }));
+  // Views: Source (edit canvas) or Pattern (tiled preview)
+  document.querySelectorAll('#viewModeSeg button').forEach((b) => b.addEventListener('click', () => {
+    state.viewMode = b.dataset.view;
+    document.querySelectorAll('#viewModeSeg button').forEach((x) => x.classList.toggle('active', x === b));
+    $('workspace').classList.toggle('mode-pattern', state.viewMode === 'pattern');
+    // Shapes reuse gradient ids; the browser resolves them to the first match, so empty the hidden view.
+    $(state.viewMode === 'pattern' ? 'editSvg' : 'prevSvg').innerHTML = '';
+    requestAnimationFrame(renderAll);
+  }));
+  let pDrag = null;
+  const prevWrap = $('prevWrap');
+  prevWrap.style.cursor = 'grab';
+  prevWrap.addEventListener('pointerdown', (e) => {
+    prevWrap.setPointerCapture(e.pointerId);
+    pDrag = { sx: e.clientX, sy: e.clientY, px: state.prevPanX, py: state.prevPanY };
+    prevWrap.style.cursor = 'grabbing';
+  });
+  prevWrap.addEventListener('pointermove', (e) => {
+    if (!pDrag) return;
+    state.prevPanX = pDrag.px + (e.clientX - pDrag.sx);
+    state.prevPanY = pDrag.py + (e.clientY - pDrag.sy);
+    renderPreviewCanvas();
+  });
+  prevWrap.addEventListener('pointerup', () => { pDrag = null; prevWrap.style.cursor = 'grab'; });
+  prevWrap.addEventListener('pointercancel', () => { pDrag = null; prevWrap.style.cursor = 'grab'; });
+  prevWrap.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    state.prevZoom = clamp(state.prevZoom * (e.deltaY < 0 ? 1.15 : 1 / 1.15), 0.3, 6);
+    renderPreviewCanvas();
+  }, { passive: false });
+  $('prevGridBtn').addEventListener('click', () => {
+    state.prevShowGrid = !state.prevShowGrid;
+    $('prevGridBtn').classList.toggle('active', state.prevShowGrid);
+    renderPreviewCanvas();
+  });
+  $('prevZoomIn').addEventListener('click', () => { state.prevZoom = clamp(state.prevZoom * 1.25, 0.3, 6); renderPreviewCanvas(); });
+  $('prevZoomOut').addEventListener('click', () => { state.prevZoom = clamp(state.prevZoom / 1.25, 0.3, 6); renderPreviewCanvas(); });
+
+  // New blank: no shapes, default frame, no background (Undo brings the shapes back)
+  $('newSheetBtn').addEventListener('click', () => {
+    snapshotUndo();
+    if (state.moveFrameMode) $('moveFrameBtn').click();
+    if (state.drawMode) $('drawModeBtn').click();
+    stopLinePen();
+    Object.assign(state, { objects: [], selectedId: null, multi: [], nodeEdit: false, nodeSel: null,
+      shape: 'square', size: 240, aspect: 1, tiling: 'grid', frameX: 0, frameY: 0, bgTransparent: true });
+    $('bgTransChk').checked = true;
+    setFrameRot(0);
+    syncFrameUI();
+    renderAll();
+  });
+
+  // Pane zoom/reset buttons
+  $('edZoomIn').addEventListener('click', () => { state.edZoom = clamp(state.edZoom * 1.25, 0.25, 6); renderEditCanvas(); });
+  $('edZoomOut').addEventListener('click', () => { state.edZoom = clamp(state.edZoom / 1.25, 0.25, 6); renderEditCanvas(); });
+  $('edResetView').addEventListener('click', () => { state.edZoom = 1; state.edPanX = 0; state.edPanY = 0; renderEditCanvas(); });
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = $('toast'); el.textContent = msg; el.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+  }
+
+  // Resize observer
+  const ro = new ResizeObserver(() => renderAll());
+  ro.observe($('editWrap'));
+  ro.observe($('prevWrap'));
+
+  // Boot
+  applyI18n();
+  $('bgColorInput').value = state.bgColor;
+  $('bgTransChk').checked = state.bgTransparent;
+  renderAll();
+})();
+</script>
+</body>
+</html>
