@@ -22,8 +22,9 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background-color: #111214;
-      color: #e8e6e1;
+      color-scheme: dark;
+      background-color: #121315;
+      color: #ecebe7;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
     }
 
@@ -47,7 +48,7 @@
     .paper-cell:hover .drop-del, .paper-cell .drop-del:focus-visible { opacity: 1; }
     #btnPop.popped { border-color: #e8c796; background: #2b261f; }
     /* The tool panel in its own window */
-    body.tp-window { margin: 0; height: 100vh; overflow: hidden; background: #181a1d; }
+    body.tp-window { margin: 0; height: 100vh; overflow: hidden; color-scheme: dark; background: #1a1b1e; }
     body.tp-window #marblePanel { width: 100% !important; height: 100vh !important; max-height: none !important; border: 0 !important; }
     body.tp-window #marblePanel > div:first-child { display: flex !important; }
 
@@ -62,7 +63,7 @@
       width: 100%;
       height: 4px;
       border-radius: 999px;
-      background: #2f3237;
+      background: #2e3035;
       outline: none;
     }
 
@@ -73,7 +74,7 @@
       height: 15px;
       border-radius: 50%;
       background: #e8c796;
-      border: 2px solid #181a1d;
+      border: 2px solid #1a1b1e;
       cursor: pointer;
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
       transition: transform 0.12s ease;
@@ -88,7 +89,7 @@
       height: 15px;
       border-radius: 50%;
       background: #e8c796;
-      border: 2px solid #181a1d;
+      border: 2px solid #1a1b1e;
       cursor: pointer;
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
     }
@@ -109,13 +110,13 @@
       background: transparent;
     }
     .custom-scroll::-webkit-scrollbar-thumb {
-      background: #30343a;
+      background: #2e3035;
       border-radius: 999px;
     }
 
     /* 色块选中外环 */
     .swatch-active {
-      box-shadow: 0 0 0 2px #181a1d, 0 0 0 4px #e8c796;
+      box-shadow: 0 0 0 2px #1a1b1e, 0 0 0 4px #e8c796;
       transform: scale(1.08);
     }
 
@@ -126,17 +127,17 @@
     }
   </style>
 </head>
-<body class="flex flex-col md:flex-row h-full w-full bg-[#111214] select-none">
+<body class="flex flex-col md:flex-row h-full w-full bg-[#121315] select-none">
 
   <!-- 左侧工作台侧栏（桌面端） / 底部工具栏（移动端） -->
-  <aside id="marblePanel" class="order-2 md:order-1 w-full md:w-[300px] lg:w-[320px] h-auto max-h-[46vh] md:max-h-full md:h-full bg-[#181a1d] border-t md:border-t-0 md:border-r border-[#272a2f] flex flex-col shrink-0 z-20">
+  <aside id="marblePanel" class="order-2 md:order-1 w-full md:w-[300px] lg:w-[320px] h-auto max-h-[46vh] md:max-h-full md:h-full bg-[#1a1b1e] border-t md:border-t-0 md:border-r border-[#2e3035] flex flex-col shrink-0 z-20">
     <!-- 顶部标题 -->
-    <div class="hidden md:flex items-center justify-between px-5 py-4 border-b border-[#272a2f]">
+    <div class="hidden md:flex items-center justify-between px-5 py-4 border-b border-[#2e3035]">
       <div>
-        <h1 class="font-serif-sc text-lg font-semibold tracking-wide text-[#f2efe9]">浮水染纸工坊</h1>
-        <p class="text-[11px] text-[#8d9199] mt-0.5">Ebru 物理模拟 · 矢量输出</p>
+        <h1 class="font-serif-sc text-lg font-semibold tracking-wide text-[#ecebe7]">浮水染纸工坊</h1>
+        <p class="text-[11px] text-[#9a9891] mt-0.5">Ebru 物理模拟 · 矢量输出</p>
       </div>
-      <button type="button" id="btnPop" title="弹出为独立窗口 / 停靠回来" class="w-8 h-8 rounded-full bg-[#24272c] border border-[#32363d] flex items-center justify-center text-[#e8c796] cursor-pointer hover:border-[#e8c796]">
+      <button type="button" id="btnPop" title="弹出为独立窗口 / 停靠回来" class="w-8 h-8 rounded-full bg-[#222327] border border-[#2e3035] flex items-center justify-center text-[#e8c796] cursor-pointer hover:border-[#e8c796]">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <rect x="3" y="7" width="14" height="14" rx="2"/><path d="M13 3h8v8M21 3l-9 9"/>
         </svg>
@@ -186,7 +187,7 @@
       </section>
 
       <!-- 动态参数滑块 -->
-      <section class="bg-[#1f2226] border border-[#2b2f35] rounded-xl p-3 space-y-3" id="paramsPanel">
+      <section class="bg-[#222327] border border-[#2e3035] rounded-xl p-3 space-y-3" id="paramsPanel">
         <!-- 滴墨大小 -->
         <div class="param-group" data-for="drop">
           <div class="flex justify-between text-xs mb-1.5">
@@ -273,14 +274,14 @@
       <section>
         <span class="block text-xs font-medium text-[#9ca0a8] tracking-wider mb-2">快捷操作</span>
         <div class="grid grid-cols-3 gap-1.5">
-          <button id="btnUndo" class="flex items-center justify-center gap-1.5 py-2 rounded-lg bg-[#23262b] hover:bg-[#2c3037] border border-[#32363d] text-xs text-[#e2e0db] transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+          <button id="btnUndo" class="flex items-center justify-center gap-1.5 py-2 rounded-lg bg-[#222327] hover:bg-[#2a2b30] border border-[#2e3035] text-xs text-[#ecebe7] transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
               <path d="M9 14L4 9l5-5"/>
               <path d="M20 20v-7a4 4 0 0 0-4-4H4"/>
             </svg>
             <span>撤销</span>
           </button>
-          <button id="btnSplatter" class="flex items-center justify-center gap-1.5 py-2 rounded-lg bg-[#23262b] hover:bg-[#2c3037] border border-[#32363d] text-xs text-[#e2e0db] transition-colors cursor-pointer">
+          <button id="btnSplatter" class="flex items-center justify-center gap-1.5 py-2 rounded-lg bg-[#222327] hover:bg-[#2a2b30] border border-[#2e3035] text-xs text-[#ecebe7] transition-colors cursor-pointer">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="8" cy="8" r="2"/>
               <circle cx="16" cy="9" r="3"/>
@@ -288,7 +289,7 @@
             </svg>
             <span>随机洒点</span>
           </button>
-          <button id="btnClear" class="flex items-center justify-center gap-1.5 py-2 rounded-lg bg-[#23262b] hover:bg-[#3a2526] border border-[#32363d] hover:border-[#6e3a3d] text-xs text-[#e2e0db] hover:text-[#f5b4b6] transition-colors cursor-pointer">
+          <button id="btnClear" class="flex items-center justify-center gap-1.5 py-2 rounded-lg bg-[#222327] hover:bg-[#3a2526] border border-[#2e3035] hover:border-[#6e3a3d] text-xs text-[#ecebe7] hover:text-[#f5b4b6] transition-colors cursor-pointer">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
               <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>
             </svg>
@@ -307,23 +308,23 @@
             </svg>
             <span>保存 SVG</span>
           </button>
-          <button id="btnToSeamless" class="w-full px-3 py-2 rounded-lg border border-[#32363d] hover:border-[#e8c796] text-[#e8e6e1] text-xs transition-colors cursor-pointer">矢量无缝纹理 →</button>
+          <button id="btnToSeamless" class="w-full px-3 py-2 rounded-lg border border-[#2e3035] hover:border-[#e8c796] text-[#ecebe7] text-xs transition-colors cursor-pointer">矢量无缝纹理 →</button>
         </div>
       </section>
     </div>
   </aside>
 
   <!-- 右侧主画布区 -->
-  <main class="order-1 md:order-2 flex-1 flex flex-col items-center justify-center relative overflow-hidden p-3 sm:p-6 md:p-8 bg-[radial-gradient(circle_at_center,_#1b1d21_0%,_#0f1012_100%)]">
+  <main class="order-1 md:order-2 flex-1 flex flex-col items-center justify-center relative overflow-hidden p-3 sm:p-6 md:p-8 bg-[radial-gradient(circle_at_center,_#1a1b1e_0%,_#121315_100%)]">
     <!-- 顶部浮层提示（移动端也可见标题） -->
     <div class="w-full max-w-[920px] flex items-center justify-between mb-2 md:mb-3 px-1">
       <div class="flex items-center gap-2">
-        <span class="md:hidden font-serif-sc text-sm font-semibold text-[#f2efe9]">浮水染纸工坊</span>
-        <span id="statusHint" class="text-[11px] sm:text-xs text-[#9ca0a8] bg-[#1b1d21]/90 border border-[#2c2f36] px-2.5 py-1 rounded-full">
+        <span class="md:hidden font-serif-sc text-sm font-semibold text-[#ecebe7]">浮水染纸工坊</span>
+        <span id="statusHint" class="text-[11px] sm:text-xs text-[#9a9891] bg-[#1a1b1e]/90 border border-[#2e3035] px-2.5 py-1 rounded-full">
           点击或长按画布滴入墨色
         </span>
       </div>
-      <div class="text-[11px] text-[#6d727c] hidden sm:block tabular-nums" id="canvasSizeLabel">
+      <div class="text-[11px] text-[#9a9891] hidden sm:block tabular-nums" id="canvasSizeLabel">
         逻辑画布 900 × 675
       </div>
     </div>
@@ -334,7 +335,7 @@
     </div>
 
     <!-- 轻提示 Toast -->
-    <div id="toast" class="pointer-events-none fixed bottom-4 right-4 md:bottom-6 md:right-6 px-4 py-2 rounded-lg bg-[#23262b] border border-[#3a3f47] text-xs text-[#f2efe9] shadow-xl opacity-0 translate-y-2 transition-all duration-200 z-50"></div>
+    <div id="toast" class="pointer-events-none fixed bottom-4 right-4 md:bottom-6 md:right-6 px-4 py-2 rounded-lg bg-[#222327] border border-[#2e3035] text-xs text-[#ecebe7] shadow-xl opacity-0 translate-y-2 transition-all duration-200 z-50"></div>
   </main>
 
   <script>
@@ -846,7 +847,7 @@
           const active = btn.dataset.tool === state.activeTool;
           btn.className = active
             ? 'tool-btn flex flex-col items-center justify-center gap-1 py-2.5 px-1 rounded-xl border text-xs transition-all cursor-pointer bg-[#2b261f] border-[#e8c796] text-[#f4d8ad]'
-            : 'tool-btn flex flex-col items-center justify-center gap-1 py-2.5 px-1 rounded-xl border text-xs transition-all cursor-pointer bg-[#212429] border-[#2e3238] text-[#9ca0a8] hover:text-[#e8e6e1] hover:border-[#3e434b]';
+            : 'tool-btn flex flex-col items-center justify-center gap-1 py-2.5 px-1 rounded-xl border text-xs transition-all cursor-pointer bg-[#222327] border-[#2e3035] text-[#9a9891] hover:text-[#ecebe7] hover:border-[#44464d]';
         });
 
         panel.querySelectorAll('.param-group').forEach((group) => {
@@ -870,7 +871,7 @@
           const active = btn.dataset.dir === state.combDir;
           btn.className = active
             ? 'dir-btn py-1.5 text-[11px] rounded-lg border transition-all cursor-pointer bg-[#2b261f] border-[#e8c796] text-[#f4d8ad]'
-            : 'dir-btn py-1.5 text-[11px] rounded-lg border transition-all cursor-pointer bg-[#262a30] border-[#353a42] text-[#a5a9b1] hover:text-white';
+            : 'dir-btn py-1.5 text-[11px] rounded-lg border transition-all cursor-pointer bg-[#222327] border-[#2e3035] text-[#9a9891] hover:text-[#ecebe7]';
         });
       }
 
@@ -887,7 +888,7 @@
           const active = btn.dataset.bg.toLowerCase() === state.bgColor.toLowerCase();
           btn.className = active
             ? 'bg-btn flex items-center justify-center gap-1.5 py-1.5 rounded-lg border text-[11px] transition-all cursor-pointer bg-[#2b261f] border-[#e8c796] text-[#f4d8ad]'
-            : 'bg-btn flex items-center justify-center gap-1.5 py-1.5 rounded-lg border text-[11px] transition-all cursor-pointer bg-[#212429] border-[#2e3238] text-[#a5a9b1] hover:text-white';
+            : 'bg-btn flex items-center justify-center gap-1.5 py-1.5 rounded-lg border text-[11px] transition-all cursor-pointer bg-[#222327] border-[#2e3035] text-[#9a9891] hover:text-[#ecebe7]';
         });
         renderPapers();
       }
