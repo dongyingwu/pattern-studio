@@ -1,6 +1,6 @@
 // Pattern Studio: Electron main process.
 // Serves src/ over a custom app:// scheme so the shell and module iframes share one origin.
-const { app, BrowserWindow, protocol, net, shell, screen, clipboard, ipcMain, ClipboardItem } = require('electron');
+const { app, BrowserWindow, Menu, protocol, net, shell, screen, clipboard, ipcMain, ClipboardItem } = require('electron');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { readSvg, FORMATS, MAX_BYTES } = require('./clipboard-svg.js');
@@ -44,8 +44,10 @@ function createWindow() {
     autoHideMenuBar: true,
     webPreferences: { contextIsolation: true, sandbox: true, preload: path.join(__dirname, 'preload.js') }
   });
-  win.removeMenu();
-  win.webContents.on('did-create-window', (child) => child.removeMenu());
+  if (process.platform !== 'darwin') {
+    win.removeMenu();
+    win.webContents.on('did-create-window', (child) => child.removeMenu());
+  }
   win.loadURL('app://studio/index.html');
 
   // Frames never navigate away from the app (e.g. a link inside an imported SVG).
@@ -55,6 +57,18 @@ function createWindow() {
 
   // Links that leave the app open in the system browser.
   win.webContents.setWindowOpenHandler(({ url, frameName }) => {
+    if (frameName === 'studio-lib' && url === 'about:blank') {
+      const b = win.getBounds();
+      return {
+        action: 'allow',
+        overrideBrowserWindowOptions: {
+          width: 250, height: Math.min(600, b.height - 60), x: b.x + 20, y: b.y + 60,
+          minWidth: 210, minHeight: 240, parent: win, title: 'Kaleidoscope elements', autoHideMenuBar: true,
+          minimizable: false, maximizable: false, fullscreenable: false, backgroundColor: '#1a1b1e',
+          webPreferences: { contextIsolation: true, sandbox: true }
+        }
+      };
+    }
     // The vector tool panel pops out into a small window that stays above the main one.
     if (frameName === 'studio-tools' && url === 'about:blank') {
       const b = win.getBounds();
@@ -90,33 +104,73 @@ ipcMain.handle('clipboard:read-svg', async (e) => {
   if (!fromApp(e)) return null;
   const bufs = {};
   let text = '';
-  for (const item of await clipboard.read()) {
-    for (const f of FORMATS) {
-      // A format can be listed raw or under its standard name (image/svg+xml).
-      const key = [RAW(f), f].find((k) => item.types.includes(k));
-      if (bufs[f] || !key) continue;
-      const blob = await item.getType(key);
-      if (blob.size <= MAX_BYTES) bufs[f] = Buffer.from(await blob.arrayBuffer());
+  try {
+    for (const item of await clipboard.read()) {
+      for (const f of FORMATS) {
+        // A format can be listed raw or under its standard name (image/svg+xml, public.svg-image, etc.).
+        const key = [RAW(f), f].find((k) => item.types.includes(k));
+        if (bufs[f] || !key) continue;
+        const blob = await item.getType(key);
+        if (blob.size <= MAX_BYTES) bufs[f] = Buffer.from(await blob.arrayBuffer());
+      }
+      if (!text && item.types.includes('text/plain')) {
+        const t = await item.getType('text/plain');
+        text = typeof t === 'string' ? t : (t.size <= MAX_BYTES ? await t.text() : '');
+      }
     }
-    if (!text && item.types.includes('text/plain')) {
-      const t = await item.getType('text/plain');
-      text = typeof t === 'string' ? t : (t.size <= MAX_BYTES ? await t.text() : '');
-    }
+  } catch { /* fall back to plain-text read below */ }
+  if (!text) {
+    try { text = clipboard.readText() || ''; } catch { text = ''; }
   }
   return readSvg(Object.keys(bufs), (f) => bufs[f], () => text);
 });
 ipcMain.handle('clipboard:write-svg', async (e, svg) => {
   if (!fromApp(e) || typeof svg !== 'string' || !svg.length || svg.length > MAX_BYTES || !/<svg[\s>]/i.test(svg)) return false;
-  // The standard SVG format (Inkscape and Affinity Designer), Inkscape's own format, and plain text.
-  await clipboard.write([new ClipboardItem({
-    [RAW('image/svg+xml')]: new Blob([svg], { type: 'image/svg+xml' }),
-    [RAW('image/x-inkscape-svg')]: new Blob([svg], { type: 'image/svg+xml' }),
-    'text/plain': svg
-  })]);
-  return true;
+  // Standard SVG format (Inkscape / Affinity Designer), Inkscape's own format (or macOS UTI), and plain text.
+  const payload = process.platform === 'darwin'
+    ? {
+        [RAW('public.svg-image')]: new Blob([svg], { type: 'image/svg+xml' }),
+        [RAW('image/svg+xml')]: new Blob([svg], { type: 'image/svg+xml' }),
+        'text/plain': svg
+      }
+    : {
+        [RAW('image/svg+xml')]: new Blob([svg], { type: 'image/svg+xml' }),
+        [RAW('image/x-inkscape-svg')]: new Blob([svg], { type: 'image/svg+xml' }),
+        'text/plain': svg
+      };
+  try {
+    await clipboard.write([new ClipboardItem(payload)]);
+    return true;
+  } catch {
+    try {
+      clipboard.writeText(svg);
+      return true;
+    } catch {
+      return false;
+    }
+  }
 });
 
 app.whenReady().then(() => {
+  if (process.platform === 'darwin') {
+    // macOS requires an Edit menu so Cmd+C / Cmd+V / Cmd+Z route reliably across frames and windows.
+    Menu.setApplicationMenu(Menu.buildFromTemplate([
+      { role: 'appMenu' },
+      {
+        label: 'Edit',
+        submenu: [
+          { role: 'undo' },
+          { role: 'redo' },
+          { type: 'separator' },
+          { role: 'cut' },
+          { role: 'copy' },
+          { role: 'paste' },
+          { role: 'selectAll' }
+        ]
+      },
+      { role: 'windowMenu' }
+    ]));
+  }
   protocol.handle('app', async (req) => {
     let file;
     try { file = path.join(ROOT, decodeURIComponent(new URL(req.url).pathname)); } catch { return new Response('Bad request', { status: 400 }); }

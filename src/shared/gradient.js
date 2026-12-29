@@ -1,7 +1,7 @@
-/* Gradient fills for vector objects: { fillType: 'solid'|'linear'|'radial', fill, fill2, gradAngle, gradLine?, stops? }.
+/* Gradient fills for vector objects: { fillType: 'solid'|'linear'|'radial', fill, fill2, gradAngle, gradLine?, gradEllipse?, stops? }.
  * stops = [{ offset 0..1, color, opacity? (0..1, default 1) }] adds inner colours; fill and fill2 stay the first and last colour.
- * gradLine = { x1, y1, x2, y2 } (in objectBoundingBox units) overrides the default linear angle / radial cx,cy,r when dragged on canvas.
- * Gradients use objectBoundingBox units, so the same def renders the same wherever the object is reused. */
+ * gradLine = { x1, y1, x2, y2 } (in objectBoundingBox units) overrides the default linear angle when dragged on canvas.
+ * gradEllipse = { cx, cy, rx, ry, angle } (cx,cy in [-0.5..0.5], rx,ry as fractions of w,h, angle in degrees) defines an elliptical gradient. */
 (function (root, factory) {
   const api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
@@ -76,10 +76,30 @@
     };
   }
 
+  /** Elliptical gradient parameters ({ cx, cy, rx, ry, angle }). */
+  function ellipseOf(o) {
+    if (o.gradEllipse && ['cx', 'cy', 'rx', 'ry'].every((k) => typeof o.gradEllipse[k] === 'number' && !isNaN(o.gradEllipse[k]))) {
+      return { cx: o.gradEllipse.cx, cy: o.gradEllipse.cy, rx: Math.max(0.02, o.gradEllipse.rx), ry: Math.max(0.02, o.gradEllipse.ry), angle: o.gradEllipse.angle || 0 };
+    }
+    if (o.gradLine && ['x1', 'y1', 'x2', 'y2'].every((k) => typeof o.gradLine[k] === 'number' && !isNaN(o.gradLine[k]))) {
+      const r = Math.max(0.02, Math.hypot(o.gradLine.x2 - o.gradLine.x1, o.gradLine.y2 - o.gradLine.y1));
+      const angle = Math.round(((Math.atan2(o.gradLine.y2 - o.gradLine.y1, o.gradLine.x2 - o.gradLine.x1) * 180) / Math.PI + 360) % 360);
+      return { cx: o.gradLine.x1 - 0.5, cy: o.gradLine.y1 - 0.5, rx: r, ry: r, angle };
+    }
+    return { cx: 0, cy: 0, rx: 0.6, ry: 0.4, angle: o.gradAngle || 0 };
+  }
+
   function gradientDefs(o) {
     if (!isGrad(o)) return '';
     const id = gradientId(o);
     if (o.fillType === 'radial') {
+      if (o.gradEllipse) {
+        const e = ellipseOf(o);
+        const w = Math.max(1, o.w || 1), h = Math.max(1, o.h || 1);
+        const cx = e.cx * w, cy = e.cy * h, rx = Math.max(1, e.rx * w), ry = Math.max(1, e.ry * h);
+        const ang = Math.round(e.angle || 0);
+        return `<defs><radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(${round(cx)} ${round(cy)}) rotate(${ang}) scale(${round(rx)} ${round(ry)})">${stops(o)}</radialGradient></defs>`;
+      }
       if (o.gradLine) {
         const g = lineOf(o);
         const r = Math.max(0.01, Math.hypot(g.x2 - g.x1, g.y2 - g.y1));
@@ -97,5 +117,5 @@
 
   const colors = (o) => (isGrad(o) ? stopsOf(o).map((s) => s.color) : [o.fill]);
 
-  return { isGrad, gradientId, fillValue, gradientDefs, colors, stopsOf, stopOpacity, colorAt, opacityAt, cssColor, lineOf };
+  return { isGrad, gradientId, fillValue, gradientDefs, colors, stopsOf, stopOpacity, colorAt, opacityAt, cssColor, lineOf, ellipseOf };
 });

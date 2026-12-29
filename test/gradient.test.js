@@ -62,3 +62,10 @@ test('gradLine overrides linear endpoints and radial centre/radius', () => {
   assert.match(G.gradientDefs(rad), /<radialGradient id="sg-8" cx="0\.3" cy="0\.4" r="0\.4">/);
   assert.deepStrictEqual(G.lineOf({ fillType: 'linear', gradAngle: 0 }), { x1: 0, y1: 0.5, x2: 1, y2: 0.5 });
 });
+
+test('gradEllipse renders a rotated elliptical gradient in userSpaceOnUse', () => {
+  const ell = { id: 12, w: 100, h: 50, fillType: 'radial', fill: '#ff0000', fill2: '#0000ff',
+    gradEllipse: { cx: 0.1, cy: -0.2, rx: 0.6, ry: 0.4, angle: 30 } };
+  const defs = G.gradientDefs(ell);
+  assert.match(defs, /<radialGradient id="sg-12" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate\(10 -10\) rotate\(30\) scale\(60 20\)">/);
+});

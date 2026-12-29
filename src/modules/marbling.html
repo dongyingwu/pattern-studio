@@ -305,13 +305,14 @@
             <span>保存 SVG</span>
           </button>
           <button id="btnToSeamless" class="w-full px-3 py-2 rounded-lg border border-[#2e3035] hover:border-[#e8c796] text-[#ecebe7] text-xs transition-colors cursor-pointer">矢量无缝纹理 →</button>
+          <button id="btnToRasterSeamless" class="w-full px-3 py-2 rounded-lg border border-[#2e3035] hover:border-[#e8c796] text-[#ecebe7] text-xs transition-colors cursor-pointer">位图无缝纹理 →</button>
         </div>
       </section>
     </div>
   </aside>
 
   <!-- 右侧主画布区 -->
-  <main class="order-1 md:order-2 flex-1 flex flex-col items-center justify-center relative overflow-hidden p-3 sm:p-6 md:p-8 bg-[radial-gradient(circle_at_center,_#1a1b1e_0%,_#121315_100%)]">
+  <main class="order-1 md:order-2 flex-1 flex flex-col items-center justify-center relative overflow-hidden p-3 sm:p-6 md:p-8 bg-[radial-gradient(circle_at_center,_#3b3f46_0%,_#2c2f34_100%)]">
     <!-- 顶部浮层提示（移动端也可见标题） -->
     <div class="w-full max-w-[920px] flex items-center justify-between mb-2 md:mb-3 px-1">
       <div class="flex items-center gap-2">
@@ -333,6 +334,36 @@
     <!-- 轻提示 Toast -->
     <div id="toast" class="pointer-events-none fixed bottom-4 right-4 md:bottom-6 md:right-6 px-4 py-2 rounded-lg bg-[#222327] border border-[#2e3035] text-xs text-[#ecebe7] shadow-xl opacity-0 translate-y-2 transition-all duration-200 z-50"></div>
   </main>
+
+  <!-- 位图无缝纹理宽度选择弹窗 -->
+  <div id="rasterModal" role="dialog" aria-modal="true" aria-label="位图无缝纹理" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+    <div class="w-full max-w-[340px] rounded-xl bg-[#1a1b1e] border border-[#3a3630] shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-[#2e3035]">
+        <span class="text-sm font-semibold text-[#ecebe7]">发送到位图无缝纹理</span>
+        <button id="rasterCloseBtn" type="button" aria-label="关闭" class="w-7 h-7 rounded-lg text-[#9a9891] hover:text-[#ecebe7] hover:bg-[#2a2b30] flex items-center justify-center text-lg leading-none cursor-pointer">&times;</button>
+      </div>
+      <div class="p-4 flex flex-col gap-3">
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-[#9ca0a8]">图像宽度 (px)</span>
+          <span id="rasterDimsVal" class="text-[#e8c796] tabular-nums font-medium">900 × 675 px</span>
+        </div>
+        <input id="rasterWidthInput" type="number" min="32" max="4096" step="1" value="900"
+          class="w-full px-3 py-2 rounded-lg bg-[#121315] border border-[#3e3b34] focus:border-[#e8c796] focus:outline-none text-sm text-[#ecebe7] tabular-nums" />
+        <div id="rasterPresetBtns" class="grid grid-cols-5 gap-1.5">
+          <button type="button" data-rw="240" class="rw-btn py-1.5 rounded-lg border text-[11px] tabular-nums cursor-pointer transition-all bg-[#222327] border-[#2e3035] text-[#9a9891] hover:text-[#ecebe7]">240</button>
+          <button type="button" data-rw="512" class="rw-btn py-1.5 rounded-lg border text-[11px] tabular-nums cursor-pointer transition-all bg-[#222327] border-[#2e3035] text-[#9a9891] hover:text-[#ecebe7]">512</button>
+          <button type="button" data-rw="900" class="rw-btn py-1.5 rounded-lg border text-[11px] tabular-nums cursor-pointer transition-all bg-[#2b261f] border-[#e8c796] text-[#f4d8ad]">900</button>
+          <button type="button" data-rw="1024" class="rw-btn py-1.5 rounded-lg border text-[11px] tabular-nums cursor-pointer transition-all bg-[#222327] border-[#2e3035] text-[#9a9891] hover:text-[#ecebe7]">1024</button>
+          <button type="button" data-rw="2048" class="rw-btn py-1.5 rounded-lg border text-[11px] tabular-nums cursor-pointer transition-all bg-[#222327] border-[#2e3035] text-[#9a9891] hover:text-[#ecebe7]">2048</button>
+        </div>
+        <div id="rasterFrameHint" class="text-[11px] text-[#9a9891]">自动选框：镜像长方形</div>
+      </div>
+      <div class="flex items-center justify-end gap-2 px-4 py-3 border-t border-[#2e3035] bg-[#16171a]">
+        <button id="rasterCancelBtn" type="button" class="px-3.5 py-1.5 rounded-lg border border-[#2e3035] hover:border-[#44464d] bg-[#222327] text-xs text-[#ecebe7] cursor-pointer">取消</button>
+        <button id="rasterSendBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-[#e8c796] hover:bg-[#f2d6ab] text-[#181612] font-semibold text-xs cursor-pointer">确认发送</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     (() => {
@@ -1007,6 +1038,61 @@
         Studio.send('vector', { kind: 'svg', svg: marbleSvg(), name: 'marble',
           frame: { shape: 'rectangle', tiling: 'mirror', aspect, size, objW: size, objH: size / aspect } });
       });
+      const rasterModal = document.getElementById('rasterModal');
+      const rasterWidthInput = document.getElementById('rasterWidthInput');
+      const rasterDimsVal = document.getElementById('rasterDimsVal');
+      function syncRasterModal() {
+        const w = Math.max(32, Math.min(4096, Math.round(Number(rasterWidthInput.value) || LOGICAL_W)));
+        const h = Math.max(24, Math.round(w * (LOGICAL_H / LOGICAL_W)));
+        rasterDimsVal.textContent = `${w} × ${h} px`;
+        rasterModal.querySelectorAll('#rasterPresetBtns [data-rw]').forEach((b) => {
+          const on = Number(b.dataset.rw) === w;
+          b.className = on
+            ? 'rw-btn py-1.5 rounded-lg border text-[11px] tabular-nums cursor-pointer transition-all bg-[#2b261f] border-[#e8c796] text-[#f4d8ad]'
+            : 'rw-btn py-1.5 rounded-lg border text-[11px] tabular-nums cursor-pointer transition-all bg-[#222327] border-[#2e3035] text-[#9a9891] hover:text-[#ecebe7]';
+        });
+        return { w, h };
+      }
+      function closeRasterModal() {
+        rasterModal.classList.add('hidden');
+      }
+      function sendMarbleRaster() {
+        const { w, h } = syncRasterModal();
+        closeRasterModal();
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        renderToContext(c.getContext('2d'), w, h);
+        const aspect = w / h;
+        const shape = Math.abs(aspect - 1) < 0.01 ? 'square' : 'rectangle';
+        Studio.send('seamless', {
+          kind: 'raster',
+          name: 'marble',
+          dataUrl: c.toDataURL('image/png'),
+          frame: { shape, tiling: 'grid', aspect, size: w, rot: 0, seam: 'mirror' }
+        });
+      }
+      document.getElementById('btnToRasterSeamless').addEventListener('click', () => {
+        syncRasterModal();
+        rasterModal.classList.remove('hidden');
+        rasterWidthInput.focus();
+        rasterWidthInput.select();
+      });
+      document.getElementById('rasterCloseBtn').addEventListener('click', closeRasterModal);
+      document.getElementById('rasterCancelBtn').addEventListener('click', closeRasterModal);
+      document.getElementById('rasterSendBtn').addEventListener('click', sendMarbleRaster);
+      rasterModal.addEventListener('click', (e) => { if (e.target === rasterModal) closeRasterModal(); });
+      rasterWidthInput.addEventListener('input', syncRasterModal);
+      rasterWidthInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); sendMarbleRaster(); }
+        else if (e.key === 'Escape') { e.preventDefault(); closeRasterModal(); }
+      });
+      rasterModal.querySelectorAll('#rasterPresetBtns [data-rw]').forEach((b) => {
+        b.addEventListener('click', () => {
+          rasterWidthInput.value = b.dataset.rw;
+          syncRasterModal();
+        });
+      });
 
       // 键盘 Ctrl+Z 撤销
       window.addEventListener('keydown', (e) => {
@@ -1080,7 +1166,8 @@
         '滴墨颜色': 'Drop colours', '点击选用 · 再点改色 · × 清空': 'Click to use · click again to change · × clears', '清空': 'Clear', '弹出为独立窗口 / 停靠回来': 'Pop out into its own window / dock back', '自定义': 'Custom', '宣纸底色': 'Paper colour',
         '米白': 'Ivory', '纯白': 'White', '宣纸': 'Rice paper', '深黑': 'Black',
         '快捷操作': 'Quick actions', '撤销': 'Undo', '随机洒点': 'Random splatter', '清空画布': 'Clear canvas',
-        '矢量输出': 'Vector output', '保存 SVG': 'Save SVG', '矢量无缝纹理 →': 'Vector seamless →',
+        '矢量输出': 'Vector output', '保存 SVG': 'Save SVG', '矢量无缝纹理 →': 'Vector seamless →', '位图无缝纹理 →': 'Raster seamless →',
+        '发送到位图无缝纹理': 'Send to Raster Seamless', '图像宽度 (px)': 'Image width (px)', '自动选框：镜像长方形': 'Auto frame: Mirrored rectangle', '取消': 'Cancel', '确认发送': 'Send', '关闭': 'Close',
         '点击或长按画布滴入墨色': 'Click or hold on the canvas to drop ink',
         '靛蓝': 'Indigo', '茜红': 'Madder red', '赭石': 'Ochre', '墨绿': 'Ink green', '铅白': 'Lead white', '泥金': 'Gold', '玄黑': 'Black', '群青': 'Ultramarine',
         '已撤销上一步操作': 'Undid last step',

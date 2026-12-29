@@ -27,3 +27,10 @@ test('accepts an XML header before the svg element', () => {
   const withHeader = `<?xml version="1.0" encoding="UTF-8" standalone="no"?>\n<!-- Created with Inkscape -->\n${SVG}`;
   assert.strictEqual(CB.readSvg(['image/svg+xml'], () => Buffer.from(withHeader), () => ''), withHeader);
 });
+
+test('reads macOS SVG pasteboard UTIs', () => {
+  const store = { 'public.svg-image': Buffer.from(SVG), 'org.inkscape.svg': Buffer.from(SVG.replace('10"/>', '2"/>')) };
+  const read = (f) => store[f] || Buffer.alloc(0);
+  assert.strictEqual(CB.readSvg(['public.svg-image'], read, () => ''), SVG);
+  assert.match(CB.readSvg(Object.keys(store), read, () => ''), /height="2"/);
+});

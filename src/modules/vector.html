@@ -334,7 +334,7 @@
   .tp-tool.active, .tp-mini.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-bright); }
   .tp-tool:disabled, .tp-mini:disabled { opacity: .35; cursor: default; background: transparent; }
   .tp-danger:hover { color: #fca5a5; }
-  .tp-actions { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; justify-items: center; }
+  .tp-actions { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; justify-items: center; }
   .tp-align { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; justify-items: center; }
   #objOpacityCtrl.off { opacity: .42; }
   .tp-row { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
@@ -355,8 +355,12 @@
   .tp-numlbl { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--text-dim); margin-right: 6px; }
   .tp-num { width: 46px; background: var(--bg-input); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 3px 5px; font: inherit; }
   .studio-add-k { all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; padding: 7px 10px; border-radius: 8px; cursor: pointer;
-    font-weight: 650; font-size: 12px; color: #1a1410; background: linear-gradient(135deg, #e8c796, #e07a5f); box-shadow: 0 1px 0 rgba(255,255,255,.25) inset; }
-  .studio-add-k:hover { filter: brightness(1.07); }
+    font-weight: 600; font-size: 12px; color: #f0d7b0; border: 1px solid rgba(232, 199, 150, 0.48);
+    background: linear-gradient(135deg, rgba(232, 199, 150, 0.22), rgba(217, 180, 107, 0.12));
+    transition: background .15s, border-color .15s, opacity .15s, color .15s; }
+  .studio-add-k:hover:not(:disabled) { border-color: #e8c796; color: #fff4df;
+    background: linear-gradient(135deg, rgba(232, 199, 150, 0.34), rgba(217, 180, 107, 0.20)); }
+  .studio-add-k:disabled { opacity: .4; cursor: default; color: var(--text-muted); border-color: var(--border); background: var(--bg-input); }
   .studio-add-k .plus { font-size: 15px; line-height: 1; }
   .tp-bg { display: flex; align-items: center; gap: 6px; padding-bottom: 8px; border-bottom: 1px dashed var(--border); }
   .tp-op-chips { display: flex; gap: 3px; }
@@ -398,13 +402,7 @@
 
   .stage-wrap {
     position: relative; flex: 1; min-height: 0; overflow: hidden;
-    background-image:
-      linear-gradient(45deg, #161922 25%, transparent 25%),
-      linear-gradient(-45deg, #161922 25%, transparent 25%),
-      linear-gradient(45deg, transparent 75%, #161922 75%),
-      linear-gradient(-45deg, transparent 75%, #161922 75%);
-    background-size: 20px 20px;
-    background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+    background: repeating-conic-gradient(#3b3f46 0 25%, #2c2f34 0 50%) 0 0 / 20px 20px;
     touch-action: none;
   }
   .stage-wrap > svg { display: block; width: 100%; height: 100%; user-select: none; }
@@ -536,7 +534,7 @@
               <label class="ctrl-label" for="sizeSlider" id="sizeLabel" data-i18n="paramSide">边长</label>
               <span class="ctrl-val" id="sizeVal">240 px</span>
             </div>
-            <input id="sizeSlider" type="range" min="100" max="480" step="2" value="240" />
+            <input id="sizeSlider" type="range" min="100" max="900" step="2" value="240" />
           </div>
 
           <div class="ctrl" id="aspectCtrl">
@@ -719,11 +717,6 @@
             <div class="ctrl-row"><span class="tp-label" data-i18n="propStrokeW"></span><span class="ctrl-val" id="inpStrokeWVal">2</span></div>
             <input id="inpStrokeW" type="range" min="0" max="20" step="0.5" value="2" />
           </div>
-          <div class="segmented tp-seg" id="dashSeg">
-            <button data-dash="solid" class="active" data-i18n="dashSolid"></button>
-            <button data-dash="dash" data-i18n="dashDash"></button>
-            <button data-dash="dot" data-i18n="dashDot"></button>
-          </div>
         </div>
       </section>
 
@@ -745,6 +738,7 @@
           <div class="tp-actions">
             <button class="tp-mini" type="button" id="tpUndo" data-i18n-title="undoTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button>
             <button class="tp-mini" type="button" id="tpRedo" data-i18n-title="redoTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></svg></button>
+            <button class="tp-mini" type="button" id="dupObjBtn" data-i18n-title="btnDup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M5 15V6a1 1 0 011-1h9"/></svg></button>
             <button class="tp-mini tp-danger" type="button" id="delObjBtn" data-i18n-title="btnDel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button>
             <button class="tp-mini" type="button" id="groupBtn" data-i18n-title="tpGroup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/><path d="M2 2h20v20H2z" stroke-dasharray="2 2"/></svg></button>
             <button class="tp-mini" type="button" id="ungroupBtn" data-i18n-title="tpUngroup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg></button>
@@ -764,30 +758,6 @@
           </div>
           <div class="tp-hint" data-i18n="tpMultiHint"></div>
           <button class="studio-add-k" type="button" id="toLibBtn" data-i18n-title="toLibTitle"><span class="plus">+</span><span data-i18n="toLib"></span></button>
-        </div>
-      </section>
-
-      <section class="tp-sec open" data-sec="props">
-        <button class="tp-sec-h" type="button"><span class="tp-caret">▸</span><span data-i18n="secInspector"></span></button>
-        <div class="tp-sec-b">
-          <div id="noSelHint" class="hint-box" data-i18n="noSelHint"></div>
-          <div id="inspectorBody" style="display:none;flex-direction:column;gap:8px;">
-            <div class="ctrl-2col">
-              <div class="num-field"><span>X</span><input id="inpX" type="number" step="1" /></div>
-              <div class="num-field"><span>Y</span><input id="inpY" type="number" step="1" /></div>
-              <div class="num-field"><span>W</span><input id="inpW" type="number" min="4" max="800" step="1" /></div>
-              <div class="num-field"><span>H</span><input id="inpH" type="number" min="4" max="800" step="1" /></div>
-            </div>
-            <div class="ctrl">
-              <div class="ctrl-row"><span class="tp-label" data-i18n="propRot"></span><span class="ctrl-val" id="inpRotVal">0°</span></div>
-              <input id="inpRot" type="range" min="-180" max="180" step="1" value="0" />
-            </div>
-            <div id="propInnerWrap" class="ctrl" style="display:none;">
-              <div class="ctrl-row"><span class="tp-label" data-i18n="propInner"></span><span class="ctrl-val" id="inpInnerVal">0.45</span></div>
-              <input id="inpInner" type="range" min="0.18" max="0.85" step="0.01" value="0.45" />
-            </div>
-            <button class="btn" id="wrapPosBtn" type="button" style="justify-content:center;" data-i18n="wrapPos"></button>
-          </div>
         </div>
       </section>
 
@@ -964,7 +934,7 @@
       alignCenterV: '垂直居中',
       alignBottom: '底对齐',
       propFill: '填充',
-      propFillType: '填充类型', fillSolid: '纯色', fillLinear: '线性渐变', fillRadial: '径向渐变',
+      propFillType: '填充类型', fillSolid: '纯色', fillLinear: '线性渐变', fillRadial: '椭圆渐变',
       propFill2: '终点色', propGradAngle: '渐变角度',
       qbSelect: '选择 / 移动', qbPen: '画笔：自由绘制', qbPalTip: '左键：填充 · 右键：描边', qbCmykTip: 'CMYK 取色 · 左键：填充 · 右键：描边',
       tpPolySides: '多边形边数',
@@ -992,7 +962,7 @@
       tpToolHint: '点形状加到画布 · 钢笔画直线 · 画笔自由绘制，首尾相接自动闭合', tpGroup: '组合（Ctrl+G）', tpUngroup: '取消组合 / 拆分粘贴的 SVG（Ctrl+Shift+G）',
       tpMultiHint: 'Shift / Ctrl + 点击可多选，再用组合、合并、减去（底层减去上层）或交集。', gradStart: '起点色', gradSwap: '交换起点和终点',
       pathSmooth: '平滑', pathSimplify: '简化节点', pathHint: '方点是尖角，圆点是平滑 · 拖动节点改形状 · 点线段加节点 · 双击节点删除 · Esc 退出', objGroup: '组合',
-      toLib: '加入万花筒', toLibTitle: '把选中对象存入万花筒元素库（未选中时存整组）', toLibDone: '已存入万花筒元素库：', toLibFull: '元素库已满或元素太大（含大图片），没有保存', exportImg: '导出图像',
+      toLib: '加入万花筒', toLibTitle: '把选中对象存入万花筒元素库', toLibDone: '已存入万花筒元素库：', toLibFull: '元素库已满或元素太大（含大图片），没有保存', exportImg: '导出图像',
       propStroke: '描边',
       noneVal: '无',
       propStrokeW: '线宽',
@@ -1126,7 +1096,7 @@
       alignCenterV: 'Align center vertical',
       alignBottom: 'Align bottom',
       propFill: 'Fill',
-      propFillType: 'Fill type', fillSolid: 'Solid', fillLinear: 'Linear', fillRadial: 'Radial',
+      propFillType: 'Fill type', fillSolid: 'Solid', fillLinear: 'Linear', fillRadial: 'Elliptical',
       propFill2: 'End', propGradAngle: 'Gradient angle',
       qbSelect: 'Select / move', qbPen: 'Brush: freehand', qbPalTip: 'Click: fill · right-click: stroke', qbCmykTip: 'CMYK colour · click: fill · right-click: stroke',
       tpPolySides: 'Polygon sides',
@@ -1154,7 +1124,7 @@
       tpToolHint: 'Click a shape to add it · Pen draws straight lines · Brush draws freehand; ending near the start closes it', tpGroup: 'Group (Ctrl+G)', tpUngroup: 'Ungroup, or split a pasted SVG (Ctrl+Shift+G)',
       tpMultiHint: 'Shift / Ctrl + click to select several, then Group, Combine, Subtract (bottom minus the rest) or Intersect.', gradStart: 'Start', gradSwap: 'Swap start and end',
       pathSmooth: 'Smooth', pathSimplify: 'Simplify', pathHint: 'Square nodes are sharp, round nodes are smooth · drag to reshape · click the line to add a node · double-click a node to delete · Esc to finish', objGroup: 'Group',
-      toLib: 'Add to kaleidoscope', toLibTitle: 'Save the selected object (or the whole group) to the kaleidoscope element library', toLibDone: 'Saved to kaleidoscope elements: ', toLibFull: 'Not saved: the library is full or the element is too large (it holds a big image)', exportImg: 'Export image',
+      toLib: 'Add to kaleidoscope', toLibTitle: 'Save the selected object(s) to the kaleidoscope element library', toLibDone: 'Saved to kaleidoscope elements: ', toLibFull: 'Not saved: the library is full or the element is too large (it holds a big image)', exportImg: 'Export image',
       propStroke: 'Stroke',
       noneVal: 'None',
       propStrokeW: 'Width',
@@ -1293,9 +1263,18 @@
     return [dx * Math.cos(r) - dy * Math.sin(r), dx * Math.sin(r) + dy * Math.cos(r)];
   }
   function gradLocalEndpoints(o) {
-    const g = StudioGradient.lineOf(o);
     const sx = o.flipH ? -1 : 1, sy = o.flipV ? -1 : 1;
     const w = Math.max(1, o.w), h = Math.max(1, o.h);
+    if (o.fillType === 'radial') {
+      const e = StudioGradient.ellipseOf(o);
+      const rad = (e.angle || 0) * DEG, ca = Math.cos(rad), sa = Math.sin(rad);
+      const cx = e.cx * w, cy = e.cy * h, rx = e.rx * w, ry = e.ry * h;
+      const p1 = [cx * sx, cy * sy];
+      const p2 = [(cx + rx * ca) * sx, (cy + rx * sa) * sy];
+      const pY = [(cx - ry * sa) * sx, (cy + ry * ca) * sy];
+      return { e, p1, p2, pY, rx, ry, sx, sy, w, h };
+    }
+    const g = StudioGradient.lineOf(o);
     const p1 = [(g.x1 - 0.5) * w * sx, (g.y1 - 0.5) * h * sy];
     const p2 = [(g.x2 - 0.5) * w * sx, (g.y2 - 0.5) * h * sy];
     return { g, p1, p2, sx, sy, w, h };
@@ -2012,9 +1991,10 @@
       }
       scene += `</g>`;
 
-      // Interactive on-object gradient sliding bar (direction, extent, and stops)
+      // Interactive on-object gradient sliding bar (direction, extent/ellipse axes, and stops)
       if (!sel.fillNone && !state.lineMode && !state.moveFrameMode && StudioGradient.isGrad(sel)) {
-        const { g, p1, p2, w, h } = gradLocalEndpoints(sel);
+        const ep = gradLocalEndpoints(sel);
+        const { p1, p2 } = ep;
         const stops = StudioGradient.stopsOf(sel);
         const lastIdx = stops.length - 1;
         const activeStop = clamp(state.gradStopSel || 0, 0, lastIdx);
@@ -2023,8 +2003,10 @@
         const rStop = 5.5 / z;
         scene += `<g transform="translate(${fmt(sel.x)} ${fmt(sel.y)}) rotate(${fmt(sel.rot || 0)})" data-grad-overlay="1">`;
         if (sel.fillType === 'radial') {
-          const radU = Math.max(0.01, Math.hypot(g.x2 - g.x1, g.y2 - g.y1));
-          scene += `<ellipse cx="${fmt(p1[0])}" cy="${fmt(p1[1])}" rx="${fmt(radU * w)}" ry="${fmt(radU * h)}" fill="none" stroke="#22d3ee" stroke-width="${fmt(1 / z)}" stroke-dasharray="${fmt(3 / z)} ${fmt(3 / z)}" opacity="0.6" pointer-events="none"/>`;
+          const { e, pY, rx, ry, sx, sy } = ep;
+          const eAng = sx * sy < 0 ? -(e.angle || 0) : (e.angle || 0);
+          scene += `<ellipse cx="0" cy="0" rx="${fmt(rx)}" ry="${fmt(ry)}" transform="translate(${fmt(p1[0])} ${fmt(p1[1])}) rotate(${fmt(eAng)})" fill="none" stroke="#22d3ee" stroke-width="${fmt(1 / z)}" stroke-dasharray="${fmt(3 / z)} ${fmt(3 / z)}" opacity="0.68" pointer-events="none"/>`;
+          scene += `<line x1="${fmt(p1[0])}" y1="${fmt(p1[1])}" x2="${fmt(pY[0])}" y2="${fmt(pY[1])}" stroke="#22d3ee" stroke-width="${fmt(1.2 / z)}" stroke-dasharray="${fmt(3 / z)} ${fmt(2.5 / z)}" opacity="0.85" pointer-events="none"/>`;
         }
         scene += `<line x1="${fmt(p1[0])}" y1="${fmt(p1[1])}" x2="${fmt(p2[0])}" y2="${fmt(p2[1])}" stroke="#0f1116" stroke-width="${fmt(swLine + 2 / z)}" stroke-linecap="round" opacity="0.85" pointer-events="none"/>`;
         scene += `<line x1="${fmt(p1[0])}" y1="${fmt(p1[1])}" x2="${fmt(p2[0])}" y2="${fmt(p2[1])}" stroke="#22d3ee" stroke-width="${fmt(swLine)}" stroke-linecap="round" pointer-events="none"/>`;
@@ -2043,7 +2025,14 @@
           scene += `<circle cx="${fmt(px)}" cy="${fmt(py)}" r="${fmt(rStop)}" fill="${st.color}" fill-opacity="${fmt(op)}" stroke="#0f1116" stroke-width="${fmt(2.8 / z)}" pointer-events="none"/>`;
           scene += `<circle cx="${fmt(px)}" cy="${fmt(py)}" r="${fmt(rStop)}" fill="transparent" stroke="${ring}" stroke-width="${fmt((i === activeStop ? 2.1 : 1.5) / z)}" data-grad-stop="${i}" style="cursor:${cur};"/>`;
         }
-        // Start & End handles (move endpoints / adjust direction & extent)
+        // Secondary Y-axis handle for elliptical gradient
+        if (sel.fillType === 'radial') {
+          const { pY } = ep;
+          const ds = 5.5 / z;
+          const cur = sel.locked ? 'not-allowed' : 'grab';
+          scene += `<rect x="${fmt(pY[0] - ds)}" y="${fmt(pY[1] - ds)}" width="${fmt(ds * 2)}" height="${fmt(ds * 2)}" transform="rotate(45 ${fmt(pY[0])} ${fmt(pY[1])})" fill="#f59e0b" stroke="#0f1116" stroke-width="${fmt(1.8 / z)}" data-grad-end="ry" style="cursor:${cur};"/>`;
+        }
+        // Start & End handles (move center/endpoints, adjust direction & extent)
         const ends = [
           { which: 'start', p: p1, st: stops[0], idx: 0 },
           { which: 'end', p: p2, st: stops[lastIdx], idx: lastIdx }
@@ -2070,16 +2059,20 @@
             lx = p1[0] + (p2[0] - p1[0]) * tPos;
             ly = p1[1] + (p2[1] - p1[1]) * tPos;
             label = `${Math.round(tPos * 100)}%`;
+          } else if (sel.fillType === 'radial') {
+            const { e, pY } = ep;
+            if (drag.which === 'ry') { lx = pY[0]; ly = pY[1]; label = `ry ${Math.round(e.ry * 100)}%`; }
+            else if (drag.which === 'start') { lx = p1[0]; ly = p1[1]; label = `cx ${Math.round(e.cx * 100)}%`; }
+            else { lx = p2[0]; ly = p2[1]; label = `rx ${Math.round(e.rx * 100)}%`; }
           } else {
+            const { g } = ep;
             const ang = Math.round((Math.atan2(g.y2 - g.y1, g.x2 - g.x1) / DEG + 360) % 360);
             lx = drag.which === 'start' ? p1[0] : p2[0];
             ly = drag.which === 'start' ? p1[1] : p2[1];
-            label = sel.fillType === 'radial'
-              ? `r ${Math.round(Math.hypot(g.x2 - g.x1, g.y2 - g.y1) * 100)}%`
-              : `${ang}°`;
+            label = `${ang}°`;
           }
           const by = ly - 18 / z;
-          const bw = 44 / z, bh = 16 / z;
+          const bw = 48 / z, bh = 16 / z;
           scene += `<g pointer-events="none"><rect x="${fmt(lx - bw / 2)}" y="${fmt(by - bh / 2)}" width="${fmt(bw)}" height="${fmt(bh)}" rx="${fmt(4 / z)}" fill="rgba(15,17,22,0.88)" stroke="#22d3ee" stroke-width="${fmt(1 / z)}"/><text x="${fmt(lx)}" y="${fmt(by + 3.5 / z)}" text-anchor="middle" font-size="${fmt(9.5 / z)}" fill="#e9e7e2" font-family="system-ui,sans-serif">${label}</text></g>`;
         }
         scene += `</g>`;
@@ -2339,12 +2332,15 @@
       const obj = selected();
       if (obj && StudioGradient.isGrad(obj)) {
         const stops = StudioGradient.stopsOf(obj);
-        state.gradStopSel = gradEndEl.dataset.gradEnd === 'start' ? 0 : stops.length - 1;
+        const which = gradEndEl.dataset.gradEnd;
+        state.gradStopSel = which === 'start' ? 0 : stops.length - 1;
         gradEditor.select(state.gradStopSel);
         if (!obj.locked) {
           snapshotUndo();
-          if (!obj.gradLine) obj.gradLine = StudioGradient.lineOf(obj);
-          drag = { mode: 'grad-end', obj, which: gradEndEl.dataset.gradEnd };
+          if (obj.fillType === 'radial') {
+            if (!obj.gradEllipse) obj.gradEllipse = StudioGradient.ellipseOf(obj);
+          } else if (!obj.gradLine) obj.gradLine = StudioGradient.lineOf(obj);
+          drag = { mode: 'grad-end', obj, which };
         }
         renderEditCanvas();
         return;
@@ -2484,23 +2480,49 @@
     }
     if (drag.mode === 'grad-end') {
       const o = drag.obj;
-      const [lx, ly] = worldToObjRotLocal(o, wx, wy);
-      const { g, p1, p2 } = gradLocalEndpoints(o);
-      let [u, v] = localToGradUV(o, lx, ly);
+      const [lxRaw, lyRaw] = worldToObjRotLocal(o, wx, wy);
+      const ep = gradLocalEndpoints(o);
+      if (o.fillType === 'radial') {
+        const sx = o.flipH ? -1 : 1, sy = o.flipV ? -1 : 1;
+        const w = Math.max(1, o.w), h = Math.max(1, o.h);
+        const lx = lxRaw * sx, ly = lyRaw * sy;
+        const el = { ...ep.e };
+        const cx = el.cx * w, cy = el.cy * h;
+        if (drag.which === 'start') {
+          el.cx = lx / w;
+          el.cy = ly / h;
+        } else if (drag.which === 'end') {
+          const dx = lx - cx, dy = ly - cy;
+          let ang = Math.atan2(dy, dx);
+          if (e.shiftKey) ang = Math.round(ang / (15 * DEG)) * (15 * DEG);
+          el.rx = Math.max(0.03, Math.hypot(dx, dy) / w);
+          el.angle = Math.round(((ang / DEG) + 360) % 360);
+        } else if (drag.which === 'ry') {
+          const rad = (el.angle || 0) * DEG;
+          const dx = lx - cx, dy = ly - cy;
+          const proj = Math.abs(-dx * Math.sin(rad) + dy * Math.cos(rad));
+          el.ry = Math.max(0.03, proj / h);
+        }
+        o.gradEllipse = el;
+        delete o.gradLine;
+        o.gradAngle = Math.round(el.angle || 0);
+        $('inpGradAngle').value = String(o.gradAngle);
+        $('inpGradAngleVal').textContent = `${o.gradAngle}°`;
+        renderEditCanvas();
+        syncToolPanel();
+        return;
+      }
+      const { g, p1, p2 } = ep;
+      let [u, v] = localToGradUV(o, lxRaw, lyRaw);
       if (e.shiftKey) {
         const anchor = drag.which === 'start' ? p2 : p1;
-        const d = Math.hypot(lx - anchor[0], ly - anchor[1]);
-        const ang = Math.round(Math.atan2(ly - anchor[1], lx - anchor[0]) / (15 * DEG)) * (15 * DEG);
+        const d = Math.hypot(lxRaw - anchor[0], lyRaw - anchor[1]);
+        const ang = Math.round(Math.atan2(lyRaw - anchor[1], lxRaw - anchor[0]) / (15 * DEG)) * (15 * DEG);
         [u, v] = localToGradUV(o, anchor[0] + Math.cos(ang) * d, anchor[1] + Math.sin(ang) * d);
       }
       const next = { ...g };
       if (drag.which === 'start') { next.x1 = u; next.y1 = v; }
       else { next.x2 = u; next.y2 = v; }
-      if (o.fillType === 'radial' && Math.hypot(next.x2 - next.x1, next.y2 - next.y1) < 0.03) {
-        const ang = Math.atan2(next.y2 - next.y1, next.x2 - next.x1);
-        next.x2 = next.x1 + 0.03 * Math.cos(ang);
-        next.y2 = next.y1 + 0.03 * Math.sin(ang);
-      }
       o.gradLine = next;
       o.gradAngle = Math.round(((Math.atan2(next.y2 - next.y1, next.x2 - next.x1) / DEG) + 360) % 360);
       $('inpGradAngle').value = String(o.gradAngle);
@@ -2666,8 +2688,22 @@
     }
   }
   function onEditorKeyUp(e) { if (e.code === 'Space') spaceHeld = false; }
+  const isEditableEl = (el) => !!el && (el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA' || el.isContentEditable);
+  function onEditorCopy(e) {
+    if (isEditableEl(e.target) || isEditableEl(e.target && e.target.ownerDocument && e.target.ownerDocument.activeElement)) return;
+    e.preventDefault();
+    copySelection();
+  }
+  function onEditorPaste(e) {
+    if (isEditableEl(e.target) || isEditableEl(e.target && e.target.ownerDocument && e.target.ownerDocument.activeElement)) return;
+    e.preventDefault();
+    pasteFromClipboard();
+  }
   window.addEventListener('keydown', onEditorKeyDown);
   window.addEventListener('keyup', onEditorKeyUp);
+  // Also handle menu-dispatched Edit -> Copy / Paste events (e.g. macOS Cmd+C / Cmd+V via Edit menu).
+  window.addEventListener('copy', onEditorCopy);
+  window.addEventListener('paste', onEditorPaste);
 
   // ==================== Object CRUD & Presets ====================
   const PALETTE = ['#81b29a', '#e07a5f', '#f2cc8f', '#68d3d8', '#c084fc', '#f4a261', '#93c5fd', '#fda4af'];
@@ -2695,13 +2731,18 @@
   }
 
   function duplicateSelected() {
-    const sel = state.objects.find((o) => o.id === state.selectedId);
-    if (!sel) return;
+    const ids = selectionIds();
+    const objs = state.objects.filter((o) => ids.includes(o.id));
+    if (!objs.length) return;
     snapshotUndo();
-    const copy = reId(JSON.parse(JSON.stringify(sel)));
-    copy.x += 18; copy.y += 18;
-    state.objects.push(copy);
-    state.selectedId = copy.id;
+    const copies = objs.map((o) => {
+      const copy = reId(JSON.parse(JSON.stringify(o)));
+      copy.x += 18; copy.y += 18;
+      return copy;
+    });
+    state.objects.push(...copies);
+    state.multi = copies.length > 1 ? copies.map((c) => c.id) : [];
+    state.selectedId = copies[copies.length - 1].id;
     renderAll();
   }
 
@@ -2743,7 +2784,7 @@
       if (opts.native) {
         w = svgLengthPx(svgEl.getAttribute('width')) || vb.w;
         h = svgLengthPx(svgEl.getAttribute('height')) || vb.h;
-        const k = Math.min(1, 480 / Math.max(w, h));
+        const k = Math.min(1, 900 / Math.max(w, h));
         w *= k; h *= k;
       } else {
         const sc = 90 / Math.max(vb.w, vb.h);
@@ -2829,8 +2870,6 @@
 
   function syncInspector() {
     const sel = state.objects.find((o) => o.id === state.selectedId);
-    $('noSelHint').style.display = sel ? 'none' : '';
-    $('inspectorBody').style.display = sel ? 'flex' : 'none';
     $('delObjBtn').disabled = !sel;
     if (!sel) {
       if (state.curFill) $('inpFill').value = state.curFill;
@@ -2848,12 +2887,6 @@
       return;
     }
 
-    $('inpX').value = String(Math.round(sel.x));
-    $('inpY').value = String(Math.round(sel.y));
-    $('inpW').value = String(Math.round(sel.w));
-    $('inpH').value = String(Math.round(sel.h));
-    $('inpRot').value = String(Math.round(sel.rot || 0));
-    $('inpRotVal').textContent = `${Math.round(sel.rot || 0)}°`;
     $('inpFill').value = sel.fill || '#81b29a';
     $('inpFill').dataset.opacity = String(sel.fillOpacity ?? 100);
     $('inpFillNone').checked = !!sel.fillNone;
@@ -2869,12 +2902,6 @@
     $('inpOpacity').value = String(opv);
     $('inpOpacityVal').textContent = `${opv}%`;
     inPanel('#opacityPresets .chip').forEach((c) => { c.disabled = false; c.classList.toggle('active', +c.dataset.op === opv); });
-
-    inPanel('#dashSeg button').forEach((b) => b.classList.toggle('active', b.dataset.dash === (sel.dash || 'solid')));
-
-    $('propInnerWrap').style.display = sel.type === 'star' ? '' : 'none';
-    $('inpInner').value = String(sel.inner || 0.45);
-    $('inpInnerVal').textContent = (sel.inner || 0.45).toFixed(2);
 
     syncToolPanel();
   }
@@ -3071,18 +3098,13 @@
   $('exportModeSel').addEventListener('change', (e) => { state.exportMode = e.target.value; });
   $('includeGuideChk').addEventListener('change', (e) => { state.includeGuide = e.target.checked; });
 
-  // Inspector bindings
+  // Object property bindings (colors, stroke, opacity)
   const bindNum = (id, fn) => $(id).addEventListener('input', (e) => {
     const sel = state.objects.find((o) => o.id === state.selectedId);
     if (!sel) return;
     fn(sel, parseFloat(e.target.value));
     renderEditCanvas(); renderLayers();
   });
-  bindNum('inpX', (o, v) => { if (!isNaN(v)) o.x = v; });
-  bindNum('inpY', (o, v) => { if (!isNaN(v)) o.y = v; });
-  bindNum('inpW', (o, v) => { if (!isNaN(v)) o.w = clamp(v, 4, 800); });
-  bindNum('inpH', (o, v) => { if (!isNaN(v)) o.h = clamp(v, 4, 800); });
-  bindNum('inpRot', (o, v) => { o.rot = v; $('inpRotVal').textContent = `${Math.round(v)}°`; });
   bindNum('inpStrokeW', (o, v) => { o.strokeW = v; $('inpStrokeWVal').textContent = fmt(v); });
   let opSnap = false;
   $('inpOpacity').addEventListener('pointerdown', () => { opSnap = false; });
@@ -3111,7 +3133,6 @@
     }
     renderAll();
   }));
-  bindNum('inpInner', (o, v) => { o.inner = v; $('inpInnerVal').textContent = v.toFixed(2); });
 
   $('inpFill').addEventListener('input', (e) => {
     const op = e.target.dataset.opacity != null ? clamp(Math.round(+e.target.dataset.opacity), 0, 100) : null;
@@ -3157,12 +3178,6 @@
     if (!sel) return;
     sel.strokeNone = e.target.checked; renderAll();
   });
-  document.querySelectorAll('#dashSeg button').forEach((b) => b.addEventListener('click', () => {
-    const sel = state.objects.find((o) => o.id === state.selectedId);
-    if (!sel) return;
-    sel.dash = b.dataset.dash;
-    renderAll();
-  }));
 
   $('flipHBtn').addEventListener('click', () => { const s = state.objects.find((o) => o.id === state.selectedId); if (s) { snapshotUndo(); s.flipH = !s.flipH; renderAll(); } });
   $('flipVBtn').addEventListener('click', () => { const s = state.objects.find((o) => o.id === state.selectedId); if (s) { snapshotUndo(); s.flipV = !s.flipV; renderAll(); } });
@@ -3199,17 +3214,8 @@
     renderAll();
   }
   inPanel('#alignBtns [data-align]').forEach((b) => b.addEventListener('click', () => alignSelection(b.dataset.align)));
-  $('wrapPosBtn').addEventListener('click', () => {
-    const s = state.objects.find((o) => o.id === state.selectedId); if (!s) return;
-    const g = getShapeGeom();
-    snapshotUndo();
-    const w = g.w || g.s || g.R * 2;
-    const h = g.h || g.s || g.R * 2;
-    s.x = Math.round(state.frameX + mod(s.x - state.frameX + w / 2, w) - w / 2);
-    s.y = Math.round(state.frameY + mod(s.y - state.frameY + h / 2, h) - h / 2);
-    renderAll();
-  });
 
+  $('dupObjBtn').addEventListener('click', duplicateSelected);
   $('delObjBtn').addEventListener('click', deleteSelected);
   $('clearAllBtn').addEventListener('click', () => {
     if (!state.objects.length) return;
@@ -3269,7 +3275,7 @@
     const ft = sel.fillType || 'solid';
     inPanel('#fillTypeSeg button').forEach((b) => b.classList.toggle('active', b.dataset.ftype === ft));
     $('gradCtrls').style.display = ft === 'solid' ? 'none' : 'flex';
-    $('gradAngleCtrl').style.display = ft === 'linear' ? '' : 'none';
+    $('gradAngleCtrl').style.display = ft === 'solid' ? 'none' : '';
     if (!gradEditing) {
       const st = StudioGradient.stopsOf(sel);
       state.gradStopSel = clamp(state.gradStopSel || 0, 0, st.length - 1);
@@ -3288,6 +3294,11 @@
       sel.fillNone = false; $('inpFillNone').checked = false;
       if (!sel.fill2) sel.fill2 = '#ffffff';
       delete sel.gradLine;
+      if (sel.fillType === 'radial') {
+        sel.gradEllipse = { cx: 0, cy: 0, rx: 0.6, ry: 0.4, angle: sel.gradAngle || 0 };
+      } else {
+        delete sel.gradEllipse;
+      }
     }
     syncGradientUI(sel);
     renderAll();
@@ -3295,20 +3306,18 @@
   bindNum('inpGradAngle', (o, v) => {
     o.gradAngle = v;
     $('inpGradAngleVal').textContent = `${Math.round(v)}°`;
-    if (o.gradLine) {
+    if (o.fillType === 'radial') {
+      o.gradEllipse = { ...StudioGradient.ellipseOf(o), angle: v };
+      delete o.gradLine;
+    } else if (o.gradLine) {
       const rad = v * DEG;
       const g = o.gradLine;
-      if (o.fillType === 'radial') {
-        const len = Math.max(0.03, Math.hypot(g.x2 - g.x1, g.y2 - g.y1));
-        o.gradLine = { x1: g.x1, y1: g.y1, x2: g.x1 + len * Math.cos(rad), y2: g.y1 + len * Math.sin(rad) };
-      } else {
-        const cx = (g.x1 + g.x2) / 2, cy = (g.y1 + g.y2) / 2;
-        const half = Math.max(0.05, Math.hypot(g.x2 - g.x1, g.y2 - g.y1) / 2);
-        o.gradLine = {
-          x1: cx - half * Math.cos(rad), y1: cy - half * Math.sin(rad),
-          x2: cx + half * Math.cos(rad), y2: cy + half * Math.sin(rad)
-        };
-      }
+      const cx = (g.x1 + g.x2) / 2, cy = (g.y1 + g.y2) / 2;
+      const half = Math.max(0.05, Math.hypot(g.x2 - g.x1, g.y2 - g.y1) / 2);
+      o.gradLine = {
+        x1: cx - half * Math.cos(rad), y1: cy - half * Math.sin(rad),
+        x2: cx + half * Math.cos(rad), y2: cy + half * Math.sin(rad)
+      };
     }
   });
 
@@ -3420,7 +3429,7 @@
     const css = stops && stops.map((s) => `${StudioGradient.cssColor(s.color, StudioGradient.stopOpacity(s))} ${Math.round(s.offset * 100)}%`).join(', ');
     $('fillSw').style.background = !stops
       ? swatchBg(fill, fillOp)
-      : (ft === 'linear' ? `linear-gradient(${(sel.gradAngle || 0) + 90}deg, ${css})` : `radial-gradient(circle, ${css})`) + (hasStopAlpha ? `, ${CHK_CSS}` : '');
+      : (ft === 'linear' ? `linear-gradient(${(sel.gradAngle || 0) + 90}deg, ${css})` : `radial-gradient(ellipse, ${css})`) + (hasStopAlpha ? `, ${CHK_CSS}` : '');
     $('fillSw').classList.toggle('none', $('inpFillNone').checked);
     $('strokeSw').style.background = swatchBg($('inpStroke').value, strokeOp);
     $('strokeSw').classList.toggle('none', $('inpStrokeNone').checked);
@@ -3438,6 +3447,7 @@
     $('objOpacityCtrl').classList.toggle('off', !anySel);
     $('inpOpacity').disabled = !anySel;
     inPanel('#opacityPresets .chip').forEach((c) => { c.disabled = !anySel; });
+    $('dupObjBtn').disabled = !anySel;
     $('flipHBtn').disabled = !sel;
     $('flipVBtn').disabled = !sel;
     inPanel('#alignBtns [data-align]').forEach((b) => { b.disabled = !anySel; });
@@ -3445,6 +3455,7 @@
     ['opUnionBtn', 'opSubtractBtn', 'opIntersectBtn'].forEach((id) => { $(id).disabled = !many; });
     $('ungroupBtn').disabled = !(sel && (sel.type === 'group' || sel.type === 'svg'));
     $('toPathBtn').disabled = !selectionIds().some((id) => { const o = state.objects.find((x) => x.id === id); return o && (CONVERTIBLE.includes(o.type) || o.type === 'svg'); });
+    $('toLibBtn').disabled = !anySel;
     // Node options sit under the shapes and wake up in node-edit mode
     const ne = !!state.nodeEdit && isPath;
     $('propPathWrap').classList.toggle('off', !ne);
@@ -3472,6 +3483,8 @@
     $('tpPopBtn').classList.add('active');
     w.addEventListener('keydown', onEditorKeyDown);
     w.addEventListener('keyup', onEditorKeyUp);
+    w.addEventListener('copy', onEditorCopy);
+    w.addEventListener('paste', onEditorPaste);
     w.addEventListener('pagehide', dockPanel);
     renderAll();
   }
@@ -3776,6 +3789,7 @@
       id: nextId++, type: 'path', rot: 0, ...geo,
       fill: base.fill, fill2: base.fill2, fillOpacity: base.fillOpacity ?? 100, fillType: base.fillType, gradAngle: base.gradAngle,
       gradLine: base.gradLine ? { ...base.gradLine } : undefined,
+      gradEllipse: base.gradEllipse ? { ...base.gradEllipse } : undefined,
       stops: base.stops ? JSON.parse(JSON.stringify(base.stops)) : undefined, fillNone: false,
       stroke: base.stroke, strokeOpacity: base.strokeOpacity ?? 100, strokeNone: base.strokeNone, strokeW: base.strokeW, dash: base.dash, opacity: objOp(base)
     };
@@ -3826,7 +3840,7 @@
     snapshotUndo();
     const src = L.extend;
     const look = src
-      ? { label: src.label, hidden: src.hidden, fill: src.fill, fill2: src.fill2, fillOpacity: src.fillOpacity ?? 100, fillType: src.fillType, gradAngle: (src.gradAngle || 0) + (src.rot || 0), gradLine: src.gradLine ? { ...src.gradLine } : undefined, stops: src.stops ? JSON.parse(JSON.stringify(src.stops)) : undefined, fillNone: src.fillNone, stroke: src.stroke, strokeOpacity: src.strokeOpacity ?? 100, strokeNone: src.strokeNone, strokeW: src.strokeW, dash: src.dash, opacity: objOp(src) }
+      ? { label: src.label, hidden: src.hidden, fill: src.fill, fill2: src.fill2, fillOpacity: src.fillOpacity ?? 100, fillType: src.fillType, gradAngle: (src.gradAngle || 0) + (src.rot || 0), gradLine: src.gradLine ? { ...src.gradLine } : undefined, gradEllipse: src.gradEllipse ? { ...src.gradEllipse } : undefined, stops: src.stops ? JSON.parse(JSON.stringify(src.stops)) : undefined, fillNone: src.fillNone, stroke: src.stroke, strokeOpacity: src.strokeOpacity ?? 100, strokeNone: src.strokeNone, strokeW: src.strokeW, dash: src.dash, opacity: objOp(src) }
       : { fill: state.curFill || '#81b29a', fillOpacity: state.curFillOpacity ?? 100, fillNone: true, stroke: state.curStroke || '#f2cc8f', strokeOpacity: state.curStrokeOpacity ?? 100, strokeNone: false, strokeW: 3, dash: 'solid', opacity: 100 };
     const obj = { id: nextId++, type: 'path', x: cx, y: cy, w, h, bw: w, bh: h, rot: 0, ...look, pts, closed };
     if (closed) obj.fillNone = false;
@@ -3951,16 +3965,24 @@
     if (!objs.length) { showToast(t('copyNothing')); return; }
     const svg = objectsToStandaloneSvg(objs);
     const cb = sysClipboard();
-    const ok = cb ? await cb.writeSvg(svg) : await navigator.clipboard.writeText(svg).then(() => true, () => false);
+    let ok = false;
+    if (cb) {
+      try { ok = await cb.writeSvg(svg); } catch { ok = false; }
+    }
+    if (!ok) {
+      ok = await navigator.clipboard.writeText(svg).then(() => true, () => false);
+    }
     showToast(ok ? t('copiedSel') : t('copyFailed'));
   }
-  // 1) the main process: Inkscape's own format and plain text; 2) the page clipboard API: image/svg+xml
-  // (Electron's main process reads image/svg+xml from other programs as empty; the page API reads it fine).
+  // 1) the main process: OS SVG formats (Inkscape, macOS UTI) and plain text; 2) the page clipboard API: image/svg+xml and text
+  // (Electron's main process reads image/svg+xml from some programs as empty; the page API reads it fine).
   async function readClipboardSvg() {
     const cb = sysClipboard();
     if (cb) {
-      const s = await cb.readSvg();
-      if (s) return s;
+      try {
+        const s = await cb.readSvg();
+        if (s) return s;
+      } catch { /* fall back to page clipboard API below */ }
     }
     const focused = [toolPanel.ownerDocument.defaultView, window, window.parent]
       .find((w) => { try { return w.document.hasFocus(); } catch { return false; } }) || window;
@@ -3972,6 +3994,10 @@
           if (/<svg[\s>]/i.test(s)) return s;
         }
       }
+    } catch { /* try readText below */ }
+    try {
+      const s = (await focused.navigator.clipboard.readText()) || '';
+      if (/<svg[\s>]/i.test(s)) return s;
     } catch { /* clipboard not readable from here */ }
     return null;
   }
@@ -3998,8 +4024,9 @@
   }
   $('toLibBtn').addEventListener('click', () => {
     const ids = selectionIds();
+    if (!ids.length) return;
     const sel = ids.length === 1 ? selected() : null;
-    const objs = ids.length ? state.objects.filter((o) => ids.includes(o.id)) : state.objects.filter((o) => !o.hidden);
+    const objs = state.objects.filter((o) => ids.includes(o.id));
     if (!objs.length) return;
     const name = sel ? objDisplayName(sel) : (state.lang === 'zh' ? '组合' : 'Group');
     if (Studio.addElement({ name, svg: objectsToStandaloneSvg(objs) })) showToast(`${t('toLibDone')}${name}`);

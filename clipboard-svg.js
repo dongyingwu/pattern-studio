@@ -1,7 +1,7 @@
 // Reading SVG from the system clipboard (main process).
 // Inkscape puts its own "image/x-inkscape-svg" format there, Inkscape and Affinity Designer use
 // "image/svg+xml", and Illustrator, Figma and text editors use plain-text SVG.
-const FORMATS = ['image/x-inkscape-svg', 'image/svg+xml'];
+const FORMATS = ['image/x-inkscape-svg', 'org.inkscape.svg', 'image/svg+xml', 'public.svg-image'];
 const MAX_BYTES = 20 * 1024 * 1024;
 
 /** Clipboard bytes -> text. Handles UTF-8, UTF-16 (with or without BOM) and trailing NULs. */

@@ -38,15 +38,22 @@
     <button class="nav" data-view="kaleidoscope"><span class="ic">❋</span><span data-t="navKaleido">万花筒</span></button>
     <button class="nav" data-view="marbling"><span class="ic">≋</span><span data-t="navMarble">浮水染纸</span></button>
     <button class="nav" data-view="trace"><span class="ic">⌁</span><span data-t="navTrace">位图转矢量</span></button>
+    <button class="nav" data-view="rasterize"><span class="ic">▤</span><span data-t="navRasterize">矢量转位图</span></button>
     <div class="group" data-t="grpPattern">② 图案</div>
     <button class="nav" data-view="seamless"><span class="ic">▦</span><span data-t="navSeamless">位图无缝纹理</span></button>
     <button class="nav" data-view="vector"><span class="ic">◇</span><span data-t="navVectorPat">矢量无缝纹理</span></button>
 
     <!-- Kaleidoscope element library, shared by every view -->
     <div class="rail-lib" id="railLib">
-      <div class="rail-lib-h"><span data-t="libTitle">万花筒元素</span><span class="count" id="libCount">0</span></div>
+      <div class="rail-lib-h">
+        <span data-t="libTitle">万花筒元素</span>
+        <span class="count" id="libCount">0</span>
+        <button class="lib-pop" type="button" id="libPopBtn" data-tt="libPopTip" aria-label="Pop out / dock">
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+        </button>
+      </div>
       <div class="rail-lib-list" id="libGrid"></div>
-      <button class="add-k" type="button" id="addToKaleido"><span class="plus">+</span><span data-t="addToKaleido">加入万花筒</span></button>
+      <button class="add-k" type="button" id="addToKaleido"><span class="plus">+</span><span data-t="addToKaleido">从 SVG 导入图案</span></button>
     </div>
   </nav>
 

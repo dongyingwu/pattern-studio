@@ -140,10 +140,11 @@
     ctx.putImageData(img, 0, 0);
     return canvas;
   }
-  /** Rewrite every #rgb / #rrggbb colour in SVG text to its CMYK-safe equivalent. */
+  /** Rewrite every #rgb / #rrggbb colour in SVG text to its CMYK-safe equivalent (leaving #id refs untouched). */
   function proofSvgColors(svg) {
     const memo = new Map();
-    return svg.replace(/#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/g, (hex) => {
+    return svg.replace(/(url\(\s*['"]?#[0-9a-fA-F]+\b['"]?\s*\)|(?:href|xlink:href)\s*=\s*['"]#[0-9a-fA-F]+\b['"])|(#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b)/gi, (full, ref, hex) => {
+      if (ref) return ref;
       const key = hex.toLowerCase();
       if (!memo.has(key)) memo.set(key, safeHex(key));
       return memo.get(key);

@@ -64,8 +64,12 @@ button { font: inherit; color: inherit; }
   overflow-y: auto;
 }
 .rail-lib { flex: 1; min-height: 120px; margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
-.rail-lib-h { display: flex; align-items: center; gap: 6px; padding: 0 10px; color: var(--muted); font-size: 11.5px; }
+body.lib-window { margin: 0; height: 100vh; display: block; overflow: hidden; background: var(--panel); }
+body.lib-window .rail-lib { height: 100vh; margin: 0; padding: 10px 8px; border-top: 0; }
+.rail-lib-h { display: flex; align-items: center; gap: 6px; padding: 0 6px 0 10px; color: var(--muted); font-size: 11.5px; }
 .rail-lib-h .count { margin-left: auto; font-size: 10.5px; padding: 0 6px; border-radius: 8px; background: var(--panel-2); }
+.lib-pop { width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--panel-2); color: var(--accent); display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
+.lib-pop:hover, .lib-pop.active { border-color: var(--accent); background: #2b261f; }
 .rail-lib-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; padding: 0 2px; }
 .rail-lib-item { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel-2); }
 .rail-lib-item:hover { border-color: #44464d; }
@@ -75,10 +79,13 @@ button { font: inherit; color: inherit; }
 .rail-lib-item .del { flex-shrink: 0; width: 20px; height: 20px; border: 0; border-radius: 5px; padding: 0; cursor: pointer; background: none; color: var(--muted); font-size: 14px; line-height: 20px; }
 .rail-lib-item .del:hover, .rail-lib-item .del:focus-visible { background: #9e3128; color: #fff; }
 .rail-lib-empty { color: var(--muted); font-size: 11px; padding: 6px 8px; }
-.add-k { all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0 4px 4px; padding: 7px 10px;
-  border-radius: 8px; cursor: pointer; font-weight: 650; font-size: 12px; color: #1a1410; background: linear-gradient(135deg, #e8c796, #e07a5f); }
-.add-k:hover { filter: brightness(1.07); }
-.add-k .plus { font-size: 15px; line-height: 1; }
+.add-k { all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0 4px 4px; padding: 7px 8px;
+  border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 11.5px; line-height: 1.25; text-align: center; color: #f0d7b0; border: 1px solid rgba(232, 199, 150, 0.48);
+  background: linear-gradient(135deg, rgba(232, 199, 150, 0.22), rgba(217, 180, 107, 0.12));
+  transition: background .15s, border-color .15s, color .15s; }
+.add-k:hover { border-color: #e8c796; color: #fff4df;
+  background: linear-gradient(135deg, rgba(232, 199, 150, 0.34), rgba(217, 180, 107, 0.20)); }
+.add-k .plus { font-size: 14px; line-height: 1; flex-shrink: 0; }
 .rail .group { color: var(--muted); font-size: 11px; letter-spacing: .04em; padding: 14px 10px 4px; }
 .nav {
   display: flex; align-items: center; gap: 10px;

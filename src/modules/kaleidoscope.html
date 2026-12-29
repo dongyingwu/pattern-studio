@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>万宝筒 · 花草叶万花镜</title>
+  <title>万花魔镜 · 花草叶万花镜</title>
   <style>
     :root {
       --bg-0: #120e0b;
@@ -255,6 +255,17 @@
       flex-wrap: wrap;
     }
 
+    .mirror-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+
+    .mirror-grid .chip-btn {
+      padding: 6px 2px;
+      font-size: 11px;
+    }
+
     .btn {
       flex: 1;
       min-width: 0;
@@ -388,11 +399,157 @@
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
     }
 
-    .custom-grad { margin-top: 8px; padding: 8px; border-radius: 8px; border: 1px solid rgba(230,198,126,.25); background: rgba(0,0,0,.22); color: #f1e6cf; }
     .theme-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 7px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .theme-chip[data-theme="original"] {
+      color: #2f2a22;
+      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.85);
+    }
+
+    .theme-chip[data-theme="custom"] {
+      color: #fff6e6;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.72);
+    }
+
+    .custom-theme-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: 9px;
+      background: rgba(255, 240, 210, 0.04);
+      border: 1px dashed rgba(217, 180, 107, 0.34);
+    }
+
+    .custom-theme-panel.hidden {
+      display: none;
+    }
+
+    .grad-preview-bar {
+      width: 100%;
+      height: 16px;
+      border-radius: 6px;
+      border: 1px solid rgba(217, 180, 107, 0.42);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    .grad-stops-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 164px;
+      overflow-y: auto;
+    }
+
+    .grad-stop-swatch-btn {
+      width: 24px;
+      height: 18px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      padding: 0;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.28);
+    }
+    .grad-stop-swatch-btn:hover,
+    .grad-stop-swatch-btn.open {
+      border-color: #e6c67e;
+      box-shadow: 0 0 0 1px rgba(230, 198, 126, 0.55);
+    }
+    .grad-swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 4px;
+      padding: 6px;
+      margin: 2px 0 4px;
+      border-radius: 6px;
+      background: rgba(16, 12, 9, 0.94);
+      border: 1px solid rgba(217, 180, 107, 0.32);
+    }
+    .grad-swatch-opt {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 0;
+      cursor: pointer;
+    }
+    .grad-swatch-opt:hover {
+      transform: scale(1.12);
+      border-color: #fff;
+    }
+    .grad-swatch-opt.active {
+      border: 2px solid #e6c67e;
+      box-shadow: 0 0 0 1px #000;
+    }
+    .grad-stop-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .grad-stop-select {
+      flex: 1;
+      min-width: 0;
+      height: 26px;
+      border-radius: 6px;
+      border: 1px solid rgba(217, 180, 107, 0.30);
+      background: rgba(20, 15, 11, 0.88);
+      color: var(--text-main);
+      font-size: 11px;
+      padding: 0 6px;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+    }
+
+    .grad-stop-swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      border: 1px solid rgba(255, 240, 210, 0.48);
+      flex-shrink: 0;
+    }
+
+    .grad-stop-pos {
+      width: 34px;
+      font-size: 10px;
+      color: var(--gold);
+      text-align: right;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      flex-shrink: 0;
+    }
+
+    .grad-stop-del {
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      border: 1px solid rgba(217, 180, 107, 0.24);
+      background: rgba(255, 240, 210, 0.06);
+      color: var(--text-muted);
+      font-size: 13px;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .grad-stop-del:hover:not(:disabled) {
+      color: #ffebd6;
+      background: rgba(184, 59, 50, 0.45);
+    }
+
+    .grad-stop-del:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .cmyk-note {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
     }
 
     .theme-chip {
@@ -457,6 +614,101 @@
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
     }
 
+    /* Snapshot Preview Modal */
+    .snap-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(10, 7, 5, 0.84);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .snap-modal.open {
+      display: flex;
+    }
+
+    .snap-card {
+      width: min(440px, 100%);
+      padding: 18px;
+      border-radius: 18px;
+      background: rgba(24, 18, 14, 0.96);
+      border: 1px solid rgba(217, 180, 107, 0.35);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.85);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .snap-head {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--gold);
+      letter-spacing: 0.08em;
+    }
+
+    .snap-close {
+      appearance: none;
+      border: 1px solid rgba(217, 180, 107, 0.25);
+      background: rgba(255, 240, 210, 0.08);
+      color: var(--text-main);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .snap-img {
+      width: min(320px, 72vw);
+      height: min(320px, 72vw);
+      object-fit: contain;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(217, 180, 107, 0.48);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.65);
+      display: block;
+      background-color: #ece9e2;
+      background-image:
+        linear-gradient(45deg, #d8d3c9 25%, transparent 25%),
+        linear-gradient(-45deg, #d8d3c9 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #d8d3c9 75%),
+        linear-gradient(-45deg, transparent 75%, #d8d3c9 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    }
+
+    .snap-tip {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.5;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+    }
+
+    .snap-status {
+      font-size: 11px;
+      color: #f6dc9b;
+      min-height: 15px;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+    }
+
+    .snap-actions {
+      width: 100%;
+      display: flex;
+      gap: 8px;
+    }
+
     @media (max-width: 820px) {
       .app {
         grid-template-columns: 1fr;
@@ -487,7 +739,7 @@
   <div class="app">
     <!-- Pure Uncluttered Kaleidoscope Viewport -->
     <div class="stage-col">
-      <div class="eyepiece-wrap" id="eyepiece" aria-label="万宝筒镜筒">
+      <div class="eyepiece-wrap" id="eyepiece" aria-label="万花魔镜镜筒">
         <div class="eyepiece-rim"></div>
         <div class="angle-marker" id="angleMarker">
           <div class="handle-knob" id="handleKnob" aria-label="翡翠旋转把手"></div>
@@ -497,23 +749,28 @@
     </div>
 
     <!-- Right Lacquerware Control Panel -->
-    <aside class="sidebar" aria-label="万宝筒参数控制">
+    <aside class="sidebar" aria-label="万花魔镜参数控制">
       <!-- Real Optical Mirror Layout (User-Chosen) -->
       <div class="sidebar-section">
         <div class="sec-title">
           <span class="sec-title-left"><span class="seal-dot"></span>镜面布局</span>
           <span class="sec-val" id="mirrorVal">三镜等边 60°</span>
         </div>
-        <div class="row-btns" id="mirrorSystemBtns">
+        <div class="mirror-grid" id="mirrorSystemBtns">
           <button class="chip-btn active" data-system="three">三镜等边</button>
           <button class="chip-btn" data-system="two">双镜V型</button>
           <button class="chip-btn" data-system="four">四镜正方</button>
+          <button class="chip-btn" data-system="iso45">直角45°</button>
+          <button class="chip-btn" data-system="tri3060">星花30°</button>
+          <button class="chip-btn" data-system="sphere">球形等腰</button>
+          <button class="chip-btn" data-system="rect">长方四镜</button>
+          <button class="chip-btn" data-system="taper">锥形纵深</button>
         </div>
 
         <div class="two-mirror-sub hidden" id="twoMirrorSub">
           <div class="control-label">
-            <span>莲瓣数（360° ÷ 夹角）</span>
-            <span class="control-val" id="petalVal">6 瓣（60°）</span>
+            <span>对称份数（360° ÷ 夹角）</span>
+            <span class="control-val" id="petalVal">6 份（60°）</span>
           </div>
           <div class="row-btns" id="petalBtns">
             <button class="chip-btn" data-petals="3">3</button>
@@ -526,43 +783,67 @@
           </div>
         </div>
 
-        <div class="sub-caption" id="layoutDesc">等边三棱柱三面全反射，如藻井锦纹铺满视野。</div>
       </div>
 
       <!-- Traditional Glass & Jade Pieces + Random Mix -->
       <div class="sidebar-section">
         <div class="sec-title">
-          <span class="sec-title-left"><span class="seal-dot"></span>花草与色系</span>
-          <span class="sec-val" id="themeNameVal">敦煌宝花</span>
+          <span class="sec-title-left"><span class="seal-dot"></span>内容与色系</span>
+          <span class="sec-val" id="themeNameVal">原色</span>
         </div>
+
+        <div class="row-btns" id="contentModeBtns" style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;">
+          <button type="button" class="chip-btn active" data-content="botanical" style="padding:6px 2px;font-size:11px;">花草</button>
+          <button type="button" class="chip-btn" data-content="glass" style="padding:6px 2px;font-size:11px;">碎玻璃</button>
+          <button type="button" class="chip-btn" data-content="oil" style="padding:6px 2px;font-size:11px;">彩油</button>
+          <button type="button" class="chip-btn" data-content="papercut" style="padding:6px 2px;font-size:11px;">剪纸窗花</button>
+          <button type="button" class="chip-btn" data-content="snowflake" style="padding:6px 2px;font-size:11px;">雪花冰晶</button>
+          <button type="button" class="chip-btn" data-content="zaojing" style="padding:6px 2px;font-size:11px;">几何藻井</button>
+          <button type="button" class="chip-btn" data-content="lace" style="padding:6px 2px;font-size:11px;">蕾丝边</button>
+          <button type="button" class="chip-btn" data-content="user" data-elem="user" style="padding:6px 2px;font-size:11px;">我的矢量</button>
+        </div>
+        <div class="control-label" style="margin-top:6px;">
+          <span class="sec-val" id="libCountVal">元素库：0 个</span>
+        </div>
+        <div class="sub-caption" id="libEmptyHint" style="display:none">元素库为空：在“矢量绘图”中选中对象，点“加入万花筒”。</div>
 
         <div class="theme-grid" id="themeGrid"></div>
-        <div class="custom-grad" id="customGradBox" style="display:none"></div>
 
-        <div class="control-item">
-          <div class="control-label">
-            <span>元素来源</span>
-            <span class="sec-val" id="libCountVal">元素库：0 个</span>
+        <div class="custom-theme-panel hidden" id="customGradBox">
+          <div class="grad-preview-bar" id="gradPreviewBar"></div>
+          <div class="grad-stops-list" id="gradStopsList"></div>
+          <div class="row-btns" style="align-items:center;">
+            <button class="btn" id="addGradStopBtn" type="button">+ 增中间色</button>
+            <button class="btn" id="subGradStopBtn" type="button">− 减中间色</button>
           </div>
-          <div class="row-btns" id="elemSourceBtns">
-            <button class="chip-btn active" data-elem="builtin">花草</button>
-            <button class="chip-btn" data-elem="user">我的矢量</button>
-            <button class="chip-btn" data-elem="mix">混合</button>
-          </div>
-          <div class="sub-caption" id="libEmptyHint" style="display:none">元素库为空：在“矢量绘图”中选中对象，点“存为元素”。</div>
+          <div class="cmyk-note">起点/终点不可移除，中间色标 0–3 个（CMYK 安全色）</div>
         </div>
 
         <div class="control-item">
           <div class="control-label">
-            <span>花草数量</span>
-            <span class="control-val" id="countVal">56 片</span>
+            <span>背景光</span>
+            <span class="control-val" id="bgLightVal">暖光灯</span>
           </div>
-          <input type="range" id="countRange" min="16" max="110" step="2" value="56" />
+          <div class="row-btns" id="bgLightBtns" style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;">
+            <button type="button" class="chip-btn" data-bglight="dark" style="padding:6px 2px;font-size:11px;">黑暗</button>
+            <button type="button" class="chip-btn active" data-bglight="warm" style="padding:6px 2px;font-size:11px;">暖光灯</button>
+            <button type="button" class="chip-btn" data-bglight="cool" style="padding:6px 2px;font-size:11px;">冷光灯</button>
+            <button type="button" class="chip-btn" data-bglight="candle" style="padding:6px 2px;font-size:11px;">烛光</button>
+            <button type="button" class="chip-btn" data-bglight="sun" style="padding:6px 2px;font-size:11px;">阳光</button>
+          </div>
         </div>
 
         <div class="control-item">
           <div class="control-label">
-            <span>花叶大小</span>
+            <span id="countLabelText">花草数量</span>
+            <span class="control-val" id="countVal">14 片</span>
+          </div>
+          <input type="range" id="countRange" min="3" max="50" step="1" value="14" />
+        </div>
+
+        <div class="control-item">
+          <div class="control-label">
+            <span id="sizeLabelText">花叶大小</span>
             <span class="control-val" id="sizeVal">1.00×</span>
           </div>
           <input type="range" id="sizeRange" min="0.5" max="1.7" step="0.05" value="1.0" />
@@ -570,15 +851,14 @@
 
         <div class="control-item">
           <div class="control-label">
-            <span>花瓣瓣数</span>
-            <span class="control-val" id="facetsVal">5 棱（五边形）</span>
+            <span>大小差异</span>
+            <span class="control-val" id="sizeSpreadVal">35%（适中）</span>
           </div>
-          <input type="range" id="facetsRange" min="3" max="10" step="1" value="5" />
+          <input type="range" id="sizeSpreadRange" min="0" max="100" step="5" value="35" />
         </div>
 
         <div class="row-btns">
-          <button class="btn btn-primary" id="randomMixBtn">随机选择</button>
-          <button class="btn" id="refillBtn">重撒花草</button>
+          <button class="btn btn-primary" id="refillBtn">重撒景物</button>
         </div>
       </div>
 
@@ -619,21 +899,71 @@
           </div>
         </div>
         <button class="btn btn-primary" id="unitSvgBtn" style="width:100%;margin-top:10px">保存重复单元（SVG）</button>
+        <button class="btn" id="toRasterSeamlessBtn" style="width:100%;margin-top:6px">位图无缝纹理 →</button>
       </div>
     </aside>
+  </div>
+
+  <div class="snap-modal" id="rasterModal" role="dialog" aria-modal="true" aria-label="位图无缝纹理">
+    <div class="snap-card" style="max-width:340px;">
+      <div class="snap-head">
+        <span>发送到位图无缝纹理</span>
+        <button class="snap-close" id="rasterCloseBtn" type="button" aria-label="关闭">&times;</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;width:100%;padding:4px 0;">
+        <div class="control-label">
+          <span>图像宽度 (px)</span>
+          <span class="control-val" id="rasterDimsVal">240 × 240 px</span>
+        </div>
+        <input id="rasterWidthInput" type="number" min="32" max="4096" step="1" value="240"
+          style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid rgba(217,180,107,0.38);background:rgba(16,12,9,0.92);color:#f3e8d2;font:inherit;font-variant-numeric:tabular-nums;" />
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;" id="rasterPresetBtns">
+          <button type="button" class="chip-btn active" data-rw="240">240</button>
+          <button type="button" class="chip-btn" data-rw="512">512</button>
+          <button type="button" class="chip-btn" data-rw="1024">1024</button>
+          <button type="button" class="chip-btn" data-rw="2048">2048</button>
+        </div>
+        <div class="sub-caption" id="rasterFrameHint">自动选框：六边形</div>
+      </div>
+      <div class="snap-actions" style="width:100%;display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn" id="rasterCancelBtn" type="button">取消</button>
+        <button class="btn btn-primary" id="rasterSendBtn" type="button">确认发送</button>
+      </div>
+    </div>
   </div>
 
   <script src="../shared/cmyk.js"></script>
   <script src="../shared/studio.js"></script>
   <script src="../shared/autoi18n.js"></script>
-  <script src="../shared/gradient.js"></script>
-  <script src="../shared/gradient-editor.js"></script>
-  <script src="../shared/svgrecorder.js"></script>
   <script src="../shared/svgsafe.js"></script>
   <script>
     (() => {
       // 4 Authentic Chinese Heritage Styles: 敦煌宝花, 唐三彩, 青花瓷, 仿玉
       const THEMES = {
+        original: {
+          name: '原色',
+          preview: '#efe8da',
+          bgCenter: '#fbf8f1',
+          bgMid: '#f1ebe0',
+          bgOuter: '#dfd7c8',
+          canvasBase: '#f3eee4',
+          vigEdge: 'rgba(136, 126, 108, 0.42)',
+          strokeColor: 'rgba(92, 74, 56, 0.34)',
+          centerDot: 'rgba(218, 174, 68, 0.94)',
+          centerInner: 'rgba(132, 92, 42, 0.84)',
+          pipStroke: '#8d7958',
+          exportBg: '#e4ddd0',
+          blend: 'source-over',
+          isLight: true,
+          colors: [
+            { r: 218, g: 88, b: 102, a: 0.92 },   // 自然绯粉/玫瑰红
+            { r: 242, g: 184, b: 64, a: 0.92 },   // 菊花暖黄
+            { r: 236, g: 148, b: 162, a: 0.90 },  // 荷花淡粉
+            { r: 148, g: 112, b: 182, a: 0.88 },  // 兰花浅紫
+            { r: 244, g: 232, b: 212, a: 0.92 },  // 玉兰乳白
+            { r: 212, g: 72, b: 58, a: 0.92 }     // 山茶正红
+          ]
+        },
         dunhuang: {
           name: '敦煌宝花',
           preview: 'linear-gradient(135deg, #9d322b, #c98f3f, #286a6c)',
@@ -725,30 +1055,29 @@
             { r: 178, g: 196, b: 172, a: 0.68 },  // 岫岩青玉
             { r: 198, g: 172, b: 126, a: 0.62 }   // 沁色糖玉
           ]
+        },
+        custom: {
+          name: '自定义',
+          preview: 'conic-gradient(from 45deg, #d95b6a, #f0b64a, #4c8c58, #7b68b8, #d95b6a)',
+          bgCenter: '#f5f0e6',
+          bgMid: '#e8e0d2',
+          bgOuter: '#cfc5b4',
+          canvasBase: '#ebe4d8',
+          vigEdge: 'rgba(110, 102, 88, 0.44)',
+          strokeColor: 'rgba(84, 72, 58, 0.36)',
+          centerDot: 'rgba(218, 174, 68, 0.94)',
+          centerInner: 'rgba(128, 92, 42, 0.84)',
+          pipStroke: '#b58e4c',
+          exportBg: '#dfd7c8',
+          blend: 'source-over',
+          isLight: true,
+          colors: [
+            { r: 217, g: 91, b: 106, a: 0.92 },
+            { r: 240, g: 182, b: 74, a: 0.92 },
+            { r: 123, g: 104, b: 184, a: 0.90 }
+          ]
         }
       };
-
-      // "Original": your vectors keep their own colours. "Custom gradient": colours sampled from your stops.
-      THEMES.original = {
-        ...THEMES.dunhuang, name: '原色', original: true,
-        preview: 'conic-gradient(from 30deg, #c44034, #e0a244, #2a7a76, #305c9e, #b86c42, #c44034)'
-      };
-      THEMES.custom = { ...THEMES.dunhuang, name: '自定义渐变', custom: true };
-      const DEFAULT_STOPS = [{ offset: 0, color: '#1d3557' }, { offset: 0.5, color: '#e9c46a' }, { offset: 1, color: '#e07a5f' }];
-      let customStops = (() => { try { const s = JSON.parse(localStorage.getItem('studio.kaleido.stops')); return Array.isArray(s) && s.length >= 2 ? s : DEFAULT_STOPS; } catch { return DEFAULT_STOPS; } })();
-      function applyCustomStops(stops) {
-        customStops = stops;
-        try { localStorage.setItem('studio.kaleido.stops', JSON.stringify(stops)); } catch { /* storage blocked */ }
-        THEMES.custom.colors = Array.from({ length: 9 }, (_, i) => {
-          const hex = StudioGradient.colorAt(stops, i / 8);
-          const n = parseInt(hex.slice(1), 16);
-          return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255, a: 0.9 };
-        });
-        THEMES.custom.preview = `linear-gradient(90deg, ${stops.map((s) => `${s.color} ${Math.round(s.offset * 100)}%`).join(', ')})`;
-        const chip = document.querySelector('.theme-chip[data-theme="custom"]');
-        if (chip) chip.style.background = THEMES.custom.preview;
-      }
-      applyCustomStops(customStops);
 
       const FACET_NAMES = {
         3: '三叶', 4: '四瓣海棠', 5: '五瓣梅', 6: '六瓣莲',
@@ -758,12 +1087,15 @@
       const state = {
         mirrorSystem: 'three',
         petals: 6,
-        theme: 'dunhuang',
+        contentMode: 'botanical',
+        theme: 'original',
         mixedMode: false,
         randomSizeMode: false,
         randomFacetsMode: false,
-        count: 56,
+        count: 14,
         shardSize: 1.0,
+        sizeSpread: 0.35,
+        bgLight: 'warm',
         facetSides: 5,
         medium: 'oil',
         turbulence: 0.45,
@@ -922,10 +1254,12 @@
 
       function pickBotanicalLeafColor(themeKey, randomMix = false) {
         if (randomMix) {
-          const c = hslToRgb(rand(72, 158), rand(0.28, 0.62), rand(0.26, 0.52));
-          return { r: c.r, g: c.g, b: c.b, a: rand(0.84, 0.96) };
+          const h = rand(72, 158);
+          const s = rand(28, 62);
+          const l = rand(26, 52);
+          const [r, g, b] = hslToRgb(h, s, l);
+          return { r, g, b, a: rand(0.84, 0.96) };
         }
-        if (THEMES[themeKey] && THEMES[themeKey].custom) return pickColor(false);
         const leafPalettes = {
           dunhuang: [
             { r: 58, g: 98, b: 64, a: 0.90 },
@@ -945,11 +1279,22 @@
             { r: 32, g: 62, b: 108, a: 0.90 },
             { r: 96, g: 134, b: 170, a: 0.78 }
           ],
+          original: [
+            { r: 62, g: 126, b: 68, a: 0.92 },
+            { r: 88, g: 148, b: 76, a: 0.90 },
+            { r: 46, g: 102, b: 56, a: 0.94 },
+            { r: 124, g: 164, b: 92, a: 0.86 }
+          ],
           jade: [
             { r: 46, g: 118, b: 84, a: 0.88 },
             { r: 76, g: 142, b: 106, a: 0.84 },
             { r: 34, g: 92, b: 68, a: 0.92 },
             { r: 114, g: 162, b: 128, a: 0.80 }
+          ],
+          custom: [
+            { r: 76, g: 140, b: 88, a: 0.92 },
+            { r: 102, g: 162, b: 108, a: 0.88 },
+            { r: 54, g: 112, b: 66, a: 0.94 }
           ]
         };
         const pal = leafPalettes[themeKey] || leafPalettes.dunhuang;
@@ -957,10 +1302,44 @@
       }
 
       // Realistic botanical elements: fresh blossoms, layered peony/lotus, veined leaves, fern fronds, grass sprigs, fallen petals
+      function generateGlassPolygon(shapeType) {
+        const pts = [];
+        if (shapeType === 'irregular') {
+          const n = Math.floor(rand(4, 7.99));
+          let ang = rand(0, Math.PI * 2);
+          for (let i = 0; i < n; i++) {
+            const step = ((Math.PI * 2) / n) * rand(0.68, 1.32);
+            ang += step;
+            const rad = rand(0.46, 1.08);
+            pts.push({ x: Math.cos(ang) * rad, y: Math.sin(ang) * rad });
+          }
+        } else if (shapeType === 'wedge') {
+          const tip = rand(0.95, 1.24);
+          const baseW = rand(0.32, 0.56);
+          const skew = rand(-0.22, 0.22);
+          pts.push({ x: skew, y: -tip });
+          pts.push({ x: baseW, y: rand(0.45, 0.82) });
+          if (Math.random() < 0.55) {
+            pts.push({ x: rand(-0.18, 0.18), y: rand(0.75, 1.02) });
+          }
+          pts.push({ x: -baseW * rand(0.75, 1.15), y: rand(0.38, 0.80) });
+        } else {
+          // Chipped trapezoid / parallelogram glass shard
+          const w1 = rand(0.42, 0.72), w2 = rand(0.62, 0.96);
+          const h1 = rand(0.55, 0.82), h2 = rand(0.48, 0.82);
+          const slant = rand(-0.26, 0.26);
+          pts.push({ x: -w1 + slant, y: -h1 });
+          pts.push({ x: w1 + slant * 0.6, y: -h1 * rand(0.72, 1.05) });
+          pts.push({ x: w2, y: h2 });
+          pts.push({ x: -w2 * rand(0.72, 1.08), y: h2 * rand(0.78, 1.08) });
+        }
+        return pts;
+      }
+
       // ---- User vector elements (from the vector drawing module) ----
       let userImgs = [];
       let userEls = []; // library entries matching userImgs, for SVG output
-      // Recolour a vector to a style colour, keeping its light and shade.
+      let elementCache = [];
       const tintCache = new Map();
       function tinted(i, r, g, b) {
         const key = `${i}|${r},${g},${b}`;
@@ -985,7 +1364,7 @@
         const token = ++loadToken;
         tintCache.clear();
         document.getElementById('libCountVal').textContent = `元素库：${list.length} 个`;
-        document.getElementById('libEmptyHint').style.display = (list.length || state.elemSource === 'builtin') ? 'none' : '';
+        document.getElementById('libEmptyHint').style.display = (list.length || state.contentMode !== 'user') ? 'none' : '';
         return Promise.all(list.map((el) => new Promise((resolve) => {
           const img = new Image();
           img.onload = () => {
@@ -1005,60 +1384,359 @@
           elementCache = [];
         });
       }
-      function useUserElement() {
-        if (!userImgs.length) return false;
-        return state.elemSource === 'user' || (state.elemSource === 'mix' && Math.random() < 0.5);
+      function elementParts(i) {
+        if (elementCache[i]) return elementCache[i];
+        const doc = new DOMParser().parseFromString(userEls[i].svg, 'image/svg+xml');
+        const el = doc.querySelector('svg');
+        StudioSvgSafe.sanitizeSvg(el, `e${i}-`); // elements may share ids such as sg-1
+        const vb = el.getAttribute('viewBox') || `0 0 ${el.getAttribute('width') || 100} ${el.getAttribute('height') || 100}`;
+        return (elementCache[i] = { vb, inner: el.innerHTML });
+      }
+      function tintFilter(defs, used, r, g, b) {
+        const id = `kt${((r << 16) | (g << 8) | b).toString(16).padStart(6, '0')}`;
+        if (!used.has(id)) {
+          used.add(id);
+          const lc = Math.max(0.05, (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255);
+          const row = (c) => { const k = (c / 255) / lc; return `${fmt(0.2126 * k)} ${fmt(0.7152 * k)} ${fmt(0.0722 * k)} 0 0`; };
+          defs.push(`<filter id="${id}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${row(r)} ${row(g)} ${row(b)} 0 0 0 1 0"/></filter>`);
+        }
+        return id;
       }
 
       function makeShard(index, randomMix = false) {
-        if (useUserElement()) {
-          const individualSize = randomMix ? (Math.random() < 0.45 ? rand(0.5, 0.8) : rand(1.1, 1.6)) : 1.0;
+        if (state.contentMode === 'user') {
+          if (!userImgs.length) return null;
+          const sizeOffset = rand(-1, 1);
+          const individualSize = Math.max(0.32, 1.0 + sizeOffset * state.sizeSpread * 0.85);
           const baseRadius = rand(0.095, 0.16);
           const radius = baseRadius * individualSize * state.shardSize;
           const a = Math.random() * Math.PI * 2;
           const r = Math.sqrt(Math.random()) * 0.76;
+          const c = pickColor(randomMix || state.mixedMode);
           return {
-            id: index, kind: 'user', isLeaf: false, sides: state.facetSides, individualSize,
+            id: index, kind: 'user', isLeaf: false, sides: state.facetSides, sizeOffset, individualSize,
             imgIndex: Math.floor(Math.random() * userImgs.length),
             x: Math.cos(a) * r, y: Math.min(0.76, Math.sin(a) * r + 0.14), prevX: 0, prevY: 0, prevAngle: 0,
             vx: rand(-0.18, 0.18), vy: rand(-0.18, 0.18), angle: Math.random() * Math.PI * 2, omega: rand(-1.4, 1.4),
             baseRadius, basePoints: [], radius, mass: radius * radius, points: [],
-            ...(({ r, g, b }) => ({ r, g, b }))(pickColor(randomMix || state.mixedMode)), a: 1, shinePhase: 0, veinSeed: 0
+            r: c.r, g: c.g, b: c.b, a: 1, shinePhase: 0, veinSeed: 0
           };
         }
+        if (state.contentMode === 'glass') {
+          const gRoll = Math.random();
+          let kind = 'glass_poly';
+          let baseRadius = rand(0.088, 0.156);
+          let basePoints = [];
+          if (gRoll < 0.44) {
+            kind = 'glass_poly';
+            basePoints = generateGlassPolygon('irregular');
+          } else if (gRoll < 0.70) {
+            kind = 'glass_poly';
+            baseRadius = rand(0.092, 0.162);
+            basePoints = generateGlassPolygon('wedge');
+          } else if (gRoll < 0.86) {
+            kind = 'glass_poly';
+            basePoints = generateGlassPolygon('trapezoid');
+          } else {
+            kind = 'glass_bead';
+            baseRadius = rand(0.068, 0.122);
+          }
+
+          let c;
+          if (state.theme === 'original') {
+            const rgb = hslToRgb(rand(0, 360), rand(0.65, 0.95), rand(0.44, 0.68));
+            c = { r: rgb.r, g: rgb.g, b: rgb.b, a: rand(0.62, 0.86) };
+          } else if (state.theme === 'custom') {
+            c = sampleCustomGradient(Math.random());
+            c.a = rand(0.64, 0.88);
+          } else {
+            c = pickColor(randomMix || state.mixedMode);
+            c = { r: c.r, g: c.g, b: c.b, a: rand(0.62, 0.88) };
+          }
+
+          const sizeOffset = rand(-1, 1);
+          const individualSize = Math.max(0.32, 1.0 + sizeOffset * state.sizeSpread * 0.85);
+          const mult = individualSize * state.shardSize;
+          const radius = baseRadius * mult;
+          const points = basePoints.map(p => ({ x: p.x * radius, y: p.y * radius }));
+          const a = Math.random() * Math.PI * 2;
+          const rPos = Math.sqrt(Math.random()) * 0.76;
+          return {
+            id: index,
+            kind,
+            isLeaf: false,
+            isGlass: true,
+            sides: basePoints.length || 0,
+            sizeOffset,
+            individualSize,
+            x: Math.cos(a) * rPos,
+            y: Math.min(0.76, Math.sin(a) * rPos + 0.14),
+            prevX: 0, prevY: 0, prevAngle: 0,
+            vx: rand(-0.18, 0.18), vy: rand(-0.18, 0.18),
+            angle: Math.random() * Math.PI * 2,
+            omega: rand(-1.6, 1.6),
+            baseRadius,
+            basePoints,
+            radius,
+            mass: radius * radius * (kind === 'glass_bead' ? 1.25 : 0.95),
+            points,
+            r: c.r, g: c.g, b: c.b, a: c.a,
+            shinePhase: Math.random() * Math.PI * 2,
+            veinSeed: rand(0, 100)
+          };
+        }
+
+        if (state.contentMode === 'oil') {
+          const isBubble = Math.random() < 0.24;
+          const kind = isBubble ? 'oil_bubble' : 'oil_drop';
+          const baseRadius = isBubble ? rand(0.036, 0.072) : rand(0.076, 0.158);
+          let c;
+          if (isBubble) {
+            c = { r: 240, g: 248, b: 255, a: rand(0.45, 0.72) };
+          } else if (state.theme === 'original') {
+            const rgb = hslToRgb(rand(0, 360), rand(0.68, 0.96), rand(0.48, 0.68));
+            c = { r: rgb.r, g: rgb.g, b: rgb.b, a: rand(0.56, 0.80) };
+          } else if (state.theme === 'custom') {
+            c = sampleCustomGradient(Math.random());
+            c.a = rand(0.58, 0.82);
+          } else {
+            c = pickColor(randomMix || state.mixedMode);
+            c = { r: c.r, g: c.g, b: c.b, a: rand(0.56, 0.82) };
+          }
+          const sizeOffset = rand(-1, 1);
+          const individualSize = Math.max(0.32, 1.0 + sizeOffset * state.sizeSpread * 0.85);
+          const mult = individualSize * state.shardSize;
+          const radius = baseRadius * mult;
+          const a = Math.random() * Math.PI * 2;
+          const rPos = Math.sqrt(Math.random()) * 0.76;
+          return {
+            id: index,
+            kind,
+            isLeaf: false,
+            isOil: true,
+            sides: 0,
+            aspect: rand(0.68, 1.0),
+            sizeOffset,
+            individualSize,
+            x: Math.cos(a) * rPos,
+            y: Math.min(0.76, Math.sin(a) * rPos + 0.14),
+            prevX: 0, prevY: 0, prevAngle: 0,
+            vx: rand(-0.14, 0.14), vy: rand(-0.14, 0.14),
+            angle: Math.random() * Math.PI * 2,
+            omega: rand(-0.9, 0.9),
+            baseRadius,
+            basePoints: [],
+            radius,
+            mass: radius * radius * (isBubble ? 0.45 : 0.88),
+            points: [],
+            r: c.r, g: c.g, b: c.b, a: c.a,
+            shinePhase: Math.random() * Math.PI * 2,
+            veinSeed: rand(0, 100)
+          };
+        }
+
+        if (state.contentMode === 'papercut') {
+          const pRoll = Math.random();
+          const kind = pRoll < 0.30 ? 'pc_rosette' : pRoll < 0.56 ? 'pc_haitang' : pRoll < 0.80 ? 'pc_lattice' : 'pc_ruyi';
+          const baseRadius = rand(0.088, 0.156);
+          let c;
+          if (state.theme === 'original') {
+            // Classic auspicious paper-cut cinnabar/crimson & gold
+            c = Math.random() < 0.82
+              ? { r: Math.round(rand(176, 212)), g: Math.round(rand(28, 48)), b: Math.round(rand(32, 46)), a: 0.94 }
+              : { r: 214, g: 162, b: 56, a: 0.94 };
+          } else if (state.theme === 'custom') {
+            c = sampleCustomGradient(Math.random());
+            c.a = 0.94;
+          } else {
+            c = pickColor(randomMix || state.mixedMode);
+            c = { r: c.r, g: c.g, b: c.b, a: 0.94 };
+          }
+          const sizeOffset = rand(-1, 1);
+          const individualSize = Math.max(0.32, 1.0 + sizeOffset * state.sizeSpread * 0.85);
+          const mult = individualSize * state.shardSize;
+          const radius = baseRadius * mult;
+          const a = Math.random() * Math.PI * 2;
+          const rPos = Math.sqrt(Math.random()) * 0.76;
+          return {
+            id: index,
+            kind,
+            isLeaf: false,
+            isPapercut: true,
+            sides: Math.floor(rand(4, 9)),
+            sizeOffset,
+            individualSize,
+            x: Math.cos(a) * rPos,
+            y: Math.min(0.76, Math.sin(a) * rPos + 0.14),
+            prevX: 0, prevY: 0, prevAngle: 0,
+            vx: rand(-0.16, 0.16), vy: rand(-0.16, 0.16),
+            angle: Math.random() * Math.PI * 2,
+            omega: rand(-1.1, 1.1),
+            baseRadius,
+            basePoints: [],
+            radius,
+            mass: radius * radius * 0.72,
+            points: [],
+            r: c.r, g: c.g, b: c.b, a: c.a,
+            shinePhase: Math.random() * Math.PI * 2,
+            veinSeed: rand(0, 100)
+          };
+        }
+
+        if (state.contentMode === 'snowflake') {
+          const kind = Math.random() < 0.62 ? 'sf_dendrite' : 'sf_plate';
+          const baseRadius = rand(0.086, 0.160);
+          let c;
+          if (state.theme === 'original') {
+            const frost = [
+              { r: 232, g: 246, b: 255, a: 0.92 },
+              { r: 174, g: 218, b: 244, a: 0.90 },
+              { r: 120, g: 184, b: 226, a: 0.88 },
+              { r: 255, g: 255, b: 255, a: 0.95 }
+            ];
+            c = frost[Math.floor(Math.random() * frost.length)];
+          } else if (state.theme === 'custom') {
+            c = sampleCustomGradient(Math.random());
+            c.a = 0.92;
+          } else {
+            c = pickColor(randomMix || state.mixedMode);
+            c = { r: c.r, g: c.g, b: c.b, a: 0.92 };
+          }
+          const sizeOffset = rand(-1, 1);
+          const individualSize = Math.max(0.32, 1.0 + sizeOffset * state.sizeSpread * 0.85);
+          const mult = individualSize * state.shardSize;
+          const radius = baseRadius * mult;
+          const a = Math.random() * Math.PI * 2;
+          const rPos = Math.sqrt(Math.random()) * 0.76;
+          return {
+            id: index, kind, isLeaf: false, sides: 6, sizeOffset, individualSize,
+            x: Math.cos(a) * rPos, y: Math.min(0.76, Math.sin(a) * rPos + 0.14),
+            prevX: 0, prevY: 0, prevAngle: 0,
+            vx: rand(-0.14, 0.14), vy: rand(-0.14, 0.14),
+            angle: Math.random() * Math.PI * 2, omega: rand(-1.0, 1.0),
+            baseRadius, basePoints: [], radius, mass: radius * radius * 0.56, points: [],
+            r: c.r, g: c.g, b: c.b, a: c.a, shinePhase: Math.random() * Math.PI * 2, veinSeed: rand(0, 100)
+          };
+        }
+
+        if (state.contentMode === 'zaojing') {
+          const zr = Math.random();
+          const kind = zr < 0.40 ? 'zj_octagon' : zr < 0.72 ? 'zj_key' : 'zj_cross';
+          const baseRadius = rand(0.090, 0.158);
+          let c;
+          if (state.theme === 'original') {
+            const zPal = [
+              { r: 186, g: 58, b: 48, a: 0.92 },
+              { r: 42, g: 112, b: 108, a: 0.92 },
+              { r: 214, g: 162, b: 56, a: 0.94 },
+              { r: 48, g: 82, b: 138, a: 0.92 }
+            ];
+            c = zPal[Math.floor(Math.random() * zPal.length)];
+          } else if (state.theme === 'custom') {
+            c = sampleCustomGradient(Math.random());
+            c.a = 0.92;
+          } else {
+            c = pickColor(randomMix || state.mixedMode);
+            c = { r: c.r, g: c.g, b: c.b, a: 0.92 };
+          }
+          const sizeOffset = rand(-1, 1);
+          const individualSize = Math.max(0.32, 1.0 + sizeOffset * state.sizeSpread * 0.85);
+          const mult = individualSize * state.shardSize;
+          const radius = baseRadius * mult;
+          const a = Math.random() * Math.PI * 2;
+          const rPos = Math.sqrt(Math.random()) * 0.76;
+          return {
+            id: index, kind, isLeaf: false, sides: 8, sizeOffset, individualSize,
+            x: Math.cos(a) * rPos, y: Math.min(0.76, Math.sin(a) * rPos + 0.14),
+            prevX: 0, prevY: 0, prevAngle: 0,
+            vx: rand(-0.15, 0.15), vy: rand(-0.15, 0.15),
+            angle: Math.random() * Math.PI * 2, omega: rand(-0.9, 0.9),
+            baseRadius, basePoints: [], radius, mass: radius * radius * 0.92, points: [],
+            r: c.r, g: c.g, b: c.b, a: c.a, shinePhase: Math.random() * Math.PI * 2, veinSeed: rand(0, 100)
+          };
+        }
+
+        if (state.contentMode === 'lace') {
+          const kind = Math.random() < 0.54 ? 'lc_doily' : 'lc_scallop';
+          const baseRadius = rand(0.088, 0.158);
+          let c;
+          if (state.theme === 'original') {
+            const lPal = [
+              { r: 252, g: 249, b: 242, a: 0.92 },
+              { r: 242, g: 232, b: 214, a: 0.90 },
+              { r: 226, g: 212, b: 190, a: 0.88 }
+            ];
+            c = lPal[Math.floor(Math.random() * lPal.length)];
+          } else if (state.theme === 'custom') {
+            c = sampleCustomGradient(Math.random());
+            c.a = 0.90;
+          } else {
+            c = pickColor(randomMix || state.mixedMode);
+            c = { r: c.r, g: c.g, b: c.b, a: 0.90 };
+          }
+          const sizeOffset = rand(-1, 1);
+          const individualSize = Math.max(0.32, 1.0 + sizeOffset * state.sizeSpread * 0.85);
+          const mult = individualSize * state.shardSize;
+          const radius = baseRadius * mult;
+          const a = Math.random() * Math.PI * 2;
+          const rPos = Math.sqrt(Math.random()) * 0.76;
+          return {
+            id: index, kind, isLeaf: false, sides: Math.random() < 0.5 ? 10 : 12, sizeOffset, individualSize,
+            x: Math.cos(a) * rPos, y: Math.min(0.76, Math.sin(a) * rPos + 0.14),
+            prevX: 0, prevY: 0, prevAngle: 0,
+            vx: rand(-0.14, 0.14), vy: rand(-0.14, 0.14),
+            angle: Math.random() * Math.PI * 2, omega: rand(-0.95, 0.95),
+            baseRadius, basePoints: [], radius, mass: radius * radius * 0.55, points: [],
+            r: c.r, g: c.g, b: c.b, a: c.a, shinePhase: Math.random() * Math.PI * 2, veinSeed: rand(0, 100)
+          };
+        }
+
         const roll = Math.random();
         let kind = 'flower';
         let baseRadius = rand(0.088, 0.148);
         let basePoints = [];
         let isLeaf = false;
 
-        if (roll < 0.26) {
-          kind = 'flower';
-          baseRadius = rand(0.092, 0.155);
-        } else if (roll < 0.44) {
-          kind = 'lotus';
+        if (roll < 0.12) {
+          kind = 'flower';         // 梅/桃花
+          baseRadius = rand(0.090, 0.152);
+        } else if (roll < 0.25) {
+          kind = 'lotus';          // 荷花
+          baseRadius = rand(0.100, 0.165);
+        } else if (roll < 0.37) {
+          kind = 'chrysanthemum';  // 菊花
+          baseRadius = rand(0.096, 0.160);
+        } else if (roll < 0.48) {
+          kind = 'orchid';         // 兰花
           baseRadius = rand(0.098, 0.162);
-        } else if (roll < 0.64) {
-          kind = 'leaf';
-          baseRadius = rand(0.088, 0.146);
+        } else if (roll < 0.59) {
+          kind = 'rose';           // 玫瑰
+          baseRadius = rand(0.092, 0.155);
+        } else if (roll < 0.68) {
+          kind = 'camellia';       // 山茶/牡丹
+          baseRadius = rand(0.095, 0.158);
+        } else if (roll < 0.79) {
+          kind = 'leaf';           // 脉络绿叶
+          baseRadius = rand(0.086, 0.142);
           isLeaf = true;
-        } else if (roll < 0.78) {
-          kind = 'fern';
+        } else if (roll < 0.87) {
+          kind = 'fern';           // 羽状蕨叶
           baseRadius = rand(0.098, 0.156);
           isLeaf = true;
-        } else if (roll < 0.88) {
-          kind = 'grass';
-          baseRadius = rand(0.092, 0.148);
+        } else if (roll < 0.93) {
+          kind = 'grass';          // 野草花穗
+          baseRadius = rand(0.092, 0.146);
           isLeaf = true;
         } else {
-          kind = 'petal';
+          kind = 'petal';          // 落瓣
           baseRadius = rand(0.068, 0.118);
         }
 
         const c = isLeaf ? pickBotanicalLeafColor(state.theme, randomMix || state.mixedMode) : pickColor(randomMix || state.mixedMode);
         const alpha = isLeaf ? rand(0.84, 0.96) : rand(0.86, 0.97);
-        const individualSize = randomMix ? (Math.random() < 0.45 ? rand(0.42, 0.76) : rand(1.12, 1.80)) : 1.0;
-        const sides = randomMix ? Math.floor(rand(3, 10.99)) : Math.max(3, Math.min(10, state.facetSides));
+        const sizeOffset = rand(-1, 1);
+        const individualSize = Math.max(0.32, 1.0 + sizeOffset * state.sizeSpread * 0.85);
+        const sides = kind === 'lotus' ? Math.floor(rand(6, 10)) : (kind === 'flower' ? (Math.random() < 0.7 ? 5 : 6) : Math.floor(rand(5, 9)));
 
         const mult = individualSize * state.shardSize;
         const radius = baseRadius * mult;
@@ -1071,6 +1749,7 @@
           kind,
           isLeaf,
           sides,
+          sizeOffset,
           individualSize,
           x: Math.cos(a) * r,
           y: Math.min(0.76, Math.sin(a) * r + 0.14),
@@ -1099,12 +1778,73 @@
         state.stirEnergy = Math.min(1.5, Math.max(state.stirEnergy, energy));
       }
 
+      function originalColorFor(s) {
+        if (s.kind === 'glass_poly' || s.kind === 'glass_shard' || s.kind === 'glass_bead') {
+          const rgb = hslToRgb(rand(0, 360), rand(0.65, 0.95), rand(0.44, 0.68));
+          return { r: rgb.r, g: rgb.g, b: rgb.b, a: rand(0.62, 0.86) };
+        }
+        if (s.kind === 'oil_bubble') return { r: 240, g: 248, b: 255, a: rand(0.45, 0.72) };
+        if (s.kind === 'oil_drop') {
+          const rgb = hslToRgb(rand(0, 360), rand(0.68, 0.96), rand(0.48, 0.68));
+          return { r: rgb.r, g: rgb.g, b: rgb.b, a: rand(0.56, 0.80) };
+        }
+        if (s.kind === 'pc_rosette' || s.kind === 'pc_haitang' || s.kind === 'pc_lattice' || s.kind === 'pc_ruyi') {
+          return Math.random() < 0.82
+            ? { r: Math.round(rand(176, 212)), g: Math.round(rand(28, 48)), b: Math.round(rand(32, 46)), a: 0.94 }
+            : { r: 214, g: 162, b: 56, a: 0.94 };
+        }
+        if (s.kind === 'sf_dendrite' || s.kind === 'sf_plate') {
+          const frost = [
+            { r: 232, g: 246, b: 255, a: 0.92 },
+            { r: 174, g: 218, b: 244, a: 0.90 },
+            { r: 120, g: 184, b: 226, a: 0.88 },
+            { r: 255, g: 255, b: 255, a: 0.95 }
+          ];
+          return frost[Math.floor(Math.random() * frost.length)];
+        }
+        if (s.kind === 'zj_octagon' || s.kind === 'zj_key' || s.kind === 'zj_cross') {
+          const zPal = [
+            { r: 186, g: 58, b: 48, a: 0.92 },
+            { r: 42, g: 112, b: 108, a: 0.92 },
+            { r: 214, g: 162, b: 56, a: 0.94 },
+            { r: 48, g: 82, b: 138, a: 0.92 }
+          ];
+          return zPal[Math.floor(Math.random() * zPal.length)];
+        }
+        if (s.kind === 'lc_doily' || s.kind === 'lc_scallop') {
+          const lPal = [
+            { r: 252, g: 249, b: 242, a: 0.92 },
+            { r: 242, g: 232, b: 214, a: 0.90 },
+            { r: 226, g: 212, b: 190, a: 0.88 }
+          ];
+          return lPal[Math.floor(Math.random() * lPal.length)];
+        }
+        if (s.isLeaf) {
+          const lc = pickBotanicalLeafColor('original', false);
+          return { r: lc.r, g: lc.g, b: lc.b, a: rand(0.84, 0.96) };
+        }
+        const pal = THEMES.original.colors;
+        const pc = pal[Math.floor(Math.random() * pal.length)];
+        return { r: pc.r, g: pc.g, b: pc.b, a: rand(0.86, 0.97) };
+      }
+      function stampOriginal(s) {
+        if (!s || s.kind === 'user') return s;
+        if (state.theme === 'original' && !state.mixedMode) {
+          s.origR = s.r; s.origG = s.g; s.origB = s.b; s.origA = s.a;
+        } else {
+          const oc = originalColorFor(s);
+          s.origR = oc.r; s.origG = oc.g; s.origB = oc.b; s.origA = oc.a;
+        }
+        return s;
+      }
+
       function refillShards(randomMix = false) {
         wakeShards(0.9);
         shards = [];
-        if (state.elemSource === 'user' && !userImgs.length) return;
+        if (state.contentMode === 'user' && !userImgs.length) return;
         for (let i = 0; i < state.count; i++) {
-          shards.push(makeShard(i, randomMix));
+          const s = makeShard(i, randomMix);
+          if (s) shards.push(stampOriginal(s));
         }
       }
 
@@ -1123,16 +1863,22 @@
 
           // Dramatic big-and-small mix
           s.individualSize = Math.random() < 0.45 ? rand(0.38, 0.72) : rand(1.12, 1.85);
-          s.sides = Math.floor(rand(3, 10.99));
+          s.sides = s.kind === 'lotus' ? Math.floor(rand(6, 10)) : (s.kind === 'flower' ? (Math.random() < 0.7 ? 5 : 6) : Math.floor(rand(5, 9)));
 
-          if (s.kind === 'flower' || s.kind === 'lotus') {
-            s.baseRadius = rand(0.09, 0.158);
-          } else if (s.kind === 'fan' || s.kind === 'cloud') {
-            s.baseRadius = rand(0.082, 0.142);
+          const kinds = ['flower', 'lotus', 'chrysanthemum', 'orchid', 'rose', 'camellia', 'leaf', 'fern', 'grass', 'petal'];
+          s.kind = kinds[Math.floor(Math.random() * kinds.length)];
+          s.isLeaf = (s.kind === 'leaf' || s.kind === 'fern' || s.kind === 'grass');
+          if (s.isLeaf) {
+            const lrgb = hslToRgb(rand(76, 156), rand(0.32, 0.65), rand(0.28, 0.54));
+            s.r = lrgb.r; s.g = lrgb.g; s.b = lrgb.b;
+            s.a = rand(0.82, 0.96);
+          }
+          if (s.kind === 'lotus' || s.kind === 'chrysanthemum' || s.kind === 'orchid' || s.kind === 'camellia') {
+            s.baseRadius = rand(0.095, 0.162);
           } else if (s.kind === 'petal') {
             s.baseRadius = rand(0.064, 0.118);
           } else {
-            s.baseRadius = rand(0.075, 0.128);
+            s.baseRadius = rand(0.084, 0.148);
           }
 
           const mult = s.individualSize * state.shardSize;
@@ -1146,7 +1892,6 @@
         }
         document.getElementById('themeNameVal').textContent = '随机全色混合';
         document.getElementById('sizeVal').textContent = '随机混搭（大中小）';
-        document.getElementById('facetsVal').textContent = '随机 3–10 瓣';
         document.querySelectorAll('.theme-chip').forEach(el => el.classList.remove('active'));
         playJadeClink(0.85);
       }
@@ -1154,8 +1899,11 @@
       function adjustShardCount(newCount) {
         wakeShards(0.5);
         state.count = newCount;
-        while (shards.length < newCount && !(state.elemSource === 'user' && !userImgs.length)) {
-          shards.push(makeShard(shards.length, state.mixedMode));
+        if (state.contentMode === 'user' && !userImgs.length) { shards = []; return; }
+        while (shards.length < newCount) {
+          const s = makeShard(shards.length, state.mixedMode);
+          if (!s) break;
+          shards.push(stampOriginal(s));
         }
         if (shards.length > newCount) {
           shards.length = newCount;
@@ -1164,12 +1912,51 @@
 
       function recolorShards() {
         state.mixedMode = false;
+        if (state.theme === 'original') {
+          for (const s of shards) {
+            if (s.kind === 'user') continue;
+            if (s.origR != null) {
+              s.r = s.origR; s.g = s.origG; s.b = s.origB; s.a = s.origA;
+            } else {
+              const oc = originalColorFor(s);
+              s.r = s.origR = oc.r; s.g = s.origG = oc.g; s.b = s.origB = oc.b; s.a = s.origA = oc.a;
+            }
+          }
+          return;
+        }
+        if (state.theme === 'custom') {
+          for (let i = 0; i < shards.length; i++) {
+            const s = shards[i];
+            if (s.kind === 'user') {
+              const c = sampleCustomGradient(shards.length <= 1 ? 0.5 : i / (shards.length - 1));
+              s.r = c.r; s.g = c.g; s.b = c.b; s.a = 1;
+              continue;
+            }
+            const c = sampleCustomGradient(shards.length <= 1 ? 0.5 : i / (shards.length - 1));
+            s.r = c.r; s.g = c.g; s.b = c.b; s.a = s.kind === 'oil_bubble' ? s.a : 0.92;
+          }
+          return;
+        }
         for (const s of shards) {
-          const c = pickColor(false);
+          if (s.kind === 'oil_bubble') continue;
+          const c = s.isLeaf ? pickBotanicalLeafColor(state.theme, false) : pickColor(false);
           s.r = c.r;
           s.g = c.g;
           s.b = c.b;
           s.a = s.kind === 'foil' ? rand(0.82, 0.96) : c.a;
+        }
+      }
+
+      function applySizeSpread(newSpread) {
+        wakeShards(0.4);
+        state.sizeSpread = newSpread;
+        for (const s of shards) {
+          if (typeof s.sizeOffset !== 'number') s.sizeOffset = rand(-1, 1);
+          s.individualSize = Math.max(0.32, 1.0 + s.sizeOffset * newSpread * 0.85);
+          const mult = s.individualSize * state.shardSize;
+          s.radius = s.baseRadius * mult;
+          s.mass = s.radius * s.radius * (s.kind === 'petal' || s.kind === 'grass' ? 0.56 : s.kind === 'fern' ? 0.72 : 1.0);
+          s.points = s.basePoints.map(p => ({ x: p.x * mult, y: p.y * mult }));
         }
       }
 
@@ -1449,22 +2236,372 @@
         ctx.shadowOffsetY = r * 0.06;
 
         if (s.kind === 'user') {
-          let im = userImgs[s.imgIndex % Math.max(1, userImgs.length)];
-          if (im && !THEMES[state.theme].original) im = tinted(s.imgIndex % userImgs.length, s.r, s.g, s.b);
-          if (im) {
-            const k = (2 * r) / Math.max(im.width, im.height);
-            if (ctx.drawElement) {
-              ctx.drawElement(s.imgIndex % userImgs.length, -im.width * k / 2, -im.height * k / 2, im.width * k, im.height * k,
-                THEMES[state.theme].original ? null : [s.r, s.g, s.b]);
-            } else {
-              ctx.drawImage(im, -im.width * k / 2, -im.height * k / 2, im.width * k, im.height * k);
-            }
+          const src = userImgs[s.imgIndex];
+          if (src) {
+            const img = state.theme === 'original' ? src : tinted(s.imgIndex, s.r, s.g, s.b);
+            const k = (r * 2) / Math.max(src.width, src.height);
+            const w = src.width * k, h = src.height * k;
+            ctx.shadowColor = 'rgba(0,0,0,0.28)';
+            ctx.shadowBlur = Math.max(1.5, r * 0.14);
+            ctx.drawImage(img, -w / 2, -h / 2, w, h);
           }
           ctx.restore();
           return;
         }
+        if (s.kind === 'sf_dendrite') {
+          ctx.shadowColor = 'rgba(0,0,0,0.18)';
+          ctx.shadowBlur = Math.max(1.5, r * 0.1);
+          const col = `rgba(${s.r}, ${s.g}, ${s.b}, ${alpha})`;
+          ctx.strokeStyle = col;
+          ctx.lineCap = 'round';
+          for (let i = 0; i < 6; i++) {
+            ctx.save();
+            ctx.rotate((i * Math.PI) / 3);
+            ctx.lineWidth = Math.max(1.1, r * 0.055);
+            ctx.beginPath();
+            ctx.moveTo(0, 0); ctx.lineTo(0, -r * 0.98);
+            ctx.stroke();
+            ctx.lineWidth = Math.max(0.85, r * 0.038);
+            for (const [yy, ll] of [[-0.44, 0.34], [-0.72, 0.24]]) {
+              ctx.beginPath();
+              ctx.moveTo(0, yy * r); ctx.lineTo(-ll * r * 0.72, (yy - ll * 0.68) * r);
+              ctx.moveTo(0, yy * r); ctx.lineTo(ll * r * 0.72, (yy - ll * 0.68) * r);
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+          ctx.shadowColor = 'transparent';
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          for (let i = 0; i < 6; i++) {
+            const a = (i * Math.PI) / 3;
+            const px = Math.cos(a) * r * 0.20, py = Math.sin(a) * r * 0.20;
+            i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fill();
 
-        if (s.kind === 'flower') {
+        } else if (s.kind === 'sf_plate') {
+          ctx.shadowColor = 'rgba(0,0,0,0.18)';
+          ctx.shadowBlur = Math.max(1.5, r * 0.1);
+          ctx.strokeStyle = `rgba(${s.r}, ${s.g}, ${s.b}, ${alpha})`;
+          ctx.fillStyle = `rgba(${s.r}, ${s.g}, ${s.b}, ${alpha * 0.28})`;
+          for (const sc of [0.92, 0.56]) {
+            ctx.beginPath();
+            for (let i = 0; i < 6; i++) {
+              const a = (i * Math.PI) / 3;
+              const px = Math.cos(a) * r * sc, py = Math.sin(a) * r * sc;
+              i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.lineWidth = Math.max(1.0, r * 0.042);
+            ctx.stroke();
+          }
+          ctx.shadowColor = 'transparent';
+          ctx.lineWidth = Math.max(0.7, r * 0.028);
+          for (let i = 0; i < 6; i++) {
+            const a = (i * Math.PI) / 3;
+            ctx.beginPath();
+            ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * r * 0.92, Math.sin(a) * r * 0.92);
+            ctx.stroke();
+          }
+
+        } else if (s.kind === 'zj_octagon') {
+          // 敦煌叠涩八角井
+          ctx.shadowColor = 'rgba(0,0,0,0.20)';
+          ctx.shadowBlur = Math.max(1.5, r * 0.1);
+          const col = `rgba(${s.r}, ${s.g}, ${s.b}, ${alpha})`;
+          ctx.strokeStyle = col;
+          ctx.lineWidth = Math.max(1.6, r * 0.085);
+          ctx.strokeRect(-r * 0.72, -r * 0.72, r * 1.44, r * 1.44);
+          ctx.save();
+          ctx.rotate(Math.PI / 4);
+          ctx.strokeStyle = `rgba(${lightR}, ${lightG}, ${lightB}, ${alpha})`;
+          ctx.lineWidth = Math.max(1.4, r * 0.068);
+          ctx.strokeRect(-r * 0.64, -r * 0.64, r * 1.28, r * 1.28);
+          ctx.restore();
+          ctx.shadowColor = 'transparent';
+          ctx.strokeStyle = col;
+          ctx.lineWidth = Math.max(1.2, r * 0.055);
+          ctx.beginPath();
+          for (let i = 0; i < 8; i++) {
+            const a = (i * Math.PI) / 4 + Math.PI / 8;
+            const px = Math.cos(a) * r * 0.42, py = Math.sin(a) * r * 0.42;
+            i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.stroke();
+          ctx.fillStyle = `rgba(${Math.min(255, lightR + 24)}, ${Math.min(255, lightG + 18)}, ${Math.min(255, lightB + 8)}, ${alpha})`;
+          ctx.beginPath(); ctx.arc(0, 0, r * 0.14, 0, Math.PI * 2); ctx.fill();
+
+        } else if (s.kind === 'zj_key') {
+          // 几何回纹方胜
+          ctx.shadowColor = 'rgba(0,0,0,0.20)';
+          ctx.shadowBlur = Math.max(1.5, r * 0.1);
+          ctx.strokeStyle = `rgba(${s.r}, ${s.g}, ${s.b}, ${alpha})`;
+          for (const [sc, lw] of [[0.84, 0.085], [0.58, 0.065], [0.34, 0.05]]) {
+            ctx.lineWidth = Math.max(1.0, r * lw);
+            ctx.beginPath();
+            ctx.moveTo(0, -r * sc); ctx.lineTo(r * sc, 0);
+            ctx.lineTo(0, r * sc); ctx.lineTo(-r * sc, 0);
+            ctx.closePath();
+            ctx.stroke();
+          }
+
+        } else if (s.kind === 'zj_cross') {
+          // 藻井十字莲心
+          ctx.shadowColor = 'rgba(0,0,0,0.20)';
+          ctx.shadowBlur = Math.max(1.5, r * 0.1);
+          ctx.fillStyle = `rgba(${s.r}, ${s.g}, ${s.b}, ${alpha * 0.25})`;
+          ctx.strokeStyle = `rgba(${s.r}, ${s.g}, ${s.b}, ${alpha})`;
+          ctx.lineWidth = Math.max(1.4, r * 0.072);
+          for (let i = 0; i < 4; i++) {
+            ctx.save();
+            ctx.rotate((i * Math.PI) / 2);
+            ctx.strokeRect(-r * 0.22, -r * 0.80, r * 0.44, r * 0.56);
+            ctx.restore();
+          }
+          ctx.beginPath(); ctx.arc(0, 0, r * 0.26, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        } else if (s.kind === 'lc_doily') {
+          // 镂空钩花蕾丝圆垫
+          const N = Math.max(8, Math.min(12, s.sides || 10));
+          ctx.shadowColor = 'rgba(0,0,0,0.14)';
+          ctx.shadowBlur = Math.max(1.2, r * 0.08);
+          ctx.strokeStyle = `rgba(${s.r}, ${s.g}, ${s.b}, ${alpha})`;
+          ctx.lineWidth = Math.max(0.85, r * 0.035);
+          ctx.beginPath(); ctx.arc(0, 0, r * 0.68, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(0, 0, r * 0.36, 0, Math.PI * 2); ctx.stroke();
+          for (let i = 0; i < N; i++) {
+            ctx.save();
+            ctx.rotate((i / N) * Math.PI * 2);
+            ctx.beginPath();
+            ctx.arc(0, -r * 0.72, r * 0.20, Math.PI, 0);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(0, -r * 0.86, Math.max(1.0, r * 0.035), 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(${s.r}, ${s.g}, ${s.b}, ${alpha})`;
+            ctx.fill();
+            ctx.restore();
+          }
+
+        } else if (s.kind === 'lc_scallop') {
+          // 扇形蕾丝花边
+          ctx.shadowColor = 'rgba(0,0,0,0.14)';
+          ctx.shadowBlur = Math.max(1.2, r * 0.08);
+          ctx.strokeStyle = `rgba(${s.r}, ${s.g}, ${s.b}, ${alpha})`;
+          ctx.fillStyle = `rgba(${s.r}, ${s.g}, ${s.b}, ${alpha * 0.22})`;
+          ctx.lineWidth = Math.max(0.9, r * 0.038);
+          ctx.beginPath();
+          ctx.arc(0, r * 0.28, r * 0.86, Math.PI, 0);
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+          for (let i = -2; i <= 2; i++) {
+            const ang = -Math.PI / 2 + i * 0.42;
+            ctx.beginPath();
+            ctx.arc(Math.cos(ang) * r * 0.54, r * 0.28 + Math.sin(ang) * r * 0.54, r * 0.11, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+        } else if (s.kind === 'oil_drop') {
+          const rx = r * 0.96, ry = r * (s.aspect || 0.82);
+          ctx.shadowColor = 'transparent';
+          const g = ctx.createRadialGradient(-rx * 0.25, -ry * 0.25, r * 0.08, 0, 0, rx);
+          g.addColorStop(0, `rgba(${Math.min(255, lightR + 36)}, ${Math.min(255, lightG + 36)}, ${Math.min(255, lightB + 32)}, ${Math.min(0.9, alpha * 0.92)})`);
+          g.addColorStop(0.65, `rgba(${s.r}, ${s.g}, ${s.b}, ${alpha})`);
+          g.addColorStop(1, `rgba(${darkR}, ${darkG}, ${darkB}, ${Math.min(0.92, alpha * 1.1)})`);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+          ctx.fillStyle = g;
+          ctx.fill();
+          ctx.lineWidth = Math.max(0.7, r * 0.025);
+          ctx.strokeStyle = `rgba(255, 255, 255, ${0.42})`;
+          ctx.stroke();
+          // Glossy curved oil highlight crescent
+          ctx.beginPath();
+          ctx.ellipse(-rx * 0.30, -ry * 0.32, rx * 0.28, ry * 0.14, -0.45, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.56)';
+          ctx.fill();
+
+        } else if (s.kind === 'oil_bubble') {
+          ctx.shadowColor = 'transparent';
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 0.88, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${alpha * 0.28})`;
+          ctx.fill();
+          ctx.lineWidth = Math.max(0.8, r * 0.045);
+          ctx.strokeStyle = `rgba(255, 255, 255, 0.72)`;
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(-r * 0.28, -r * 0.28, r * 0.18, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.82)';
+          ctx.fill();
+
+        } else if (s.kind === 'pc_rosette') {
+          // Traditional paper-cut medallion with cutout diamond petals
+          const N = Math.max(6, Math.min(8, s.sides || 8));
+          const cutBg = getAdjustedBg(t).bgCenter;
+          ctx.shadowColor = 'rgba(0,0,0,0.22)';
+          ctx.shadowBlur = Math.max(1.5, r * 0.1);
+          ctx.fillStyle = `rgba(${s.r}, ${s.g}, ${s.b}, ${alpha})`;
+          ctx.beginPath();
+          for (let i = 0; i < N; i++) {
+            const a = (i / N) * Math.PI * 2;
+            const px = Math.cos(a) * r * 0.52, py = Math.sin(a) * r * 0.52;
+            ctx.arc(px, py, r * 0.44, a - Math.PI * 0.45, a + Math.PI * 0.45);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.shadowColor = 'transparent';
+          ctx.fillStyle = cutBg;
+          for (let i = 0; i < N; i++) {
+            ctx.save();
+            ctx.rotate((i / N) * Math.PI * 2);
+            ctx.beginPath();
+            ctx.moveTo(r * 0.28, 0);
+            ctx.lineTo(r * 0.54, -r * 0.13);
+            ctx.lineTo(r * 0.80, 0);
+            ctx.lineTo(r * 0.54, r * 0.13);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          }
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 0.16, 0, Math.PI * 2);
+          ctx.fill();
+
+        } else if (s.kind === 'pc_haitang') {
+          // Auspicious four-lobe begonia window-lattice silhouette
+          const cutBg = getAdjustedBg(t).bgCenter;
+          ctx.shadowColor = 'rgba(0,0,0,0.22)';
+          ctx.shadowBlur = Math.max(1.5, r * 0.1);
+          ctx.fillStyle = `rgba(${s.r}, ${s.g}, ${s.b}, ${alpha})`;
+          ctx.beginPath();
+          for (let i = 0; i < 4; i++) {
+            const a = (i * Math.PI) / 2;
+            ctx.arc(Math.cos(a) * r * 0.36, Math.sin(a) * r * 0.36, r * 0.52, a - Math.PI * 0.48, a + Math.PI * 0.48);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.shadowColor = 'transparent';
+          ctx.lineWidth = Math.max(1.4, r * 0.08);
+          ctx.strokeStyle = cutBg;
+          ctx.beginPath();
+          ctx.moveTo(0, -r * 0.42); ctx.lineTo(r * 0.42, 0);
+          ctx.lineTo(0, r * 0.42); ctx.lineTo(-r * 0.42, 0);
+          ctx.closePath();
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 0.16, 0, Math.PI * 2);
+          ctx.fillStyle = cutBg;
+          ctx.fill();
+
+        } else if (s.kind === 'pc_lattice') {
+          // Geometric window-lattice diamond cutout frame
+          const cutBg = getAdjustedBg(t).bgCenter;
+          ctx.shadowColor = 'rgba(0,0,0,0.22)';
+          ctx.shadowBlur = Math.max(1.5, r * 0.1);
+          ctx.strokeStyle = `rgba(${s.r}, ${s.g}, ${s.b}, ${alpha})`;
+          ctx.lineWidth = Math.max(2.2, r * 0.15);
+          ctx.strokeRect(-r * 0.72, -r * 0.72, r * 1.44, r * 1.44);
+          ctx.shadowColor = 'transparent';
+          ctx.lineWidth = Math.max(1.5, r * 0.09);
+          ctx.beginPath();
+          ctx.moveTo(0, -r * 0.72); ctx.lineTo(r * 0.72, 0);
+          ctx.lineTo(0, r * 0.72); ctx.lineTo(-r * 0.72, 0);
+          ctx.closePath();
+          ctx.stroke();
+          ctx.fillStyle = `rgba(${s.r}, ${s.g}, ${s.b}, ${alpha})`;
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 0.24, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = cutBg;
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 0.10, 0, Math.PI * 2);
+          ctx.fill();
+
+        } else if (s.kind === 'pc_ruyi') {
+          // Ruyi auspicious cloud paper-cut motif
+          const cutBg = getAdjustedBg(t).bgCenter;
+          ctx.shadowColor = 'rgba(0,0,0,0.22)';
+          ctx.shadowBlur = Math.max(1.5, r * 0.1);
+          ctx.fillStyle = `rgba(${s.r}, ${s.g}, ${s.b}, ${alpha})`;
+          ctx.beginPath();
+          ctx.arc(-r * 0.36, r * 0.08, r * 0.38, Math.PI * 0.45, Math.PI * 1.9);
+          ctx.arc(0, -r * 0.16, r * 0.46, Math.PI * 1.0, Math.PI * 2.0);
+          ctx.arc(r * 0.38, r * 0.08, r * 0.36, Math.PI * 1.15, Math.PI * 0.55);
+          ctx.closePath();
+          ctx.fill();
+          ctx.shadowColor = 'transparent';
+          ctx.strokeStyle = cutBg;
+          ctx.lineWidth = Math.max(1.1, r * 0.06);
+          ctx.beginPath();
+          ctx.arc(-r * 0.32, r * 0.08, r * 0.16, 0, Math.PI * 1.45);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(r * 0.34, r * 0.08, r * 0.14, -Math.PI * 0.45, Math.PI);
+          ctx.stroke();
+
+        } else if (s.kind === 'glass_poly') {
+          const pts = s.basePoints && s.basePoints.length >= 3
+            ? s.basePoints.map(p => ({ x: p.x * r, y: p.y * r }))
+            : [{ x: -r, y: -r * 0.5 }, { x: r, y: -r * 0.3 }, { x: 0, y: r }];
+          ctx.shadowColor = 'rgba(0, 0, 0, 0.28)';
+          ctx.shadowBlur = Math.max(2, r * 0.16);
+          ctx.shadowOffsetX = r * 0.04;
+          ctx.shadowOffsetY = r * 0.05;
+
+          const g = ctx.createLinearGradient(-r * 0.9, -r * 0.9, r * 0.9, r * 0.9);
+          g.addColorStop(0, `rgba(${Math.min(255, lightR + 38)}, ${Math.min(255, lightG + 38)}, ${Math.min(255, lightB + 36)}, ${Math.min(0.95, alpha * 1.06)})`);
+          g.addColorStop(0.45, `rgba(${s.r}, ${s.g}, ${s.b}, ${alpha})`);
+          g.addColorStop(1, `rgba(${darkR}, ${darkG}, ${darkB}, ${Math.min(0.95, alpha * 1.04)})`);
+
+          ctx.beginPath();
+          pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+          ctx.closePath();
+          ctx.fillStyle = g;
+          ctx.fill();
+
+          // Glossy diagonal specular glass reflection band
+          ctx.save();
+          ctx.shadowColor = 'transparent';
+          ctx.clip();
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.26)';
+          ctx.beginPath();
+          ctx.moveTo(-r * 1.2, -r * 0.18);
+          ctx.lineTo(r * 1.2, -r * 0.78);
+          ctx.lineTo(r * 1.2, -r * 0.38);
+          ctx.lineTo(-r * 1.2, r * 0.22);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+
+          // Crisp beveled glass rim
+          ctx.shadowColor = 'transparent';
+          ctx.lineWidth = Math.max(0.85, r * 0.032);
+          ctx.strokeStyle = `rgba(255, 255, 255, 0.56)`;
+          ctx.stroke();
+          ctx.lineWidth = Math.max(0.5, r * 0.015);
+          ctx.strokeStyle = `rgba(${darkR}, ${darkG}, ${darkB}, 0.55)`;
+          ctx.stroke();
+
+        } else if (s.kind === 'glass_bead') {
+          const g = ctx.createRadialGradient(-r * 0.32, -r * 0.32, r * 0.06, 0, 0, r * 0.96);
+          g.addColorStop(0, `rgba(255, 255, 255, 0.92)`);
+          g.addColorStop(0.28, `rgba(${lightR}, ${lightG}, ${lightB}, ${alpha})`);
+          g.addColorStop(0.75, `rgba(${s.r}, ${s.g}, ${s.b}, ${alpha})`);
+          g.addColorStop(1, `rgba(${darkR}, ${darkG}, ${darkB}, ${alpha})`);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, r * 0.88, r * 0.76, 0, 0, Math.PI * 2);
+          ctx.fillStyle = g;
+          ctx.fill();
+          ctx.shadowColor = 'transparent';
+          ctx.lineWidth = Math.max(0.6, r * 0.024);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+          ctx.stroke();
+
+        } else if (s.kind === 'flower') {
           const N = Math.max(3, Math.min(10, s.sides || 5));
           const pLen = r * 0.98;
           const pWid = r * Math.max(0.28, Math.min(0.56, 2.25 / N));
@@ -1568,15 +2705,195 @@
               ctx.restore();
             }
           }
-          // Soft seed pod center
+          // Authentic lotus seed pod (莲蓬) with subtle seed dots
           ctx.shadowColor = 'transparent';
           ctx.beginPath();
-          ctx.arc(0, 0, r * 0.16, 0, Math.PI * 2);
-          ctx.fillStyle = t.isLight ? 'rgba(138, 114, 52, 0.86)' : 'rgba(218, 178, 86, 0.90)';
+          ctx.arc(0, 0, r * 0.18, 0, Math.PI * 2);
+          ctx.fillStyle = t.isLight ? 'rgba(154, 138, 68, 0.90)' : 'rgba(222, 190, 96, 0.92)';
           ctx.fill();
+          ctx.lineWidth = Math.max(0.5, r * 0.016);
+          ctx.strokeStyle = t.isLight ? 'rgba(92, 82, 40, 0.55)' : 'rgba(148, 116, 44, 0.65)';
+          ctx.stroke();
+          for (let d = 0; d < 6; d++) {
+            const da = (d / 6) * Math.PI * 2;
+            ctx.beginPath();
+            ctx.arc(Math.cos(da) * r * 0.095, Math.sin(da) * r * 0.095, Math.max(0.8, r * 0.024), 0, Math.PI * 2);
+            ctx.fillStyle = t.isLight ? 'rgba(72, 62, 28, 0.82)' : 'rgba(104, 78, 28, 0.86)';
+            ctx.fill();
+          }
+
+        } else if (s.kind === 'chrysanthemum') {
+          // 菊花: dense radial rings of slender strap-like petals
+          for (let layer = 0; layer < 2; layer++) {
+            const count = layer === 0 ? 16 : 12;
+            const pLen = layer === 0 ? r * 1.02 : r * 0.72;
+            const pWid = r * (layer === 0 ? 0.12 : 0.105);
+            const rotOff = layer === 1 ? Math.PI / count : 0;
+            for (let i = 0; i < count; i++) {
+              ctx.save();
+              ctx.rotate((i / count) * Math.PI * 2 + rotOff + Math.sin(s.veinSeed + i) * 0.035);
+              const g = ctx.createLinearGradient(0, -r * 0.06, 0, -pLen);
+              if (layer === 0) {
+                g.addColorStop(0, `rgba(${darkR}, ${darkG}, ${darkB}, ${alpha})`);
+                g.addColorStop(0.55, `rgba(${s.r}, ${s.g}, ${s.b}, ${alpha * 0.96})`);
+                g.addColorStop(1, `rgba(${lightR}, ${lightG}, ${lightB}, ${alpha * 0.92})`);
+              } else {
+                g.addColorStop(0, `rgba(${s.r}, ${s.g}, ${s.b}, ${alpha})`);
+                g.addColorStop(1, `rgba(${Math.min(255, lightR + 26)}, ${Math.min(255, lightG + 24)}, ${Math.min(255, lightB + 18)}, ${alpha * 0.95})`);
+              }
+              ctx.beginPath();
+              ctx.moveTo(0, -r * 0.08);
+              ctx.bezierCurveTo(-pWid, -pLen * 0.42, -pWid * 0.82, -pLen * 0.94, 0, -pLen);
+              ctx.bezierCurveTo(pWid * 0.82, -pLen * 0.94, pWid, -pLen * 0.42, 0, -r * 0.08);
+              ctx.closePath();
+              ctx.fillStyle = g;
+              ctx.fill();
+              ctx.shadowColor = 'transparent';
+              ctx.lineWidth = Math.max(0.4, r * 0.012);
+              ctx.strokeStyle = edgeColor;
+              ctx.stroke();
+              ctx.restore();
+            }
+          }
+          ctx.shadowColor = 'transparent';
           ctx.beginPath();
-          ctx.arc(0, 0, r * 0.08, 0, Math.PI * 2);
-          ctx.fillStyle = t.isLight ? 'rgba(84, 72, 34, 0.72)' : 'rgba(128, 96, 38, 0.85)';
+          ctx.arc(0, 0, r * 0.17, 0, Math.PI * 2);
+          ctx.fillStyle = t.isLight ? 'rgba(182, 138, 44, 0.92)' : 'rgba(238, 194, 78, 0.95)';
+          ctx.fill();
+
+        } else if (s.kind === 'orchid') {
+          // 兰花: 3 slender arching sepals, 2 inner petals, 1 ruffled lower lip (唇瓣)
+          const sepAngles = [-Math.PI / 2, Math.PI / 6, (5 * Math.PI) / 6];
+          for (const ang of sepAngles) {
+            ctx.save();
+            ctx.rotate(ang);
+            const g = ctx.createLinearGradient(0, 0, 0, -r * 1.08);
+            g.addColorStop(0, `rgba(${darkR}, ${darkG}, ${darkB}, ${alpha})`);
+            g.addColorStop(0.5, `rgba(${s.r}, ${s.g}, ${s.b}, ${alpha * 0.96})`);
+            g.addColorStop(1, `rgba(${lightR}, ${lightG}, ${lightB}, ${alpha * 0.90})`);
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.bezierCurveTo(-r * 0.18, -r * 0.35, -r * 0.12, -r * 0.84, 0, -r * 1.08);
+            ctx.bezierCurveTo(r * 0.12, -r * 0.84, r * 0.18, -r * 0.35, 0, 0);
+            ctx.closePath();
+            ctx.fillStyle = g;
+            ctx.fill();
+            ctx.shadowColor = 'transparent';
+            ctx.lineWidth = Math.max(0.45, r * 0.014);
+            ctx.strokeStyle = edgeColor;
+            ctx.stroke();
+            ctx.restore();
+          }
+          // Two arching upper side petals
+          for (const side of [-1, 1]) {
+            ctx.save();
+            ctx.rotate(side * 0.62);
+            const g = ctx.createLinearGradient(0, 0, 0, -r * 0.82);
+            g.addColorStop(0, `rgba(${s.r}, ${s.g}, ${s.b}, ${alpha})`);
+            g.addColorStop(1, `rgba(${lightR}, ${lightG}, ${lightB}, ${alpha * 0.95})`);
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.bezierCurveTo(-r * 0.24, -r * 0.26, -r * 0.22, -r * 0.68, side * r * 0.06, -r * 0.82);
+            ctx.bezierCurveTo(r * 0.26, -r * 0.60, r * 0.24, -r * 0.26, 0, 0);
+            ctx.closePath();
+            ctx.fillStyle = g;
+            ctx.fill();
+            ctx.shadowColor = 'transparent';
+            ctx.lineWidth = Math.max(0.45, r * 0.014);
+            ctx.strokeStyle = edgeColor;
+            ctx.stroke();
+            ctx.restore();
+          }
+          // Ruffled lower lip (唇瓣)
+          ctx.save();
+          ctx.rotate(Math.PI);
+          const lg = ctx.createLinearGradient(0, 0, 0, -r * 0.64);
+          lg.addColorStop(0, `rgba(${darkR}, ${darkG}, ${darkB}, ${alpha})`);
+          lg.addColorStop(0.55, `rgba(${Math.min(255, lightR + 28)}, ${Math.min(255, lightG + 20)}, ${Math.min(255, lightB + 22)}, ${alpha})`);
+          lg.addColorStop(1, `rgba(${s.r}, ${s.g}, ${s.b}, ${alpha})`);
+          ctx.beginPath();
+          ctx.moveTo(0, -r * 0.02);
+          ctx.bezierCurveTo(-r * 0.36, -r * 0.24, -r * 0.30, -r * 0.64, 0, -r * 0.56);
+          ctx.bezierCurveTo(r * 0.30, -r * 0.64, r * 0.36, -r * 0.24, 0, -r * 0.02);
+          ctx.closePath();
+          ctx.fillStyle = lg;
+          ctx.fill();
+          ctx.shadowColor = 'transparent';
+          ctx.lineWidth = Math.max(0.45, r * 0.014);
+          ctx.strokeStyle = edgeColor;
+          ctx.stroke();
+          // Tiny lip speckles
+          ctx.fillStyle = `rgba(${darkR}, ${darkG}, ${darkB}, 0.72)`;
+          for (const [dx, dy] of [[-0.08, -0.30], [0.07, -0.32], [0, -0.40]]) {
+            ctx.beginPath();
+            ctx.arc(dx * r, dy * r, Math.max(0.8, r * 0.026), 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+
+        } else if (s.kind === 'rose') {
+          // 玫瑰: concentric spiraling cupped petals toward tight heart bud
+          const rings = [
+            { n: 6, len: 0.96, wid: 0.54, mix: 0.0, rot: 0 },
+            { n: 5, len: 0.70, wid: 0.44, mix: 0.35, rot: 0.32 },
+            { n: 4, len: 0.46, wid: 0.34, mix: 0.68, rot: 0.72 },
+            { n: 3, len: 0.25, wid: 0.22, mix: 0.92, rot: 1.15 }
+          ];
+          for (const ring of rings) {
+            for (let i = 0; i < ring.n; i++) {
+              ctx.save();
+              ctx.rotate((i / ring.n) * Math.PI * 2 + ring.rot);
+              const rr = Math.round(s.r + (darkR - s.r) * (1 - ring.mix) * 0.35 + (lightR - s.r) * ring.mix * 0.45);
+              const gg = Math.round(s.g + (darkG - s.g) * (1 - ring.mix) * 0.35 + (lightG - s.g) * ring.mix * 0.45);
+              const bb = Math.round(s.b + (darkB - s.b) * (1 - ring.mix) * 0.35 + (lightB - s.b) * ring.mix * 0.45);
+              const pL = r * ring.len, pW = r * ring.wid;
+              ctx.beginPath();
+              ctx.arc(0, -pL * 0.36, pW, Math.PI * 0.12, Math.PI * 0.88, true);
+              ctx.quadraticCurveTo(0, -pL * 0.12, pW * Math.cos(Math.PI * 0.12), -pL * 0.36 + pW * Math.sin(Math.PI * 0.12));
+              ctx.closePath();
+              ctx.fillStyle = `rgba(${rr}, ${gg}, ${bb}, ${alpha})`;
+              ctx.fill();
+              ctx.shadowColor = 'transparent';
+              ctx.lineWidth = Math.max(0.55, r * 0.018);
+              ctx.strokeStyle = `rgba(${darkR}, ${darkG}, ${darkB}, ${t.isLight ? 0.48 : 0.56})`;
+              ctx.stroke();
+              ctx.restore();
+            }
+          }
+
+        } else if (s.kind === 'camellia') {
+          // 山茶/牡丹: lush overlapping scalloped petals in 2 full tiers
+          for (let layer = 0; layer < 2; layer++) {
+            const N = layer === 0 ? 8 : 6;
+            const pLen = layer === 0 ? r * 0.98 : r * 0.64;
+            const pWid = pLen * 0.56;
+            const rotOff = layer === 1 ? Math.PI / N : 0;
+            for (let i = 0; i < N; i++) {
+              ctx.save();
+              ctx.rotate((i / N) * Math.PI * 2 + rotOff);
+              const g = ctx.createRadialGradient(0, -r * 0.1, r * 0.04, 0, -pLen * 0.45, pLen);
+              g.addColorStop(0, `rgba(${darkR}, ${darkG}, ${darkB}, ${alpha})`);
+              g.addColorStop(0.65, `rgba(${s.r}, ${s.g}, ${s.b}, ${alpha})`);
+              g.addColorStop(1, `rgba(${lightR}, ${lightG}, ${lightB}, ${alpha * 0.94})`);
+              ctx.beginPath();
+              ctx.moveTo(0, -r * 0.06);
+              ctx.bezierCurveTo(-pWid, -pLen * 0.34, -pWid * 0.85, -pLen * 0.94, -pWid * 0.18, -pLen * 0.96);
+              ctx.quadraticCurveTo(0, -pLen * 0.86, pWid * 0.18, -pLen * 0.96);
+              ctx.bezierCurveTo(pWid * 0.85, -pLen * 0.94, pWid, -pLen * 0.34, 0, -r * 0.06);
+              ctx.closePath();
+              ctx.fillStyle = g;
+              ctx.fill();
+              ctx.shadowColor = 'transparent';
+              ctx.lineWidth = Math.max(0.5, r * 0.016);
+              ctx.strokeStyle = edgeColor;
+              ctx.stroke();
+              ctx.restore();
+            }
+          }
+          ctx.shadowColor = 'transparent';
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 0.15, 0, Math.PI * 2);
+          ctx.fillStyle = t.isLight ? 'rgba(196, 152, 54, 0.90)' : 'rgba(246, 212, 102, 0.94)';
           ctx.fill();
 
         } else if (s.kind === 'leaf') {
@@ -1731,10 +3048,11 @@
         cCtx.arc(cx, cy, OFFSCREEN_R, 0, Math.PI * 2);
         cCtx.clip();
 
+        const adjBg = getAdjustedBg(themeObj);
         const bgGrad = cCtx.createRadialGradient(cx, cy, OFFSCREEN_R * 0.05, cx, cy, OFFSCREEN_R);
-        bgGrad.addColorStop(0, themeObj.bgCenter);
-        bgGrad.addColorStop(0.65, themeObj.bgMid);
-        bgGrad.addColorStop(1, themeObj.bgOuter);
+        bgGrad.addColorStop(0, adjBg.bgCenter);
+        bgGrad.addColorStop(0.65, adjBg.bgMid);
+        bgGrad.addColorStop(1, adjBg.bgOuter);
         cCtx.fillStyle = bgGrad;
         cCtx.fillRect(0, 0, OFFSCREEN_SIZE, OFFSCREEN_SIZE);
 
@@ -1878,6 +3196,239 @@
         kCtx.restore();
       }
 
+      // 45°-45°-90° Isosceles Right Triangle (8-fold octagonal star & window-lattice square tiling)
+      function renderIso45Mirror(cx, cy, R) {
+        const centroid = getPileCentroidOffset();
+        const tile = Math.min(200, Math.max(120, Math.round(R * 0.48)));
+        const half = tile / 2;
+        const scale = (tile * 0.95) / OFFSCREEN_R;
+        const sampleX = centroid.x * OFFSCREEN_R * scale;
+        const sampleY = centroid.y * OFFSCREEN_R * scale;
+        const count = Math.ceil((R * 2.3) / tile) + 1;
+
+        kCtx.save();
+        kCtx.translate(cx, cy);
+        kCtx.rotate(state.chamberAngle * 0.35);
+
+        for (let ix = -count; ix <= count; ix++) {
+          for (let iy = -count; iy <= count; iy++) {
+            const x = ix * tile;
+            const y = iy * tile;
+            if (Math.hypot(x, y) > R + tile) continue;
+
+            kCtx.save();
+            kCtx.translate(x, y);
+            for (let k = 0; k < 8; k++) {
+              kCtx.save();
+              kCtx.rotate(k * Math.PI / 4);
+              kCtx.beginPath();
+              kCtx.moveTo(0, 0);
+              kCtx.lineTo(half + 1.0, 0);
+              kCtx.lineTo(half + 1.0, half + 1.0);
+              kCtx.closePath();
+              kCtx.clip();
+
+              if (k % 2 === 1) {
+                kCtx.scale(1, -1);
+                kCtx.rotate(-Math.PI / 2);
+              }
+              kCtx.translate(half * 0.35 - sampleX, half * 0.16 - sampleY);
+              kCtx.drawImage(cellCanvas, -OFFSCREEN_SIZE * scale * 0.5, -OFFSCREEN_SIZE * scale * 0.5, OFFSCREEN_SIZE * scale, OFFSCREEN_SIZE * scale);
+              kCtx.restore();
+            }
+            kCtx.restore();
+          }
+        }
+        kCtx.restore();
+      }
+
+      // 30°-60°-90° Right Triangle (nested 6-fold / 12-fold star honeycomb tiling)
+      function renderTri3060Mirror(cx, cy, R) {
+        const centroid = getPileCentroidOffset();
+        const hexR = Math.min(180, Math.max(106, Math.round(R * 0.42)));
+        const triH = hexR * Math.sqrt(3) / 2;
+        const scale = (hexR * 1.1) / OFFSCREEN_R;
+        const sampleX = centroid.x * OFFSCREEN_R * scale;
+        const sampleY = centroid.y * OFFSCREEN_R * scale;
+
+        const dx = hexR * 1.5;
+        const dy = triH * 2;
+        const cols = Math.ceil((R * 2.4) / dx) + 1;
+        const rows = Math.ceil((R * 2.4) / dy) + 1;
+
+        kCtx.save();
+        kCtx.translate(cx, cy);
+        kCtx.rotate(state.chamberAngle * 0.35);
+
+        for (let c = -cols; c <= cols; c++) {
+          for (let r = -rows; r <= rows; r++) {
+            const x = c * dx;
+            const y = r * dy + (Math.abs(c) % 2 === 1 ? triH : 0);
+            if (Math.hypot(x, y) > R + hexR * 1.4) continue;
+
+            kCtx.save();
+            kCtx.translate(x, y);
+            for (let k = 0; k < 12; k++) {
+              kCtx.save();
+              kCtx.rotate(k * Math.PI / 6);
+              kCtx.beginPath();
+              kCtx.moveTo(0, 0);
+              kCtx.lineTo(hexR + 1.2, 0);
+              kCtx.lineTo(hexR * Math.cos(Math.PI / 6) + 1.2, hexR * Math.sin(Math.PI / 6) + 1.2);
+              kCtx.closePath();
+              kCtx.clip();
+
+              if (k % 2 === 1) {
+                kCtx.scale(1, -1);
+                kCtx.rotate(-Math.PI / 3);
+              }
+              kCtx.translate(hexR * 0.38 - sampleX, hexR * 0.12 - sampleY);
+              kCtx.drawImage(cellCanvas, -OFFSCREEN_SIZE * scale * 0.5, -OFFSCREEN_SIZE * scale * 0.5, OFFSCREEN_SIZE * scale, OFFSCREEN_SIZE * scale);
+              kCtx.restore();
+            }
+            kCtx.restore();
+          }
+        }
+        kCtx.restore();
+      }
+
+      // 30°-75°-75° Narrow-Angle Isosceles Triangle (floating floral dome/sphere illusion)
+      function renderSphereMirror(cx, cy, R) {
+        const centroid = getPileCentroidOffset();
+        const N = 12;
+        const half = Math.PI / N;
+        const drawR = R * 0.94;
+        const scale = (drawR * 1.18) / OFFSCREEN_R;
+        const sampleX = centroid.x * OFFSCREEN_R * scale;
+        const sampleY = centroid.y * OFFSCREEN_R * scale;
+
+        kCtx.save();
+        kCtx.translate(cx, cy);
+        kCtx.rotate(state.chamberAngle * 0.75);
+
+        // Two-pass spherical dome illusion: bright full core + subtly darkened curved rim
+        for (let i = 0; i < N * 2; i++) {
+          kCtx.save();
+          const pad = 0.01;
+          kCtx.rotate(i * half);
+          kCtx.beginPath();
+          kCtx.moveTo(0, 0);
+          kCtx.lineTo(drawR, -Math.tan(half / 2 + pad) * drawR);
+          kCtx.lineTo(drawR, Math.tan(half / 2 + pad) * drawR);
+          kCtx.closePath();
+          kCtx.clip();
+
+          if (i % 2 === 1) kCtx.scale(1, -1);
+          kCtx.translate(drawR * 0.42 - sampleX, -sampleY);
+          kCtx.drawImage(cellCanvas, -OFFSCREEN_SIZE * scale * 0.5, -OFFSCREEN_SIZE * scale * 0.5, OFFSCREEN_SIZE * scale, OFFSCREEN_SIZE * scale);
+          kCtx.restore();
+        }
+        kCtx.restore();
+
+        // Dome convexity shading & glossy top highlight
+        kCtx.save();
+        const dome = kCtx.createRadialGradient(cx - R * 0.24, cy - R * 0.26, R * 0.08, cx, cy, R * 0.98);
+        dome.addColorStop(0, 'rgba(255, 255, 255, 0.22)');
+        dome.addColorStop(0.55, 'rgba(255, 255, 255, 0.0)');
+        dome.addColorStop(0.86, 'rgba(0, 0, 0, 0.22)');
+        dome.addColorStop(1, 'rgba(0, 0, 0, 0.56)');
+        kCtx.fillStyle = dome;
+        kCtx.beginPath();
+        kCtx.arc(cx, cy, R, 0, Math.PI * 2);
+        kCtx.fill();
+        kCtx.restore();
+      }
+
+      // Rectangular 4-Mirror (1.55 : 1 woven silk brocade / carpet tiling)
+      function renderRectMirror(cx, cy, R) {
+        const centroid = getPileCentroidOffset();
+        const tileH = Math.min(156, Math.max(90, Math.round(R * 0.36)));
+        const tileW = Math.round(tileH * 1.55);
+        const scale = (tileW * 1.05) / OFFSCREEN_R;
+        const sampleX = centroid.x * OFFSCREEN_R * scale;
+        const sampleY = centroid.y * OFFSCREEN_R * scale;
+        const countX = Math.ceil((R * 2.3) / tileW) + 1;
+        const countY = Math.ceil((R * 2.3) / tileH) + 1;
+
+        kCtx.save();
+        kCtx.translate(cx, cy);
+        kCtx.rotate(state.chamberAngle * 0.35);
+
+        for (let ix = -countX; ix <= countX; ix++) {
+          for (let iy = -countY; iy <= countY; iy++) {
+            const x = ix * tileW;
+            const y = iy * tileH;
+            if (Math.hypot(x, y) > R + tileW) continue;
+
+            kCtx.save();
+            kCtx.beginPath();
+            kCtx.rect(x - tileW / 2 - 0.8, y - tileH / 2 - 0.8, tileW + 1.6, tileH + 1.6);
+            kCtx.clip();
+
+            kCtx.translate(x, y);
+            kCtx.scale(Math.abs(ix) % 2 === 1 ? -1 : 1, Math.abs(iy) % 2 === 1 ? -1 : 1);
+            kCtx.translate(-sampleX, -sampleY);
+            kCtx.drawImage(cellCanvas, -OFFSCREEN_SIZE * scale * 0.5, -OFFSCREEN_SIZE * scale * 0.5, OFFSCREEN_SIZE * scale, OFFSCREEN_SIZE * scale);
+            kCtx.restore();
+          }
+        }
+        kCtx.restore();
+      }
+
+      // Tapered Funnel Mirror (receding perspective tunnel rings)
+      function renderTaperMirror(cx, cy, R) {
+        const centroid = getPileCentroidOffset();
+        const rings = 5;
+        const N = 6;
+        const half = Math.PI / N;
+
+        kCtx.save();
+        kCtx.translate(cx, cy);
+        kCtx.rotate(state.chamberAngle * 0.5);
+
+        for (let ri = 0; ri < rings; ri++) {
+          const factor = Math.pow(0.68, ri);
+          const ringR = R * factor;
+          const rotOff = ri * 0.16 + state.chamberAngle * (ri % 2 === 0 ? 0.1 : -0.1);
+          const scale = (ringR * 1.15) / OFFSCREEN_R;
+          const sampleX = centroid.x * OFFSCREEN_R * scale;
+          const sampleY = centroid.y * OFFSCREEN_R * scale;
+
+          kCtx.save();
+          kCtx.rotate(rotOff);
+          kCtx.beginPath();
+          kCtx.arc(0, 0, ringR, 0, Math.PI * 2);
+          kCtx.clip();
+
+          for (let i = 0; i < N * 2; i++) {
+            kCtx.save();
+            kCtx.rotate(i * half);
+            kCtx.beginPath();
+            kCtx.moveTo(0, 0);
+            kCtx.lineTo(ringR + 2, -Math.tan(half / 2 + 0.01) * (ringR + 2));
+            kCtx.lineTo(ringR + 2, Math.tan(half / 2 + 0.01) * (ringR + 2));
+            kCtx.closePath();
+            kCtx.clip();
+
+            if (i % 2 === 1) kCtx.scale(1, -1);
+            kCtx.translate(ringR * 0.36 - sampleX, -sampleY);
+            kCtx.drawImage(cellCanvas, -OFFSCREEN_SIZE * scale * 0.5, -OFFSCREEN_SIZE * scale * 0.5, OFFSCREEN_SIZE * scale, OFFSCREEN_SIZE * scale);
+            kCtx.restore();
+          }
+
+          // Subtle depth darkening ring edge
+          const rim = kCtx.createRadialGradient(0, 0, ringR * 0.55, 0, 0, ringR);
+          rim.addColorStop(0, 'rgba(0,0,0,0)');
+          rim.addColorStop(1, 'rgba(0,0,0,0.34)');
+          kCtx.fillStyle = rim;
+          kCtx.beginPath();
+          kCtx.arc(0, 0, ringR, 0, Math.PI * 2);
+          kCtx.fill();
+          kCtx.restore();
+        }
+        kCtx.restore();
+      }
+
       function resizeCanvas() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const rect = eyepiece.getBoundingClientRect();
@@ -1899,15 +3450,27 @@
         kCtx.clip();
 
         const t = THEMES[state.theme];
-        kCtx.fillStyle = t.canvasBase;
+        kCtx.fillStyle = getAdjustedBg(t).canvasBase;
         kCtx.fillRect(0, 0, w, h);
 
         if (state.mirrorSystem === 'three') {
           renderThreeMirror(cx, cy, R);
         } else if (state.mirrorSystem === 'two') {
           renderTwoMirror(cx, cy, R);
-        } else {
+        } else if (state.mirrorSystem === 'four') {
           renderFourMirror(cx, cy, R);
+        } else if (state.mirrorSystem === 'iso45') {
+          renderIso45Mirror(cx, cy, R);
+        } else if (state.mirrorSystem === 'tri3060') {
+          renderTri3060Mirror(cx, cy, R);
+        } else if (state.mirrorSystem === 'sphere') {
+          renderSphereMirror(cx, cy, R);
+        } else if (state.mirrorSystem === 'rect') {
+          renderRectMirror(cx, cy, R);
+        } else if (state.mirrorSystem === 'taper') {
+          renderTaperMirror(cx, cy, R);
+        } else {
+          renderThreeMirror(cx, cy, R);
         }
 
         // Warm antique vignette
@@ -1972,6 +3535,42 @@
           pCtx.strokeStyle = 'rgba(20, 14, 10, 0.95)';
           pCtx.lineWidth = 4;
           pCtx.stroke();
+        } else if (state.mirrorSystem === 'four') {
+          const halfSq = r * 0.54;
+          pCtx.strokeRect(-halfSq, -halfSq, halfSq * 2, halfSq * 2);
+        } else if (state.mirrorSystem === 'iso45') {
+          pCtx.beginPath();
+          pCtx.moveTo(-r * 0.62, r * 0.42);
+          pCtx.lineTo(r * 0.62, r * 0.42);
+          pCtx.lineTo(-r * 0.62, -r * 0.52);
+          pCtx.closePath();
+          pCtx.stroke();
+        } else if (state.mirrorSystem === 'tri3060') {
+          pCtx.beginPath();
+          pCtx.moveTo(-r * 0.58, r * 0.44);
+          pCtx.lineTo(r * 0.58, r * 0.44);
+          pCtx.lineTo(-r * 0.58, -r * 0.48);
+          pCtx.closePath();
+          pCtx.stroke();
+        } else if (state.mirrorSystem === 'sphere') {
+          const half = Math.PI / 12;
+          const vr = r * 0.88;
+          pCtx.beginPath();
+          pCtx.moveTo(0, 0);
+          pCtx.lineTo(Math.cos(-half) * vr, Math.sin(-half) * vr);
+          pCtx.lineTo(Math.cos(half) * vr, Math.sin(half) * vr);
+          pCtx.closePath();
+          pCtx.stroke();
+        } else if (state.mirrorSystem === 'rect') {
+          const rw = r * 0.68, rh = r * 0.44;
+          pCtx.strokeRect(-rw, -rh, rw * 2, rh * 2);
+        } else if (state.mirrorSystem === 'taper') {
+          pCtx.beginPath();
+          pCtx.arc(0, 0, r * 0.72, 0, Math.PI * 2);
+          pCtx.stroke();
+          pCtx.beginPath();
+          pCtx.arc(0, 0, r * 0.42, 0, Math.PI * 2);
+          pCtx.stroke();
         } else {
           const halfSq = r * 0.54;
           pCtx.strokeRect(-halfSq, -halfSq, halfSq * 2, halfSq * 2);
@@ -1997,23 +3596,34 @@
 
       function updateStatusText() {
         const twoSub = document.getElementById('twoMirrorSub');
-        const layoutDesc = document.getElementById('layoutDesc');
         const mirrorVal = document.getElementById('mirrorVal');
 
         if (state.mirrorSystem === 'three') {
           mirrorVal.textContent = '三镜等边 60°';
           twoSub.classList.add('hidden');
-          layoutDesc.textContent = '等边三棱柱三面全反射，如藻井锦纹铺满视野。';
         } else if (state.mirrorSystem === 'two') {
           const degAngle = (360 / state.petals).toFixed([3, 4, 6, 8, 10, 12].includes(state.petals) ? 0 : 1);
           mirrorVal.textContent = `双镜V型 ${degAngle}°`;
           twoSub.classList.remove('hidden');
-          document.getElementById('petalVal').textContent = `${state.petals} 瓣（${degAngle}°）`;
-          layoutDesc.textContent = 'V型双镜加黑色吸光第三边，成独立居中莲花宝相。';
-        } else {
+          document.getElementById('petalVal').textContent = `${state.petals} 份（${degAngle}°）`;
+        } else if (state.mirrorSystem === 'four') {
           mirrorVal.textContent = '四镜正方 90°';
           twoSub.classList.add('hidden');
-          layoutDesc.textContent = '四面镜围成正方形通道，折出工整雕花窗棂方格。';
+        } else if (state.mirrorSystem === 'iso45') {
+          mirrorVal.textContent = '直角等腰 45°';
+          twoSub.classList.add('hidden');
+        } else if (state.mirrorSystem === 'tri3060') {
+          mirrorVal.textContent = '星花直角 30°';
+          twoSub.classList.add('hidden');
+        } else if (state.mirrorSystem === 'sphere') {
+          mirrorVal.textContent = '球形等腰 30°';
+          twoSub.classList.add('hidden');
+        } else if (state.mirrorSystem === 'rect') {
+          mirrorVal.textContent = '长方四镜';
+          twoSub.classList.add('hidden');
+        } else if (state.mirrorSystem === 'taper') {
+          mirrorVal.textContent = '锥形纵深';
+          twoSub.classList.add('hidden');
         }
 
         document.querySelectorAll('#mirrorSystemBtns [data-system]').forEach(btn => {
@@ -2025,11 +3635,10 @@
 
         const medLabel = state.medium === 'dry' ? '干式清脆' : state.medium === 'oil' ? '油浸慢落' : '微重力';
         document.getElementById('themeNameVal').textContent = state.mixedMode ? '随机全色混合' : THEMES[state.theme].name;
-        document.getElementById('countVal').textContent = `${state.count} 件`;
-        document.getElementById('sizeVal').textContent = state.randomSizeMode ? '随机混搭（大中小）' : `${state.shardSize.toFixed(2)}×`;
-        document.getElementById('facetsVal').textContent = state.randomFacetsMode
-          ? '随机 3–10 瓣'
-          : `${state.facetSides} 瓣（${FACET_NAMES[state.facetSides] || state.facetSides + '瓣'}）`;
+        document.getElementById('countVal').textContent = `${state.count} 片`;
+        document.getElementById('sizeVal').textContent = `${state.shardSize.toFixed(2)}×`;
+        const sp = Math.round(state.sizeSpread * 100);
+        document.getElementById('sizeSpreadVal').textContent = sp === 0 ? '0%（均匀）' : sp < 35 ? `${sp}%（微差）` : sp < 70 ? `${sp}%（适中）` : `${sp}%（错落）`;
         document.getElementById('mediumVal').textContent = medLabel;
 
         const tv = Math.round(state.turbulence * 100);
@@ -2053,10 +3662,12 @@
           btn.setAttribute('aria-label', t.name);
           btn.addEventListener('click', () => {
             state.theme = key;
-            document.getElementById('customGradBox').style.display = key === 'custom' ? '' : 'none';
+            state.mixedMode = false;
             recolorShards();
             document.querySelectorAll('.theme-chip').forEach(el => el.classList.remove('active'));
             btn.classList.add('active');
+            const cp = document.getElementById('customGradBox');
+            if (cp) cp.classList.toggle('hidden', key !== 'custom');
             updateStatusText();
           });
           grid.appendChild(btn);
@@ -2139,6 +3750,34 @@
         state.angularVel += d * 3.5;
       }, { passive: false });
 
+      document.querySelectorAll('#contentModeBtns [data-content]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const mode = btn.dataset.content;
+          state.contentMode = mode;
+          document.querySelectorAll('#contentModeBtns [data-content]').forEach(el => {
+            el.classList.toggle('active', el === btn);
+          });
+          const cl = document.getElementById('countLabelText');
+          const sl = document.getElementById('sizeLabelText');
+          const cMap = { botanical: '花草数量', glass: '碎片数量', oil: '油珠数量', papercut: '窗花数量', snowflake: '冰晶数量', zaojing: '藻井数量', lace: '蕾丝数量', user: '矢量数量' };
+          const sMap = { botanical: '花叶大小', glass: '碎片大小', oil: '油珠大小', papercut: '窗花大小', snowflake: '冰晶大小', zaojing: '藻井大小', lace: '蕾丝大小', user: '矢量大小' };
+          if (cl) cl.textContent = cMap[mode] || '景物数量';
+          if (sl) sl.textContent = sMap[mode] || '景物大小';
+          if (mode === 'user') {
+            loadUserElements(Studio.library).then(() => {
+              refillShards(state.mixedMode);
+              shakeChamber(0.65);
+              updateStatusText();
+            });
+          } else {
+            document.getElementById('libEmptyHint').style.display = 'none';
+            refillShards(state.mixedMode);
+            shakeChamber(0.65);
+            updateStatusText();
+          }
+        });
+      });
+
       document.querySelectorAll('#mirrorSystemBtns [data-system]').forEach(btn => {
         btn.addEventListener('click', () => {
           state.mirrorSystem = btn.dataset.system;
@@ -2162,13 +3801,11 @@
         applyShardSize(parseFloat(e.target.value));
         updateStatusText();
       });
-      document.getElementById('facetsRange').addEventListener('input', (e) => {
-        state.randomFacetsMode = false;
-        rebuildShardFacets(parseInt(e.target.value, 10));
+
+      document.getElementById('sizeSpreadRange').addEventListener('input', (e) => {
+        applySizeSpread(parseInt(e.target.value, 10) / 100);
         updateStatusText();
       });
-
-      document.getElementById('randomMixBtn').addEventListener('click', randomizeGlassMix);
       document.getElementById('refillBtn').addEventListener('click', () => {
         refillShards(state.mixedMode);
         shakeChamber(0.7);
@@ -2198,144 +3835,921 @@
         }
       });
 
-      // ---- Vector output: the same scene as SVG ----
-      // Each element is drawn by the same drawShard code through a recording context.
-      const svgNum = (v) => String(Math.round(v * 100) / 100);
-      let elementCache = [];
-      function elementParts(i) {
-        if (elementCache[i]) return elementCache[i];
-        const doc = new DOMParser().parseFromString(userEls[i].svg, 'image/svg+xml');
-        const el = doc.querySelector('svg');
-        StudioSvgSafe.sanitizeSvg(el, `e${i}-`); // elements may share ids such as sg-1
-        const vb = el.getAttribute('viewBox') || `0 0 ${el.getAttribute('width') || 100} ${el.getAttribute('height') || 100}`;
-        return (elementCache[i] = { vb, inner: el.innerHTML });
-      }
-      function tintFilter(rec, used, r, g, b) {
-        const id = `kt${((r << 16) | (g << 8) | b).toString(16).padStart(6, '0')}`;
-        if (!used.has(id)) {
-          used.add(id);
-          // Keep each pixel's luminance, take the hue of the style colour (like the canvas "color" blend).
-          const lc = Math.max(0.05, (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255);
-          const row = (c) => { const k = (c / 255) / lc; return `${svgNum(0.2126 * k)} ${svgNum(0.7152 * k)} ${svgNum(0.0722 * k)} 0 0`; };
-          rec.addDef(`<filter id="${id}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${row(r)} ${row(g)} ${row(b)} 0 0 0 1 0"/></filter>`);
-        }
-        return id;
-      }
-      function cellSvg() {
-        const rec = StudioSvgRecorder.create();
-        const used = new Set();
-        rec.drawElement = (i, x, y, w, h, tint) => {
-          const p = elementParts(i);
-          const inner = `<svg x="${svgNum(x)}" y="${svgNum(y)}" width="${svgNum(w)}" height="${svgNum(h)}" viewBox="${p.vb}" preserveAspectRatio="xMidYMid meet" overflow="visible">${p.inner}</svg>`;
-          rec.drawMarkup(tint ? `<g filter="url(#${tintFilter(rec, used, tint[0], tint[1], tint[2])})">${inner}</g>` : inner);
-        };
-        for (const s of shards) drawShard(rec, s, OFFSCREEN_R);
-        const t = THEMES[state.theme];
-        const m = rec.toMarkup();
-        const R0 = OFFSCREEN_R;
-        const defs = m.defs +
-          `<radialGradient id="kbg" gradientUnits="userSpaceOnUse" cx="0" cy="0" fr="${svgNum(R0 * 0.05)}" r="${svgNum(R0)}"><stop offset="0" stop-color="${t.bgCenter}"/><stop offset="0.65" stop-color="${t.bgMid}"/><stop offset="1" stop-color="${t.bgOuter}"/></radialGradient>` +
-          `<clipPath id="kcc"><circle r="${svgNum(R0)}"/></clipPath>` +
-          `<g id="kc" clip-path="url(#kcc)"><circle r="${svgNum(R0)}" fill="url(#kbg)"/>${m.body}</g>`;
-        return defs;
-      }
-      // The mirror geometry, matching renderThreeMirror / renderTwoMirror / renderFourMirror for radius R.
-      function mirrorParts(R) {
-        const c = getPileCentroidOffset();
-        if (state.mirrorSystem === 'three') {
-          const side = Math.min(200, Math.max(120, Math.round(R * 0.54)));
-          const triH = side * Math.sqrt(3) / 2;
-          const scale = (side * 1.45) / OFFSCREEN_R;
-          const sx = c.x * OFFSCREEN_R * scale, sy = c.y * OFFSCREEN_R * scale;
-          let hex = '';
-          for (let i = 0; i < 6; i++) {
-            const mirror = i % 2 === 1 ? `translate(${svgNum(side / 2)} 0) scale(-1 1) translate(${svgNum(-side / 2)} 0) ` : '';
-            hex += `<g transform="rotate(${i * 60})"><g clip-path="url(#ktri)"><g transform="${mirror}translate(${svgNum(side / 2 - sx)} ${svgNum(triH * 0.35 - sy)}) scale(${svgNum(scale)})"><use href="#kc" xlink:href="#kc"/></g></g></g>`;
-          }
-          return {
-            side, triH,
-            defs: `<clipPath id="ktri"><path d="M0 0 L${svgNum(side + 1.5)} 0 L${svgNum(side * 0.5 + 1)} ${svgNum(triH + 1.5)} Z"/></clipPath><g id="khex">${hex}</g>`
-          };
-        }
-        if (state.mirrorSystem === 'two') {
-          const N = state.petals, half = Math.PI / N, drawR = R * 0.92;
-          const scale = (drawR * 1.15) / OFFSCREEN_R;
-          const sx = c.x * OFFSCREEN_R * scale, sy = c.y * OFFSCREEN_R * scale;
-          const tw = Math.tan(half / 2 + 0.008) * drawR;
-          let ros = '';
-          for (let i = 0; i < N * 2; i++) {
-            ros += `<g transform="rotate(${svgNum(i * half * 180 / Math.PI)})"><g clip-path="url(#kwedge)"><g transform="${i % 2 ? 'scale(1 -1) ' : ''}translate(${svgNum(drawR * 0.32 - sx)} ${svgNum(-sy)}) scale(${svgNum(scale)})"><use href="#kc" xlink:href="#kc"/></g></g></g>`;
-          }
-          return {
-            drawR,
-            defs: `<clipPath id="kwedge"><path d="M0 0 L${svgNum(drawR)} ${svgNum(-tw)} L${svgNum(drawR)} ${svgNum(tw)} Z"/></clipPath><clipPath id="kros"><circle r="${svgNum(drawR)}"/></clipPath><g id="krosette" clip-path="url(#kros)">${ros}</g>`
-          };
-        }
-        const tile = Math.min(180, Math.max(104, Math.round(R * 0.44)));
-        const scale = (tile * 1.25) / OFFSCREEN_R;
-        const sx = c.x * OFFSCREEN_R * scale, sy = c.y * OFFSCREEN_R * scale;
-        let block = '';
-        for (const [ix, iy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
-          const x = ix * tile, y = iy * tile;
-          block += `<clipPath id="kq${ix}${iy}"><rect x="${svgNum(x - tile / 2 - 0.8)}" y="${svgNum(y - tile / 2 - 0.8)}" width="${svgNum(tile + 1.6)}" height="${svgNum(tile + 1.6)}"/></clipPath>` +
-            `<g clip-path="url(#kq${ix}${iy})"><g transform="translate(${svgNum(x)} ${svgNum(y)}) scale(${ix ? -1 : 1} ${iy ? -1 : 1}) translate(${svgNum(-sx)} ${svgNum(-sy)}) scale(${svgNum(scale)})"><use href="#kc" xlink:href="#kc"/></g></g>`;
-        }
-        return { tile, defs: `<g id="kblock">${block}</g>` };
-      }
-      const svgDoc = (vb, w, h, defs, body) =>
-        `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${svgNum(w)}" height="${svgNum(h)}" viewBox="${vb}"><defs>${defs}</defs>${body}</svg>`;
-
-      /**
-       * The repeat unit as SVG: hexagon (three mirrors), mirrored 2x2 square (four mirrors) or rosette (two mirrors).
-       * Only the unit is drawn. <pattern id="kaleido-pattern"> in <defs> holds the repeat spacing, so the unit
-       * can fill any area without seams (SVG patterns repeat a rectangle; for hexagons it holds two of them).
-       */
-      function repeatUnitSvg() {
-        const R = Math.min(kaleidoCanvas.width, kaleidoCanvas.height) / 2;
-        const mp = mirrorParts(R);
-        const u = (id, x = 0, y = 0) => `<use href="#${id}" xlink:href="#${id}" x="${svgNum(x)}" y="${svgNum(y)}"/>`;
-        let vb, w, h, unit, pattern;
-        if (state.mirrorSystem === 'three') {
-          const s = mp.side, th = mp.triH;
-          vb = [-s, -th, 2 * s, 2 * th]; unit = u('khex');
-          pattern = `<pattern id="kaleido-pattern" patternUnits="userSpaceOnUse" width="${svgNum(3 * s)}" height="${svgNum(2 * th)}">` +
-            [[0, 0], [3 * s, 0], [0, 2 * th], [3 * s, 2 * th], [1.5 * s, th]].map(([x, y]) => u('khex', x, y)).join('') + '</pattern>';
-        } else if (state.mirrorSystem === 'two') {
-          const r = mp.drawR;
-          vb = [-r, -r, 2 * r, 2 * r]; unit = u('krosette');
-          pattern = `<pattern id="kaleido-pattern" patternUnits="userSpaceOnUse" x="${svgNum(-r)}" y="${svgNum(-r)}" width="${svgNum(2 * r)}" height="${svgNum(2 * r)}">${unit}</pattern>`;
-        } else {
-          const tl = mp.tile;
-          vb = [-tl, -tl, 2 * tl, 2 * tl]; unit = u('kblock', -tl / 2, -tl / 2);
-          pattern = `<pattern id="kaleido-pattern" patternUnits="userSpaceOnUse" x="${svgNum(-tl)}" y="${svgNum(-tl)}" width="${svgNum(2 * tl)}" height="${svgNum(2 * tl)}">${unit}</pattern>`;
-        }
-        [, , w, h] = vb;
-        return svgDoc(vb.map(svgNum).join(' '), w, h, cellSvg() + mp.defs + pattern,
-          `<desc>Kaleidoscope repeat unit (${state.mirrorSystem} mirrors). Fill any shape with url(#kaleido-pattern) to repeat it seamlessly.</desc>${unit}`);
-      }
-
       document.getElementById('unitSvgBtn').addEventListener('click', () => {
-        Studio.exportImage({ name: `kaleidoscope-unit-${state.mirrorSystem}-${Date.now()}`, format: 'svg', getSvg: repeatUnitSvg });
+        Studio.exportImage({
+          name: `kaleidoscope-unit-${state.mirrorSystem}-${Date.now()}`,
+          format: 'svg',
+          getSvg: buildKaleidoscopeSvg
+        });
       });
 
-      document.querySelectorAll('[data-elem]').forEach((btn) => btn.addEventListener('click', () => {
-        state.elemSource = btn.dataset.elem;
-        document.querySelectorAll('[data-elem]').forEach((b) => b.classList.toggle('active', b === btn));
-        loadUserElements(Studio.library).then(() => { refillShards(state.mixedMode); shakeChamber(0.7); });
+      // ---- Send rasterized repeat unit to Raster Seamless with best-fit frame ----
+      const rasterModal = document.getElementById('rasterModal');
+      const rasterWidthInput = document.getElementById('rasterWidthInput');
+      const rasterDimsVal = document.getElementById('rasterDimsVal');
+      const rasterFrameHint = document.getElementById('rasterFrameHint');
+      const rasterSendBtn = document.getElementById('rasterSendBtn');
+
+      function bestFitRasterFrame(targetW) {
+        if (state.mirrorSystem === 'three' || state.mirrorSystem === 'tri3060') {
+          return { shape: 'hexagon', tiling: 'grid', orient: 'flat', aspect: 1, size: Math.max(24, Math.round(targetW / 2)), rot: 0, seam: 'none', ratio: Math.sqrt(3) / 2, label: '六边形' };
+        }
+        if (state.mirrorSystem === 'rect') {
+          const aspect = Math.round(180 * 1.55) / 180;
+          return { shape: 'rectangle', tiling: 'grid', aspect, size: targetW, rot: 0, seam: 'none', ratio: 1 / aspect, label: '长方形' };
+        }
+        return { shape: 'square', tiling: 'grid', aspect: 1, size: targetW, rot: 0, seam: 'none', ratio: 1, label: '正方形' };
+      }
+
+      function syncRasterModal() {
+        const w = Math.max(32, Math.min(4096, Math.round(parseFloat(rasterWidthInput.value) || 240)));
+        const f = bestFitRasterFrame(w);
+        const h = Math.max(1, Math.round(w * f.ratio));
+        rasterDimsVal.textContent = `${w} × ${h} px`;
+        rasterFrameHint.textContent = `自动选框：${f.label}`;
+        document.querySelectorAll('#rasterPresetBtns [data-rw]').forEach((b) => b.classList.toggle('active', +b.dataset.rw === w));
+        return { w, h, frame: { shape: f.shape, tiling: f.tiling, orient: f.orient, aspect: f.aspect, size: f.size, rot: f.rot, seam: f.seam } };
+      }
+
+      document.getElementById('toRasterSeamlessBtn').addEventListener('click', () => {
+        syncRasterModal();
+        rasterModal.classList.add('open');
+        rasterWidthInput.focus();
+        rasterWidthInput.select();
+      });
+      const closeRasterModal = () => rasterModal.classList.remove('open');
+      document.getElementById('rasterCloseBtn').addEventListener('click', closeRasterModal);
+      document.getElementById('rasterCancelBtn').addEventListener('click', closeRasterModal);
+      rasterModal.addEventListener('click', (e) => { if (e.target === rasterModal) closeRasterModal(); });
+      rasterWidthInput.addEventListener('input', syncRasterModal);
+      document.querySelectorAll('#rasterPresetBtns [data-rw]').forEach((b) => b.addEventListener('click', () => {
+        rasterWidthInput.value = b.dataset.rw;
+        syncRasterModal();
       }));
+
+      rasterSendBtn.addEventListener('click', async () => {
+        const { w, h, frame } = syncRasterModal();
+        rasterSendBtn.disabled = true;
+        try {
+          const svg = buildKaleidoscopeSvg();
+          const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));
+          const img = new Image();
+          await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
+          URL.revokeObjectURL(url);
+          const c = document.createElement('canvas');
+          c.width = w;
+          c.height = h;
+          const ctx = c.getContext('2d');
+          ctx.clearRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = c.toDataURL('image/png');
+          closeRasterModal();
+          Studio.send('seamless', { kind: 'raster', name: `kaleidoscope-${state.mirrorSystem}`, dataUrl, frame });
+        } finally {
+          rasterSendBtn.disabled = false;
+        }
+      });
+
+      function fmt(n) {
+        return Number.isFinite(n) ? n.toFixed(2).replace(/\.00$/, '') : '0';
+      }
+
+      function buildKaleidoscopeSvg() {
+        const size = 900;
+        const cx = size / 2;
+        const cy = size / 2;
+        const R = size * 0.45;
+        const t = THEMES[state.theme];
+        const cellR = OFFSCREEN_R;
+        const adjBgSvg = getAdjustedBg(t);
+        const exportBg = adjBgSvg.exportBg;
+
+        const defs = [];
+        const usedFilters = new Set();
+        let gradCounter = 0;
+        function addLinGrad(x1, y1, x2, y2, stops) {
+          const id = `lg${gradCounter++}`;
+          const stopXml = stops
+            .map(([off, col, op]) => `<stop offset="${off}" stop-color="${col}" stop-opacity="${fmt(op)}"/>`)
+            .join('');
+          defs.push(`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${fmt(x1)}" y1="${fmt(y1)}" x2="${fmt(x2)}" y2="${fmt(y2)}">${stopXml}</linearGradient>`);
+          return id;
+        }
+        function rgbHex(r, g, b) {
+          const c = v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
+          return `#${c(r)}${c(g)}${c(b)}`;
+        }
+
+        // Background & aperture clip paths
+        defs.push(`<radialGradient id="cell-bg-grad" cx="0" cy="0" r="${fmt(cellR)}" gradientUnits="userSpaceOnUse">
+          <stop offset="5%" stop-color="${adjBgSvg.bgCenter}"/>
+          <stop offset="65%" stop-color="${adjBgSvg.bgMid}"/>
+          <stop offset="100%" stop-color="${adjBgSvg.bgOuter}"/>
+        </radialGradient>`);
+        defs.push(`<clipPath id="cell-circle-clip"><circle cx="0" cy="0" r="${fmt(cellR)}"/></clipPath>`);
+        defs.push(`<clipPath id="kaleido-clip"><circle cx="${fmt(cx)}" cy="${fmt(cy)}" r="${fmt(R)}"/></clipPath>`);
+        defs.push(`<radialGradient id="vig-grad" cx="${fmt(cx)}" cy="${fmt(cy)}" r="${fmt(R)}" gradientUnits="userSpaceOnUse">
+          <stop offset="62%" stop-color="#000000" stop-opacity="0"/>
+          <stop offset="100%" stop-color="${t.isLight ? '#5a554c' : '#000000'}" stop-opacity="${t.isLight ? '0.28' : '0.52'}"/>
+        </radialGradient>`);
+
+        // Vectorize each botanical object in cell coordinates
+        const objXml = [];
+        for (const s of shards) {
+          const r = s.radius * cellR;
+          const alpha = Math.min(0.98, Math.max(0.76, s.a));
+          const lightR = Math.min(255, Math.round(s.r + 42));
+          const lightG = Math.min(255, Math.round(s.g + 40));
+          const lightB = Math.min(255, Math.round(s.b + 30));
+          const darkR = Math.max(0, Math.round(s.r * 0.56));
+          const darkG = Math.max(0, Math.round(s.g * 0.54));
+          const darkB = Math.max(0, Math.round(s.b * 0.48));
+          const colBase = rgbHex(s.r, s.g, s.b);
+          const colLight = rgbHex(lightR, lightG, lightB);
+          const colDark = rgbHex(darkR, darkG, darkB);
+          const edgeCol = colDark;
+          const edgeOp = t.isLight ? 0.38 : 0.46;
+          const veinCol = t.isLight ? colDark : rgbHex(lightR + 30, lightG + 28, lightB + 22);
+          const veinOp = t.isLight ? 0.34 : 0.28;
+          const deg = (s.angle * 180) / Math.PI;
+          const parts = [];
+
+          if (s.kind === 'user') {
+            const src = userImgs[s.imgIndex];
+            const elp = userEls[s.imgIndex] ? elementParts(s.imgIndex) : null;
+            if (src && elp) {
+              const k = (r * 2) / Math.max(src.width, src.height);
+              const w = src.width * k, h = src.height * k;
+              const inner = `<svg x="${fmt(-w / 2)}" y="${fmt(-h / 2)}" width="${fmt(w)}" height="${fmt(h)}" viewBox="${elp.vb}" preserveAspectRatio="xMidYMid meet" overflow="visible">${elp.inner}</svg>`;
+              parts.push(state.theme === 'original' ? inner : `<g filter="url(#${tintFilter(defs, usedFilters, s.r, s.g, s.b)})">${inner}</g>`);
+            }
+          } else if (s.kind === 'sf_dendrite') {
+            const sw1 = fmt(Math.max(1.1, r * 0.055));
+            const sw2 = fmt(Math.max(0.85, r * 0.038));
+            for (let i = 0; i < 6; i++) {
+              parts.push(`<g transform="rotate(${i * 60})" stroke="${colBase}" stroke-opacity="${fmt(alpha)}" stroke-linecap="round"><line x1="0" y1="0" x2="0" y2="${fmt(-r * 0.98)}" stroke-width="${sw1}"/><path d="M0 ${fmt(-0.44 * r)} L${fmt(-0.34 * r * 0.72)} ${fmt((-0.44 - 0.34 * 0.68) * r)} M0 ${fmt(-0.44 * r)} L${fmt(0.34 * r * 0.72)} ${fmt((-0.44 - 0.34 * 0.68) * r)} M0 ${fmt(-0.72 * r)} L${fmt(-0.24 * r * 0.72)} ${fmt((-0.72 - 0.24 * 0.68) * r)} M0 ${fmt(-0.72 * r)} L${fmt(0.24 * r * 0.72)} ${fmt((-0.72 - 0.24 * 0.68) * r)}" fill="none" stroke-width="${sw2}"/></g>`);
+            }
+            let hexPts = [];
+            for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; hexPts.push(`${fmt(Math.cos(a) * r * 0.20)},${fmt(Math.sin(a) * r * 0.20)}`); }
+            parts.push(`<polygon points="${hexPts.join(' ')}" fill="${colBase}" fill-opacity="${fmt(alpha)}"/>`);
+
+          } else if (s.kind === 'sf_plate') {
+            for (const sc of [0.92, 0.56]) {
+              let hp = [];
+              for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; hp.push(`${fmt(Math.cos(a) * r * sc)},${fmt(Math.sin(a) * r * sc)}`); }
+              parts.push(`<polygon points="${hp.join(' ')}" fill="${colBase}" fill-opacity="${fmt(alpha * 0.28)}" stroke="${colBase}" stroke-opacity="${fmt(alpha)}" stroke-width="${fmt(Math.max(1.0, r * 0.042))}"/>`);
+            }
+            for (let i = 0; i < 6; i++) {
+              const a = i * Math.PI / 3;
+              parts.push(`<line x1="0" y1="0" x2="${fmt(Math.cos(a) * r * 0.92)}" y2="${fmt(Math.sin(a) * r * 0.92)}" stroke="${colBase}" stroke-opacity="${fmt(alpha)}" stroke-width="${fmt(Math.max(0.7, r * 0.028))}"/>`);
+            }
+
+          } else if (s.kind === 'zj_octagon') {
+            parts.push(`<rect x="${fmt(-r * 0.72)}" y="${fmt(-r * 0.72)}" width="${fmt(r * 1.44)}" height="${fmt(r * 1.44)}" fill="none" stroke="${colBase}" stroke-opacity="${fmt(alpha)}" stroke-width="${fmt(Math.max(1.6, r * 0.085))}"/>`);
+            parts.push(`<rect x="${fmt(-r * 0.64)}" y="${fmt(-r * 0.64)}" width="${fmt(r * 1.28)}" height="${fmt(r * 1.28)}" fill="none" stroke="${colLight}" stroke-opacity="${fmt(alpha)}" stroke-width="${fmt(Math.max(1.4, r * 0.068))}" transform="rotate(45)"/>`);
+            let op = [];
+            for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + Math.PI / 8; op.push(`${fmt(Math.cos(a) * r * 0.42)},${fmt(Math.sin(a) * r * 0.42)}`); }
+            parts.push(`<polygon points="${op.join(' ')}" fill="none" stroke="${colBase}" stroke-opacity="${fmt(alpha)}" stroke-width="${fmt(Math.max(1.2, r * 0.055))}"/>`);
+            parts.push(`<circle cx="0" cy="0" r="${fmt(r * 0.14)}" fill="${colLight}" fill-opacity="${fmt(alpha)}"/>`);
+
+          } else if (s.kind === 'zj_key') {
+            for (const [sc, lw] of [[0.84, 0.085], [0.58, 0.065], [0.34, 0.05]]) {
+              parts.push(`<polygon points="0,${fmt(-r * sc)} ${fmt(r * sc)},0 0,${fmt(r * sc)} ${fmt(-r * sc)},0" fill="none" stroke="${colBase}" stroke-opacity="${fmt(alpha)}" stroke-width="${fmt(Math.max(1.0, r * lw))}"/>`);
+            }
+
+          } else if (s.kind === 'zj_cross') {
+            const lw = fmt(Math.max(1.4, r * 0.072));
+            for (let i = 0; i < 4; i++) {
+              parts.push(`<rect x="${fmt(-r * 0.22)}" y="${fmt(-r * 0.80)}" width="${fmt(r * 0.44)}" height="${fmt(r * 0.56)}" fill="none" stroke="${colBase}" stroke-opacity="${fmt(alpha)}" stroke-width="${lw}" transform="rotate(${i * 90})"/>`);
+            }
+            parts.push(`<circle cx="0" cy="0" r="${fmt(r * 0.26)}" fill="${colBase}" fill-opacity="${fmt(alpha * 0.25)}" stroke="${colBase}" stroke-opacity="${fmt(alpha)}" stroke-width="${lw}"/>`);
+
+          } else if (s.kind === 'lc_doily') {
+            const N = Math.max(8, Math.min(12, s.sides || 10));
+            const lw = fmt(Math.max(0.85, r * 0.035));
+            parts.push(`<circle cx="0" cy="0" r="${fmt(r * 0.68)}" fill="none" stroke="${colBase}" stroke-opacity="${fmt(alpha)}" stroke-width="${lw}"/>`);
+            parts.push(`<circle cx="0" cy="0" r="${fmt(r * 0.36)}" fill="none" stroke="${colBase}" stroke-opacity="${fmt(alpha)}" stroke-width="${lw}"/>`);
+            for (let i = 0; i < N; i++) {
+              parts.push(`<g transform="rotate(${fmt((i / N) * 360)})"><path d="M${fmt(-r * 0.20)} ${fmt(-r * 0.72)} A${fmt(r * 0.20)} ${fmt(r * 0.20)} 0 0 1 ${fmt(r * 0.20)} ${fmt(-r * 0.72)}" fill="none" stroke="${colBase}" stroke-opacity="${fmt(alpha)}" stroke-width="${lw}"/><circle cx="0" cy="${fmt(-r * 0.86)}" r="${fmt(Math.max(1.0, r * 0.035))}" fill="${colBase}" fill-opacity="${fmt(alpha)}"/></g>`);
+            }
+
+          } else if (s.kind === 'lc_scallop') {
+            const lw = fmt(Math.max(0.9, r * 0.038));
+            parts.push(`<path d="M${fmt(-r * 0.86)} ${fmt(r * 0.28)} A${fmt(r * 0.86)} ${fmt(r * 0.86)} 0 0 1 ${fmt(r * 0.86)} ${fmt(r * 0.28)} Z" fill="${colBase}" fill-opacity="${fmt(alpha * 0.22)}" stroke="${colBase}" stroke-opacity="${fmt(alpha)}" stroke-width="${lw}"/>`);
+            for (let i = -2; i <= 2; i++) {
+              const ang = -Math.PI / 2 + i * 0.42;
+              parts.push(`<circle cx="${fmt(Math.cos(ang) * r * 0.54)}" cy="${fmt(r * 0.28 + Math.sin(ang) * r * 0.54)}" r="${fmt(r * 0.11)}" fill="none" stroke="${colBase}" stroke-opacity="${fmt(alpha)}" stroke-width="${lw}"/>`);
+            }
+
+          } else if (s.kind === 'oil_drop') {
+            const rx = r * 0.96, ry = r * (s.aspect || 0.82);
+            const gid = addLinGrad(-rx * 0.5, -ry * 0.5, rx * 0.7, ry * 0.7, [
+              ['0%', rgbHex(lightR + 36, lightG + 36, lightB + 32), Math.min(0.9, alpha * 0.92)],
+              ['65%', colBase, alpha],
+              ['100%', colDark, Math.min(0.92, alpha * 1.1)]
+            ]);
+            parts.push(`<ellipse cx="0" cy="0" rx="${fmt(rx)}" ry="${fmt(ry)}" fill="url(#${gid})" stroke="#ffffff" stroke-opacity="0.42" stroke-width="${fmt(Math.max(0.7, r * 0.025))}"/>`);
+            parts.push(`<ellipse cx="${fmt(-rx * 0.30)}" cy="${fmt(-ry * 0.32)}" rx="${fmt(rx * 0.28)}" ry="${fmt(ry * 0.14)}" fill="#ffffff" fill-opacity="0.56" transform="rotate(-26 ${fmt(-rx * 0.30)} ${fmt(-ry * 0.32)})"/>`);
+
+          } else if (s.kind === 'oil_bubble') {
+            parts.push(`<circle cx="0" cy="0" r="${fmt(r * 0.88)}" fill="#ffffff" fill-opacity="${fmt(alpha * 0.28)}" stroke="#ffffff" stroke-opacity="0.72" stroke-width="${fmt(Math.max(0.8, r * 0.045))}"/>`);
+            parts.push(`<circle cx="${fmt(-r * 0.28)}" cy="${fmt(-r * 0.28)}" r="${fmt(r * 0.18)}" fill="#ffffff" fill-opacity="0.82"/>`);
+
+          } else if (s.kind === 'pc_rosette') {
+            // Even-odd compound path so cutouts are genuinely transparent holes!
+            const N = Math.max(6, Math.min(8, s.sides || 8));
+            let outer = '';
+            for (let i = 0; i < N; i++) {
+              const a = (i / N) * Math.PI * 2;
+              const px = Math.cos(a) * r * 0.82, py = Math.sin(a) * r * 0.82;
+              outer += (i === 0 ? `M${fmt(px)} ${fmt(py)}` : ` L${fmt(px)} ${fmt(py)}`);
+            }
+            outer += ' Z';
+            let holes = ` M${fmt(r * 0.16)} 0 A${fmt(r * 0.16)} ${fmt(r * 0.16)} 0 1 0 ${fmt(-r * 0.16)} 0 A${fmt(r * 0.16)} ${fmt(r * 0.16)} 0 1 0 ${fmt(r * 0.16)} 0 Z`;
+            for (let i = 0; i < N; i++) {
+              const a = (i / N) * Math.PI * 2;
+              const ca = Math.cos(a), sa = Math.sin(a);
+              const tx = (x, y) => `${fmt(x * ca - y * sa)} ${fmt(x * sa + y * ca)}`;
+              holes += ` M${tx(r * 0.28, 0)} L${tx(r * 0.50, -r * 0.11)} L${tx(r * 0.68, 0)} L${tx(r * 0.50, r * 0.11)} Z`;
+            }
+            parts.push(`<path d="${outer}${holes}" fill="${colBase}" fill-opacity="${fmt(alpha)}" fill-rule="evenodd"/>`);
+
+          } else if (s.kind === 'pc_haitang') {
+            const outer = `M0 ${fmt(-r * 0.88)} C${fmt(r * 0.55)} ${fmt(-r * 0.88)} ${fmt(r * 0.88)} ${fmt(-r * 0.55)} ${fmt(r * 0.88)} 0 C${fmt(r * 0.88)} ${fmt(r * 0.55)} ${fmt(r * 0.55)} ${fmt(r * 0.88)} 0 ${fmt(r * 0.88)} C${fmt(-r * 0.55)} ${fmt(r * 0.88)} ${fmt(-r * 0.88)} ${fmt(r * 0.55)} ${fmt(-r * 0.88)} 0 C${fmt(-r * 0.88)} ${fmt(-r * 0.55)} ${fmt(-r * 0.55)} ${fmt(-r * 0.88)} 0 ${fmt(-r * 0.88)} Z`;
+            const hole = ` M0 ${fmt(-r * 0.42)} L${fmt(r * 0.42)} 0 L0 ${fmt(r * 0.42)} L${fmt(-r * 0.42)} 0 Z`;
+            parts.push(`<path d="${outer}${hole}" fill="${colBase}" fill-opacity="${fmt(alpha)}" fill-rule="evenodd"/>`);
+            parts.push(`<circle cx="0" cy="0" r="${fmt(r * 0.16)}" fill="${colBase}" fill-opacity="${fmt(alpha)}"/>`);
+
+          } else if (s.kind === 'pc_lattice') {
+            parts.push(`<rect x="${fmt(-r * 0.72)}" y="${fmt(-r * 0.72)}" width="${fmt(r * 1.44)}" height="${fmt(r * 1.44)}" fill="none" stroke="${colBase}" stroke-opacity="${fmt(alpha)}" stroke-width="${fmt(Math.max(2.2, r * 0.15))}"/>`);
+            parts.push(`<path d="M0 ${fmt(-r * 0.72)} L${fmt(r * 0.72)} 0 L0 ${fmt(r * 0.72)} L${fmt(-r * 0.72)} 0 Z" fill="none" stroke="${colBase}" stroke-opacity="${fmt(alpha)}" stroke-width="${fmt(Math.max(1.5, r * 0.09))}"/>`);
+            parts.push(`<path d="M${fmt(r * 0.24)} 0 A${fmt(r * 0.24)} ${fmt(r * 0.24)} 0 1 0 ${fmt(-r * 0.24)} 0 A${fmt(r * 0.24)} ${fmt(r * 0.24)} 0 1 0 ${fmt(r * 0.24)} 0 Z M${fmt(r * 0.10)} 0 A${fmt(r * 0.10)} ${fmt(r * 0.10)} 0 1 0 ${fmt(-r * 0.10)} 0 A${fmt(r * 0.10)} ${fmt(r * 0.10)} 0 1 0 ${fmt(r * 0.10)} 0 Z" fill="${colBase}" fill-opacity="${fmt(alpha)}" fill-rule="evenodd"/>`);
+
+          } else if (s.kind === 'pc_ruyi') {
+            parts.push(`<path d="M${fmt(-r * 0.68)} ${fmt(r * 0.18)} C${fmt(-r * 0.76)} ${fmt(-r * 0.28)} ${fmt(-r * 0.36)} ${fmt(-r * 0.38)} ${fmt(-r * 0.28)} ${fmt(-r * 0.26)} C${fmt(-r * 0.24)} ${fmt(-r * 0.68)} ${fmt(r * 0.26)} ${fmt(-r * 0.68)} ${fmt(r * 0.30)} ${fmt(-r * 0.26)} C${fmt(r * 0.42)} ${fmt(-r * 0.36)} ${fmt(r * 0.78)} ${fmt(-r * 0.22)} ${fmt(r * 0.68)} ${fmt(r * 0.20)} C${fmt(r * 0.56)} ${fmt(r * 0.44)} ${fmt(-r * 0.56)} ${fmt(r * 0.44)} ${fmt(-r * 0.68)} ${fmt(r * 0.18)} Z" fill="${colBase}" fill-opacity="${fmt(alpha)}"/>`);
+
+          } else if (s.kind === 'glass_poly') {
+            const pts = s.basePoints && s.basePoints.length >= 3
+              ? s.basePoints.map(p => ({ x: p.x * r, y: p.y * r }))
+              : [{ x: -r, y: -r * 0.5 }, { x: r, y: -r * 0.3 }, { x: 0, y: r }];
+            const gid = addLinGrad(-r * 0.9, -r * 0.9, r * 0.9, r * 0.9, [
+              ['0%', rgbHex(lightR + 38, lightG + 38, lightB + 36), Math.min(0.95, alpha * 1.06)],
+              ['45%', colBase, alpha],
+              ['100%', colDark, Math.min(0.95, alpha * 1.04)]
+            ]);
+            const ptStr = pts.map(p => `${fmt(p.x)},${fmt(p.y)}`).join(' ');
+            const clipId = `gclip-${s.id}`;
+            defs.push(`<clipPath id="${clipId}"><polygon points="${ptStr}"/></clipPath>`);
+            parts.push(`<polygon points="${ptStr}" fill="url(#${gid})" stroke="#ffffff" stroke-opacity="0.56" stroke-width="${fmt(Math.max(0.85, r * 0.03))}"/>`);
+            parts.push(`<polygon points="${fmt(-r * 1.2)},${fmt(-r * 0.18)} ${fmt(r * 1.2)},${fmt(-r * 0.78)} ${fmt(r * 1.2)},${fmt(-r * 0.38)} ${fmt(-r * 1.2)},${fmt(r * 0.22)}" fill="#ffffff" fill-opacity="0.24" clip-path="url(#${clipId})"/>`);
+
+          } else if (s.kind === 'glass_bead') {
+            const gid = addLinGrad(-r * 0.5, -r * 0.5, r * 0.6, r * 0.6, [
+              ['0%', '#ffffff', 0.90],
+              ['35%', colLight, alpha],
+              ['100%', colDark, alpha]
+            ]);
+            parts.push(`<ellipse cx="0" cy="0" rx="${fmt(r * 0.88)}" ry="${fmt(r * 0.76)}" fill="url(#${gid})" stroke="#ffffff" stroke-opacity="0.55" stroke-width="${fmt(Math.max(0.6, r * 0.024))}"/>`);
+
+          } else if (s.kind === 'flower') {
+            const N = Math.max(3, Math.min(10, s.sides || 5));
+            const pLen = r * 0.98;
+            const pWid = r * Math.max(0.28, Math.min(0.56, 2.25 / N));
+            const gid = addLinGrad(0, -r * 0.06, 0, -pLen, [
+              ['0%', colDark, alpha],
+              ['45%', colBase, alpha],
+              ['100%', colLight, alpha * 0.94]
+            ]);
+            const dPetal = `M0 ${fmt(-r * 0.06)} C${fmt(-pWid)} ${fmt(-pLen * 0.30)} ${fmt(-pWid * 0.92)} ${fmt(-pLen * 0.92)} ${fmt(-pWid * 0.14)} ${fmt(-pLen * 0.99)} Q0 ${fmt(-pLen * 0.91)} ${fmt(pWid * 0.14)} ${fmt(-pLen * 0.99)} C${fmt(pWid * 0.92)} ${fmt(-pLen * 0.92)} ${fmt(pWid)} ${fmt(-pLen * 0.30)} 0 ${fmt(-r * 0.06)}Z`;
+            const sw = Math.max(0.55, r * 0.018);
+            const vw = Math.max(0.45, r * 0.012);
+            for (let i = 0; i < N; i++) {
+              const pDeg = ((i / N) * Math.PI * 2 + Math.sin(s.veinSeed + i) * 0.04) * 180 / Math.PI;
+              let vPaths = '';
+              for (let v = -1; v <= 1; v++) {
+                vPaths += `<path d="M0 ${fmt(-r * 0.12)} Q${fmt(v * pWid * 0.28)} ${fmt(-pLen * 0.50)} ${fmt(v * pWid * 0.36)} ${fmt(-pLen * 0.84)}" fill="none" stroke="${veinCol}" stroke-opacity="${veinOp}" stroke-width="${fmt(vw)}"/>`;
+              }
+              parts.push(`<g transform="rotate(${fmt(pDeg)})"><path d="${dPetal}" fill="url(#${gid})" stroke="${edgeCol}" stroke-opacity="${edgeOp}" stroke-width="${fmt(sw)}"/>${vPaths}</g>`);
+            }
+            const stamenCount = Math.min(14, Math.max(6, N * 2));
+            const stCol = t.isLight ? '#5c4a2a' : '#f4da92';
+            const stOp = t.isLight ? 0.55 : 0.65;
+            const polCol = t.isLight ? '#c4983e' : '#f8d676';
+            for (let i = 0; i < stamenCount; i++) {
+              const a = (i / stamenCount) * Math.PI * 2 + s.veinSeed;
+              const len = r * (0.24 + 0.06 * Math.sin(i * 2.1));
+              const ex = Math.cos(a) * len, ey = Math.sin(a) * len;
+              parts.push(`<line x1="0" y1="0" x2="${fmt(ex)}" y2="${fmt(ey)}" stroke="${stCol}" stroke-opacity="${stOp}" stroke-width="${fmt(Math.max(0.5, r * 0.014))}"/>`);
+              parts.push(`<circle cx="${fmt(ex)}" cy="${fmt(ey)}" r="${fmt(Math.max(0.9, r * 0.028))}" fill="${polCol}" fill-opacity="${t.isLight ? 0.85 : 0.90}"/>`);
+            }
+            parts.push(`<circle cx="0" cy="0" r="${fmt(r * 0.11)}" fill="${rgbHex(darkR * 0.72, darkG * 0.78, darkB * 0.55)}" fill-opacity="0.95"/>`);
+
+          } else if (s.kind === 'lotus') {
+            const N = Math.max(5, Math.min(10, s.sides || 6));
+            for (let layer = 0; layer < 2; layer++) {
+              const pLen = layer === 0 ? r * 1.02 : r * 0.68;
+              const pWid = pLen * Math.max(0.32, Math.min(0.54, 2.3 / N));
+              const rotOff = layer === 1 ? Math.PI / N : 0;
+              const gid = layer === 0
+                ? addLinGrad(0, 0, 0, -pLen, [['0%', colDark, alpha], ['58%', colBase, alpha * 0.96], ['100%', colLight, alpha * 0.92]])
+                : addLinGrad(0, 0, 0, -pLen, [['0%', colBase, alpha], ['65%', colLight, alpha * 0.96], ['100%', rgbHex(lightR + 28, lightG + 26, lightB + 22), alpha * 0.92]]);
+              const dPetal = `M0 ${fmt(-r * 0.04)} C${fmt(-pWid)} ${fmt(-pLen * 0.34)} ${fmt(-pWid * 0.85)} ${fmt(-pLen * 0.86)} 0 ${fmt(-pLen)} C${fmt(pWid * 0.85)} ${fmt(-pLen * 0.86)} ${fmt(pWid)} ${fmt(-pLen * 0.34)} 0 ${fmt(-r * 0.04)}Z`;
+              for (let i = 0; i < N; i++) {
+                const pDeg = ((i / N) * Math.PI * 2 + rotOff) * 180 / Math.PI;
+                parts.push(`<g transform="rotate(${fmt(pDeg)})"><path d="${dPetal}" fill="url(#${gid})" stroke="${edgeCol}" stroke-opacity="${edgeOp}" stroke-width="${fmt(Math.max(0.45, r * 0.015))}"/><line x1="0" y1="${fmt(-r * 0.10)}" x2="0" y2="${fmt(-pLen * 0.82)}" stroke="${veinCol}" stroke-opacity="${veinOp}" stroke-width="${fmt(Math.max(0.4, r * 0.01))}"/></g>`);
+              }
+            }
+            parts.push(`<circle cx="0" cy="0" r="${fmt(r * 0.18)}" fill="${t.isLight ? '#9a8a44' : '#debe60'}" fill-opacity="${t.isLight ? 0.90 : 0.92}" stroke="${t.isLight ? '#5c5228' : '#94742c'}" stroke-opacity="0.6" stroke-width="${fmt(Math.max(0.5, r * 0.016))}"/>`);
+            for (let d = 0; d < 6; d++) {
+              const da = (d / 6) * Math.PI * 2;
+              parts.push(`<circle cx="${fmt(Math.cos(da) * r * 0.095)}" cy="${fmt(Math.sin(da) * r * 0.095)}" r="${fmt(Math.max(0.8, r * 0.024))}" fill="${t.isLight ? '#483e1c' : '#684e1c'}" fill-opacity="0.84"/>`);
+            }
+
+          } else if (s.kind === 'chrysanthemum') {
+            for (let layer = 0; layer < 2; layer++) {
+              const count = layer === 0 ? 16 : 12;
+              const pLen = layer === 0 ? r * 1.02 : r * 0.72;
+              const pWid = r * (layer === 0 ? 0.12 : 0.105);
+              const rotOff = layer === 1 ? Math.PI / count : 0;
+              const gid = layer === 0
+                ? addLinGrad(0, -r * 0.06, 0, -pLen, [['0%', colDark, alpha], ['55%', colBase, alpha * 0.96], ['100%', colLight, alpha * 0.92]])
+                : addLinGrad(0, -r * 0.06, 0, -pLen, [['0%', colBase, alpha], ['100%', rgbHex(lightR + 26, lightG + 24, lightB + 18), alpha * 0.95]]);
+              const dStrap = `M0 ${fmt(-r * 0.08)} C${fmt(-pWid)} ${fmt(-pLen * 0.42)} ${fmt(-pWid * 0.82)} ${fmt(-pLen * 0.94)} 0 ${fmt(-pLen)} C${fmt(pWid * 0.82)} ${fmt(-pLen * 0.94)} ${fmt(pWid)} ${fmt(-pLen * 0.42)} 0 ${fmt(-r * 0.08)}Z`;
+              for (let i = 0; i < count; i++) {
+                const pDeg = ((i / count) * Math.PI * 2 + rotOff + Math.sin(s.veinSeed + i) * 0.035) * 180 / Math.PI;
+                parts.push(`<path d="${dStrap}" fill="url(#${gid})" stroke="${edgeCol}" stroke-opacity="${edgeOp}" stroke-width="${fmt(Math.max(0.4, r * 0.012))}" transform="rotate(${fmt(pDeg)})"/>`);
+              }
+            }
+            parts.push(`<circle cx="0" cy="0" r="${fmt(r * 0.17)}" fill="${t.isLight ? '#b68a2c' : '#eec24e'}" fill-opacity="${t.isLight ? 0.92 : 0.95}"/>`);
+
+          } else if (s.kind === 'orchid') {
+            const sepGid = addLinGrad(0, 0, 0, -r * 1.08, [['0%', colDark, alpha], ['50%', colBase, alpha * 0.96], ['100%', colLight, alpha * 0.90]]);
+            const dSep = `M0 0 C${fmt(-r * 0.18)} ${fmt(-r * 0.35)} ${fmt(-r * 0.12)} ${fmt(-r * 0.84)} 0 ${fmt(-r * 1.08)} C${fmt(r * 0.12)} ${fmt(-r * 0.84)} ${fmt(r * 0.18)} ${fmt(-r * 0.35)} 0 0Z`;
+            for (const ang of [-90, 30, 150]) {
+              parts.push(`<path d="${dSep}" fill="url(#${sepGid})" stroke="${edgeCol}" stroke-opacity="${edgeOp}" stroke-width="${fmt(Math.max(0.45, r * 0.014))}" transform="rotate(${ang})"/>`);
+            }
+            const upGid = addLinGrad(0, 0, 0, -r * 0.82, [['0%', colBase, alpha], ['100%', colLight, alpha * 0.95]]);
+            for (const side of [-1, 1]) {
+              const dUp = `M0 0 C${fmt(-r * 0.24)} ${fmt(-r * 0.26)} ${fmt(-r * 0.22)} ${fmt(-r * 0.68)} ${fmt(side * r * 0.06)} ${fmt(-r * 0.82)} C${fmt(r * 0.26)} ${fmt(-r * 0.60)} ${fmt(r * 0.24)} ${fmt(-r * 0.26)} 0 0Z`;
+              parts.push(`<path d="${dUp}" fill="url(#${upGid})" stroke="${edgeCol}" stroke-opacity="${edgeOp}" stroke-width="${fmt(Math.max(0.45, r * 0.014))}" transform="rotate(${fmt(side * 0.62 * 180 / Math.PI)})"/>`);
+            }
+            const lipGid = addLinGrad(0, 0, 0, -r * 0.64, [['0%', colDark, alpha], ['55%', rgbHex(lightR + 28, lightG + 20, lightB + 22), alpha], ['100%', colBase, alpha]]);
+            const dLip = `M0 ${fmt(-r * 0.02)} C${fmt(-r * 0.36)} ${fmt(-r * 0.24)} ${fmt(-r * 0.30)} ${fmt(-r * 0.64)} 0 ${fmt(-r * 0.56)} C${fmt(r * 0.30)} ${fmt(-r * 0.64)} ${fmt(r * 0.36)} ${fmt(-r * 0.24)} 0 ${fmt(-r * 0.02)}Z`;
+            let dots = '';
+            for (const [dx, dy] of [[-0.08, -0.30], [0.07, -0.32], [0, -0.40]]) {
+              dots += `<circle cx="${fmt(dx * r)}" cy="${fmt(dy * r)}" r="${fmt(Math.max(0.8, r * 0.026))}" fill="${colDark}" fill-opacity="0.72"/>`;
+            }
+            parts.push(`<g transform="rotate(180)"><path d="${dLip}" fill="url(#${lipGid})" stroke="${edgeCol}" stroke-opacity="${edgeOp}" stroke-width="${fmt(Math.max(0.45, r * 0.014))}"/>${dots}</g>`);
+
+          } else if (s.kind === 'rose') {
+            const rings = [
+              { n: 6, len: 0.96, wid: 0.54, mix: 0.0, rot: 0 },
+              { n: 5, len: 0.70, wid: 0.44, mix: 0.35, rot: 0.32 },
+              { n: 4, len: 0.46, wid: 0.34, mix: 0.68, rot: 0.72 },
+              { n: 3, len: 0.25, wid: 0.22, mix: 0.92, rot: 1.15 }
+            ];
+            for (const ring of rings) {
+              const rr = s.r + (darkR - s.r) * (1 - ring.mix) * 0.35 + (lightR - s.r) * ring.mix * 0.45;
+              const gg = s.g + (darkG - s.g) * (1 - ring.mix) * 0.35 + (lightG - s.g) * ring.mix * 0.45;
+              const bb = s.b + (darkB - s.b) * (1 - ring.mix) * 0.35 + (lightB - s.b) * ring.mix * 0.45;
+              const rc = rgbHex(rr, gg, bb);
+              const pL = r * ring.len, pW = r * ring.wid;
+              const sx = pW * Math.cos(Math.PI * 0.12), sy = -pL * 0.36 + pW * Math.sin(Math.PI * 0.12);
+              const ex = pW * Math.cos(Math.PI * 0.88), ey = -pL * 0.36 + pW * Math.sin(Math.PI * 0.88);
+              const dCup = `M${fmt(sx)} ${fmt(sy)} A${fmt(pW)} ${fmt(pW)} 0 1 0 ${fmt(ex)} ${fmt(ey)} Q0 ${fmt(-pL * 0.12)} ${fmt(sx)} ${fmt(sy)}Z`;
+              for (let i = 0; i < ring.n; i++) {
+                const pDeg = ((i / ring.n) * Math.PI * 2 + ring.rot) * 180 / Math.PI;
+                parts.push(`<path d="${dCup}" fill="${rc}" fill-opacity="${fmt(alpha)}" stroke="${colDark}" stroke-opacity="${t.isLight ? 0.48 : 0.56}" stroke-width="${fmt(Math.max(0.55, r * 0.018))}" transform="rotate(${fmt(pDeg)})"/>`);
+              }
+            }
+
+          } else if (s.kind === 'camellia') {
+            for (let layer = 0; layer < 2; layer++) {
+              const N = layer === 0 ? 8 : 6;
+              const pLen = layer === 0 ? r * 0.98 : r * 0.64;
+              const pWid = pLen * 0.56;
+              const rotOff = layer === 1 ? Math.PI / N : 0;
+              const gid = addLinGrad(0, -r * 0.08, 0, -pLen, [['0%', colDark, alpha], ['60%', colBase, alpha], ['100%', colLight, alpha * 0.94]]);
+              const dCam = `M0 ${fmt(-r * 0.06)} C${fmt(-pWid)} ${fmt(-pLen * 0.34)} ${fmt(-pWid * 0.85)} ${fmt(-pLen * 0.94)} ${fmt(-pWid * 0.18)} ${fmt(-pLen * 0.96)} Q0 ${fmt(-pLen * 0.86)} ${fmt(pWid * 0.18)} ${fmt(-pLen * 0.96)} C${fmt(pWid * 0.85)} ${fmt(-pLen * 0.94)} ${fmt(pWid)} ${fmt(-pLen * 0.34)} 0 ${fmt(-r * 0.06)}Z`;
+              for (let i = 0; i < N; i++) {
+                const pDeg = ((i / N) * Math.PI * 2 + rotOff) * 180 / Math.PI;
+                parts.push(`<path d="${dCam}" fill="url(#${gid})" stroke="${edgeCol}" stroke-opacity="${edgeOp}" stroke-width="${fmt(Math.max(0.5, r * 0.016))}" transform="rotate(${fmt(pDeg)})"/>`);
+              }
+            }
+            parts.push(`<circle cx="0" cy="0" r="${fmt(r * 0.15)}" fill="${t.isLight ? '#c49836' : '#f6d466'}" fill-opacity="${t.isLight ? 0.90 : 0.94}"/>`);
+
+          } else if (s.kind === 'leaf') {
+            const gid = addLinGrad(0, r * 0.92, 0, -r, [
+              ['0%', colDark, alpha],
+              ['55%', colBase, alpha],
+              ['100%', colLight, alpha * 0.94]
+            ]);
+            parts.push(`<path d="M0 ${fmt(r * 0.72)} Q${fmt(r * 0.04)} ${fmt(r * 0.96)} ${fmt(r * 0.08)} ${fmt(r * 1.12)}" fill="none" stroke="${colDark}" stroke-opacity="${fmt(alpha)}" stroke-width="${fmt(Math.max(1.0, r * 0.045))}"/>`);
+            const dLeaf = `M0 ${fmt(r * 0.76)} C${fmt(-r * 0.62)} ${fmt(r * 0.34)} ${fmt(-r * 0.56)} ${fmt(-r * 0.42)} 0 ${fmt(-r)} C${fmt(r * 0.56)} ${fmt(-r * 0.42)} ${fmt(r * 0.62)} ${fmt(r * 0.34)} 0 ${fmt(r * 0.76)}Z`;
+            parts.push(`<path d="${dLeaf}" fill="url(#${gid})" stroke="${edgeCol}" stroke-opacity="${edgeOp}" stroke-width="${fmt(Math.max(0.55, r * 0.018))}"/>`);
+            parts.push(`<path d="M0 ${fmt(r * 0.72)} Q${fmt(r * 0.03)} ${fmt(-r * 0.1)} 0 ${fmt(-r * 0.92)}" fill="none" stroke="${veinCol}" stroke-opacity="${veinOp}" stroke-width="${fmt(Math.max(0.75, r * 0.024))}"/>`);
+            const lvw = Math.max(0.45, r * 0.013);
+            for (let i = 0; i < 4; i++) {
+              const y0 = r * (0.44 - i * 0.28);
+              const span = r * (0.34 - i * 0.05);
+              parts.push(`<path d="M0 ${fmt(y0)} Q${fmt(-span * 0.5)} ${fmt(y0 - r * 0.08)} ${fmt(-span)} ${fmt(y0 - r * 0.22)} M0 ${fmt(y0)} Q${fmt(span * 0.5)} ${fmt(y0 - r * 0.08)} ${fmt(span)} ${fmt(y0 - r * 0.22)}" fill="none" stroke="${veinCol}" stroke-opacity="${veinOp}" stroke-width="${fmt(lvw)}"/>`);
+            }
+
+          } else if (s.kind === 'fern') {
+            const bend = Math.sin(s.veinSeed) * r * 0.22;
+            parts.push(`<path d="M0 ${fmt(r)} Q${fmt(bend * 0.6)} 0 ${fmt(bend)} ${fmt(-r * 1.02)}" fill="none" stroke="${colDark}" stroke-opacity="${fmt(alpha)}" stroke-width="${fmt(Math.max(1.0, r * 0.036))}"/>`);
+            const pairs = 6;
+            for (let i = 0; i < pairs; i++) {
+              const u = (i + 0.45) / (pairs + 0.2);
+              const px = bend * u * u;
+              const py = r * (0.86 - u * 1.82);
+              const lLen = r * (0.58 * (1 - u * 0.66));
+              const lWid = lLen * 0.26;
+              const lc = rgbHex(s.r + u * 24, s.g + u * 26, s.b + u * 16);
+              const dLf = `M0 0 C${fmt(-lWid)} ${fmt(-lLen * 0.36)} ${fmt(-lWid * 0.72)} ${fmt(-lLen * 0.85)} 0 ${fmt(-lLen)} C${fmt(lWid * 0.72)} ${fmt(-lLen * 0.85)} ${fmt(lWid)} ${fmt(-lLen * 0.36)} 0 0Z`;
+              for (const side of [-1, 1]) {
+                const lDeg = side * (0.82 - u * 0.26) * 180 / Math.PI;
+                parts.push(`<path d="${dLf}" fill="${lc}" fill-opacity="${fmt(alpha)}" transform="translate(${fmt(px)} ${fmt(py)}) rotate(${fmt(lDeg)})"/>`);
+              }
+            }
+
+          } else if (s.kind === 'grass') {
+            for (let i = 0; i < 3; i++) {
+              const tilt = (i - 1) * 0.42;
+              const h = r * (i === 1 ? 1.15 : 0.92);
+              const w = r * 0.11;
+              const gid = addLinGrad(0, r * 0.85, tilt * r, -h, [
+                ['0%', colDark, alpha],
+                ['100%', colLight, alpha * 0.90]
+              ]);
+              const dBlade = `M${fmt(-w * 0.5)} ${fmt(r * 0.85)} Q${fmt(tilt * r * 0.35 - w * 0.4)} 0 ${fmt(tilt * r * 0.95)} ${fmt(-h * 0.9)} Q${fmt(tilt * r * 0.35 + w * 0.5)} 0 ${fmt(w * 0.5)} ${fmt(r * 0.85)}Z`;
+              parts.push(`<path d="${dBlade}" fill="url(#${gid})"/>`);
+              parts.push(`<ellipse cx="0" cy="0" rx="${fmt(r * 0.048)}" ry="${fmt(r * 0.09)}" fill="${t.isLight ? '#b6a26c' : '#e8d69e'}" fill-opacity="${t.isLight ? 0.85 : 0.82}" transform="translate(${fmt(tilt * r * 0.95)} ${fmt(-h * 0.92)}) rotate(${fmt(tilt * 0.8 * 180 / Math.PI)})"/>`);
+            }
+
+          } else {
+            const gid = addLinGrad(0, r * 0.88, 0, -r * 0.92, [
+              ['0%', colDark, alpha],
+              ['45%', colBase, alpha * 0.96],
+              ['100%', colLight, alpha * 0.90]
+            ]);
+            const dPet = `M0 ${fmt(r * 0.86)} C${fmt(-r * 0.72)} ${fmt(r * 0.28)} ${fmt(-r * 0.68)} ${fmt(-r * 0.64)} ${fmt(-r * 0.08)} ${fmt(-r * 0.88)} Q${fmt(r * 0.08)} ${fmt(-r * 0.82)} ${fmt(r * 0.22)} ${fmt(-r * 0.86)} C${fmt(r * 0.78)} ${fmt(-r * 0.56)} ${fmt(r * 0.72)} ${fmt(r * 0.32)} 0 ${fmt(r * 0.86)}Z`;
+            parts.push(`<path d="${dPet}" fill="url(#${gid})" stroke="${edgeCol}" stroke-opacity="${edgeOp}" stroke-width="${fmt(Math.max(0.45, r * 0.015))}"/>`);
+            for (let v = -1; v <= 1; v++) {
+              parts.push(`<path d="M0 ${fmt(r * 0.76)} Q${fmt(v * r * 0.24)} ${fmt(r * 0.06)} ${fmt(v * r * 0.30)} ${fmt(-r * 0.68)}" fill="none" stroke="${veinCol}" stroke-opacity="${veinOp}" stroke-width="${fmt(Math.max(0.4, r * 0.011))}"/>`);
+            }
+          }
+
+          objXml.push(`<g transform="translate(${fmt(s.x * cellR)} ${fmt(s.y * cellR)}) rotate(${fmt(deg)})">${parts.join('')}</g>`);
+        }
+
+        defs.push(`<g id="kc" clip-path="url(#cell-circle-clip)">${objXml.join('')}</g>`);
+
+        const centroid = getPileCentroidOffset();
+        let mirrorBody = '';
+
+        let vbX = -R, vbY = -R, vbW = R * 2, vbH = R * 2;
+        const unitPad = 0;
+        const useRef = (id, x = 0, y = 0) => `<use href="#${id}" xlink:href="#${id}" x="${fmt(x)}" y="${fmt(y)}"/>`;
+
+        if (state.mirrorSystem === 'three') {
+          // Single hexagonal repeating unit (6 alternating equilateral triangles)
+          const side = 220;
+          const triH = side * Math.sqrt(3) / 2;
+          const scale = (side * 1.45) / cellR;
+          const sampleX = centroid.x * cellR * scale;
+          const sampleY = centroid.y * cellR * scale;
+          defs.push(`<clipPath id="tri-clip"><path d="M0 0 L${fmt(side + 0.6)} 0 L${fmt(side * 0.5 + 0.4)} ${fmt(triH + 0.6)} Z"/></clipPath>`);
+          const wedges = [];
+          for (let i = 0; i < 6; i++) {
+            const flip = i % 2 === 1 ? `translate(${fmt(side * 0.5)} 0) scale(-1 1) translate(${fmt(-side * 0.5)} 0)` : '';
+            wedges.push(`<g transform="rotate(${fmt(i * 60)})" clip-path="url(#tri-clip)"><g transform="${flip} translate(${fmt(side * 0.5 - sampleX)} ${fmt(triH * 0.35 - sampleY)}) scale(${fmt(scale)})"><use href="#kc" xlink:href="#kc"/></g></g>`);
+          }
+          defs.push(`<g id="khex">${wedges.join('')}</g>`);
+          defs.push(`<pattern id="kaleido-pattern" patternUnits="userSpaceOnUse" width="${fmt(3 * side)}" height="${fmt(2 * triH)}">${[[0, 0], [3 * side, 0], [0, 2 * triH], [3 * side, 2 * triH], [1.5 * side, triH]].map(([x, y]) => useRef('khex', x, y)).join('')}</pattern>`);
+          mirrorBody = useRef('khex');
+          vbX = -side - unitPad; vbY = -triH - unitPad;
+          vbW = (side + unitPad) * 2; vbH = (triH + unitPad) * 2;
+
+        } else if (state.mirrorSystem === 'two') {
+          // Single centered V-mirror mandala rosette
+          const N = state.petals;
+          const half = Math.PI / N;
+          const drawR = 320;
+          const scale = (drawR * 1.15) / cellR;
+          const sampleX = centroid.x * cellR * scale;
+          const sampleY = centroid.y * cellR * scale;
+          const ySpan = Math.tan(half / 2 + 0.008) * drawR;
+          defs.push(`<clipPath id="v-clip"><path d="M0 0 L${fmt(drawR)} ${fmt(-ySpan)} L${fmt(drawR)} ${fmt(ySpan)} Z"/></clipPath>`);
+          const wedges = [];
+          for (let i = 0; i < N * 2; i++) {
+            const flip = i % 2 === 1 ? 'scale(1 -1)' : '';
+            wedges.push(`<g transform="rotate(${fmt(i * half * 180 / Math.PI)})" clip-path="url(#v-clip)"><g transform="${flip} translate(${fmt(drawR * 0.32 - sampleX)} ${fmt(-sampleY)}) scale(${fmt(scale)})"><use href="#kc" xlink:href="#kc"/></g></g>`);
+          }
+          defs.push(`<g id="krosette">${wedges.join('')}</g>`);
+          defs.push(`<pattern id="kaleido-pattern" patternUnits="userSpaceOnUse" x="${fmt(-drawR)}" y="${fmt(-drawR)}" width="${fmt(drawR * 2)}" height="${fmt(drawR * 2)}">${useRef('krosette')}</pattern>`);
+          mirrorBody = useRef('krosette');
+          vbX = -drawR - unitPad; vbY = -drawR - unitPad;
+          vbW = (drawR + unitPad) * 2; vbH = (drawR + unitPad) * 2;
+
+        } else if (state.mirrorSystem === 'iso45') {
+          // Single 45°-45°-90° 8-fold octagonal star square unit
+          const tile = 320;
+          const half = tile / 2;
+          const scale = (tile * 0.95) / cellR;
+          const sampleX = centroid.x * cellR * scale;
+          const sampleY = centroid.y * cellR * scale;
+          defs.push(`<clipPath id="iso45-clip"><path d="M0 0 L${fmt(half + 0.6)} 0 L${fmt(half + 0.6)} ${fmt(half + 0.6)} Z"/></clipPath>`);
+          const unitWedges = [];
+          for (let k = 0; k < 8; k++) {
+            const flip = k % 2 === 1 ? 'scale(1 -1) rotate(-90)' : '';
+            unitWedges.push(`<g transform="rotate(${fmt(k * 45)})" clip-path="url(#iso45-clip)"><g transform="${flip} translate(${fmt(half * 0.35 - sampleX)} ${fmt(half * 0.16 - sampleY)}) scale(${fmt(scale)})"><use href="#kc" xlink:href="#kc"/></g></g>`);
+          }
+          defs.push(`<g id="kiso45">${unitWedges.join('')}</g>`);
+          defs.push(`<pattern id="kaleido-pattern" patternUnits="userSpaceOnUse" x="${fmt(-half)}" y="${fmt(-half)}" width="${fmt(tile)}" height="${fmt(tile)}">${useRef('kiso45')}</pattern>`);
+          mirrorBody = useRef('kiso45');
+          vbX = -half; vbY = -half; vbW = tile; vbH = tile;
+
+        } else if (state.mirrorSystem === 'tri3060') {
+          // Single 30°-60°-90° 12-fold star hexagonal unit
+          const hexR = 260;
+          const triH = hexR * Math.sqrt(3) / 2;
+          const scale = (hexR * 1.1) / cellR;
+          const sampleX = centroid.x * cellR * scale;
+          const sampleY = centroid.y * cellR * scale;
+          defs.push(`<clipPath id="t3060-clip"><path d="M0 0 L${fmt(hexR + 0.6)} 0 L${fmt(hexR * Math.cos(Math.PI / 6) + 0.6)} ${fmt(hexR * Math.sin(Math.PI / 6) + 0.6)} Z"/></clipPath>`);
+          const uw = [];
+          for (let k = 0; k < 12; k++) {
+            const flip = k % 2 === 1 ? 'scale(1 -1) rotate(-60)' : '';
+            uw.push(`<g transform="rotate(${fmt(k * 30)})" clip-path="url(#t3060-clip)"><g transform="${flip} translate(${fmt(hexR * 0.38 - sampleX)} ${fmt(hexR * 0.12 - sampleY)}) scale(${fmt(scale)})"><use href="#kc" xlink:href="#kc"/></g></g>`);
+          }
+          defs.push(`<g id="ktri3060">${uw.join('')}</g>`);
+          defs.push(`<pattern id="kaleido-pattern" patternUnits="userSpaceOnUse" width="${fmt(3 * hexR)}" height="${fmt(2 * triH)}">${[[0, 0], [3 * hexR, 0], [0, 2 * triH], [3 * hexR, 2 * triH], [1.5 * hexR, triH]].map(([x, y]) => useRef('ktri3060', x, y)).join('')}</pattern>`);
+          mirrorBody = useRef('ktri3060');
+          vbX = -hexR - unitPad; vbY = -triH - unitPad;
+          vbW = (hexR + unitPad) * 2; vbH = (triH + unitPad) * 2;
+
+        } else if (state.mirrorSystem === 'sphere') {
+          // Single 12-fold narrow-angle isosceles rosette unit (no black dome overlay)
+          const N = 12, half = Math.PI / N, drawR = 320;
+          const scale = (drawR * 1.18) / cellR;
+          const sampleX = centroid.x * cellR * scale, sampleY = centroid.y * cellR * scale;
+          const ySpan = Math.tan(half / 2 + 0.008) * drawR;
+          defs.push(`<clipPath id="sp-clip"><path d="M0 0 L${fmt(drawR)} ${fmt(-ySpan)} L${fmt(drawR)} ${fmt(ySpan)} Z"/></clipPath>`);
+          const wedges = [];
+          for (let i = 0; i < N * 2; i++) {
+            const flip = i % 2 === 1 ? 'scale(1 -1)' : '';
+            wedges.push(`<g transform="rotate(${fmt(i * half * 180 / Math.PI)})" clip-path="url(#sp-clip)"><g transform="${flip} translate(${fmt(drawR * 0.42 - sampleX)} ${fmt(-sampleY)}) scale(${fmt(scale)})"><use href="#kc" xlink:href="#kc"/></g></g>`);
+          }
+          defs.push(`<g id="ksphere">${wedges.join('')}</g>`);
+          defs.push(`<pattern id="kaleido-pattern" patternUnits="userSpaceOnUse" x="${fmt(-drawR)}" y="${fmt(-drawR)}" width="${fmt(drawR * 2)}" height="${fmt(drawR * 2)}">${useRef('ksphere')}</pattern>`);
+          mirrorBody = useRef('ksphere');
+          vbX = -drawR - unitPad; vbY = -drawR - unitPad;
+          vbW = (drawR + unitPad) * 2; vbH = (drawR + unitPad) * 2;
+
+        } else if (state.mirrorSystem === 'rect') {
+          // Single 2×2 mirrored seamless rectangular repeat tile
+          const tileH = 180;
+          const tileW = Math.round(tileH * 1.55);
+          const scale = (tileW * 1.05) / cellR;
+          const sampleX = centroid.x * cellR * scale, sampleY = centroid.y * cellR * scale;
+          defs.push(`<clipPath id="rect-clip"><rect x="${fmt(-tileW / 2 - 0.5)}" y="${fmt(-tileH / 2 - 0.5)}" width="${fmt(tileW + 1)}" height="${fmt(tileH + 1)}"/></clipPath>`);
+          const tiles = [];
+          for (let ix = 0; ix < 2; ix++) {
+            for (let iy = 0; iy < 2; iy++) {
+              const x = (ix - 0.5) * tileW, y = (iy - 0.5) * tileH;
+              const sx = ix === 1 ? -1 : 1, sy = iy === 1 ? -1 : 1;
+              tiles.push(`<g transform="translate(${fmt(x)} ${fmt(y)})" clip-path="url(#rect-clip)"><g transform="scale(${sx} ${sy}) translate(${fmt(-sampleX)} ${fmt(-sampleY)}) scale(${fmt(scale)})"><use href="#kc" xlink:href="#kc"/></g></g>`);
+            }
+          }
+          defs.push(`<g id="krect">${tiles.join('')}</g>`);
+          defs.push(`<pattern id="kaleido-pattern" patternUnits="userSpaceOnUse" x="${fmt(-tileW)}" y="${fmt(-tileH)}" width="${fmt(tileW * 2)}" height="${fmt(tileH * 2)}">${useRef('krect')}</pattern>`);
+          mirrorBody = useRef('krect');
+          vbX = -tileW; vbY = -tileH; vbW = tileW * 2; vbH = tileH * 2;
+
+        } else if (state.mirrorSystem === 'taper') {
+          // Single concentric nested rosette unit (transparent background)
+          const rings = 5, N = 6, half = Math.PI / N, baseR = 320;
+          const ringXml = [];
+          for (let ri = 0; ri < rings; ri++) {
+            const ringR = baseR * Math.pow(0.68, ri);
+            const rotOff = (ri * 0.16) * 180 / Math.PI;
+            const scale = (ringR * 1.15) / cellR;
+            const sampleX = centroid.x * cellR * scale, sampleY = centroid.y * cellR * scale;
+            const ySpan = Math.tan(half / 2 + 0.008) * (ringR + 1);
+            defs.push(`<clipPath id="tp-ring-${ri}"><circle cx="0" cy="0" r="${fmt(ringR)}"/></clipPath>`);
+            defs.push(`<clipPath id="tp-w-${ri}"><path d="M0 0 L${fmt(ringR + 1)} ${fmt(-ySpan)} L${fmt(ringR + 1)} ${fmt(ySpan)} Z"/></clipPath>`);
+            const wedges = [];
+            for (let i = 0; i < N * 2; i++) {
+              const flip = i % 2 === 1 ? 'scale(1 -1)' : '';
+              wedges.push(`<g transform="rotate(${fmt(i * half * 180 / Math.PI)})" clip-path="url(#tp-w-${ri})"><g transform="${flip} translate(${fmt(ringR * 0.36 - sampleX)} ${fmt(-sampleY)}) scale(${fmt(scale)})"><use href="#kc" xlink:href="#kc"/></g></g>`);
+            }
+            ringXml.push(`<g transform="rotate(${fmt(rotOff)})" clip-path="url(#tp-ring-${ri})">${wedges.join('')}</g>`);
+          }
+          defs.push(`<g id="ktaper">${ringXml.join('')}</g>`);
+          defs.push(`<pattern id="kaleido-pattern" patternUnits="userSpaceOnUse" x="${fmt(-baseR)}" y="${fmt(-baseR)}" width="${fmt(baseR * 2)}" height="${fmt(baseR * 2)}">${useRef('ktaper')}</pattern>`);
+          mirrorBody = useRef('ktaper');
+          vbX = -baseR - unitPad; vbY = -baseR - unitPad;
+          vbW = (baseR + unitPad) * 2; vbH = (baseR + unitPad) * 2;
+
+        } else {
+          // Single 2×2 mirrored seamless square repeat tile (four-mirror)
+          const tile = 200;
+          const scale = (tile * 1.25) / cellR;
+          const sampleX = centroid.x * cellR * scale;
+          const sampleY = centroid.y * cellR * scale;
+          defs.push(`<clipPath id="sq-clip"><rect x="${fmt(-tile / 2 - 0.5)}" y="${fmt(-tile / 2 - 0.5)}" width="${fmt(tile + 1)}" height="${fmt(tile + 1)}"/></clipPath>`);
+          const tiles = [];
+          for (let ix = 0; ix < 2; ix++) {
+            for (let iy = 0; iy < 2; iy++) {
+              const x = (ix - 0.5) * tile, y = (iy - 0.5) * tile;
+              const sx = ix === 1 ? -1 : 1, sy = iy === 1 ? -1 : 1;
+              tiles.push(`<g transform="translate(${fmt(x)} ${fmt(y)})" clip-path="url(#sq-clip)"><g transform="scale(${sx} ${sy}) translate(${fmt(-sampleX)} ${fmt(-sampleY)}) scale(${fmt(scale)})"><use href="#kc" xlink:href="#kc"/></g></g>`);
+            }
+          }
+          defs.push(`<g id="kblock">${tiles.join('')}</g>`);
+          defs.push(`<pattern id="kaleido-pattern" patternUnits="userSpaceOnUse" x="${fmt(-tile)}" y="${fmt(-tile)}" width="${fmt(tile * 2)}" height="${fmt(tile * 2)}">${useRef('kblock')}</pattern>`);
+          mirrorBody = useRef('kblock');
+          vbX = -tile; vbY = -tile; vbW = tile * 2; vbH = tile * 2;
+        }
+
+        return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="${fmt(vbX)} ${fmt(vbY)} ${fmt(vbW)} ${fmt(vbH)}" width="${fmt(vbW)}" height="${fmt(vbH)}">
+  <title>万花魔镜 · ${t.name} · 透明重复单元</title>
+  <defs>
+    ${defs.join('\n    ')}
+  </defs>
+  ${mirrorBody}
+</svg>`;
+      }
+
+      // Direct SVG export via Studio.exportImage (#unitSvgBtn)
+
+      // 32 verified CMYK-safe print gamut colours (StudioCMYK.info().safe === true for all 32)
+      const CMYK_SAFE_COLORS = [
+        '#8c2432', '#b83244', '#c84b36', '#d66852', '#db7d6e', '#e29e8f', '#d4829a', '#a2547c',
+        '#7a385e', '#6a4478', '#8a6494', '#504076', '#24426e', '#2e5c94', '#4e7ca8', '#7ca0bc',
+        '#246468', '#388e8e', '#5ca4a0', '#2e644a', '#548c5e', '#76a468', '#88aa54', '#a8b868',
+        '#6e4228', '#a45a34', '#c47838', '#de9628', '#e2b632', '#ead982', '#ede6d6', '#6c6862'
+      ].map((hex) => ({ hex }));
+      let openStopPaletteIdx = -1;
+
+      let customStops = [
+        { hex: '#b83244' },
+        { hex: '#e2b632' },
+        { hex: '#2e5c94' }
+      ];
+
+      function hexToRgbObj(hex, a = 0.92) {
+        const v = (hex || '#888888').replace('#', '');
+        return {
+          r: parseInt(v.slice(0, 2), 16) || 0,
+          g: parseInt(v.slice(2, 4), 16) || 0,
+          b: parseInt(v.slice(4, 6), 16) || 0,
+          a
+        };
+      }
+
+      function rgbToHex(r, g, b) {
+        const f = v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
+        return `#${f(r)}${f(g)}${f(b)}`;
+      }
+
+      function lerpHex(hexA, hexB, t) {
+        const a = hexToRgbObj(hexA), b = hexToRgbObj(hexB);
+        return rgbToHex(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t);
+      }
+
+      const BG_LIGHTS = {
+        dark: {
+          name: '黑暗',
+          bgCenter: '#120e0b',
+          bgMid: '#0b0907',
+          bgOuter: '#040302',
+          canvasBase: '#080605',
+          exportBg: '#040302'
+        },
+        warm: {
+          name: '暖光灯',
+          bgCenter: '#efe2cc',
+          bgMid: '#d9c5a6',
+          bgOuter: '#b49a76',
+          canvasBase: '#dac6a8',
+          exportBg: '#b89f7c'
+        },
+        cool: {
+          name: '冷光灯',
+          bgCenter: '#e8f1f7',
+          bgMid: '#cddce8',
+          bgOuter: '#a7bccf',
+          canvasBase: '#cfdde9',
+          exportBg: '#adc1d3'
+        },
+        candle: {
+          name: '烛光',
+          bgCenter: '#f2c57e',
+          bgMid: '#cf8e42',
+          bgOuter: '#6e421c',
+          canvasBase: '#be7d36',
+          exportBg: '#5e3716'
+        },
+        sun: {
+          name: '阳光',
+          bgCenter: '#fffdf4',
+          bgMid: '#f6edd4',
+          bgOuter: '#e3d5b2',
+          canvasBase: '#f7efd8',
+          exportBg: '#e5d9ba'
+        }
+      };
+
+      function getAdjustedBg() {
+        return BG_LIGHTS[state.bgLight] || BG_LIGHTS.warm;
+      }
+
+      function sampleCustomGradient(t) {
+        const n = customStops.length;
+        if (n === 0) return hexToRgbObj('#b83244');
+        if (n === 1) return hexToRgbObj(customStops[0].hex);
+        const scaled = Math.max(0, Math.min(1, t)) * (n - 1);
+        const i0 = Math.floor(scaled);
+        const i1 = Math.min(n - 1, i0 + 1);
+        const f = scaled - i0;
+        const a = hexToRgbObj(customStops[i0].hex);
+        const b = hexToRgbObj(customStops[i1].hex);
+        return {
+          r: Math.round(a.r + (b.r - a.r) * f),
+          g: Math.round(a.g + (b.g - a.g) * f),
+          b: Math.round(a.b + (b.b - a.b) * f),
+          a: 0.92
+        };
+      }
+
+      function applyCustomGradientStops() {
+        const ct = THEMES.custom;
+        const stopCss = customStops.map((st, idx) => {
+          const pct = customStops.length === 1 ? 0 : Math.round((idx / (customStops.length - 1)) * 100);
+          return `${st.hex} ${pct}%`;
+        }).join(', ');
+        const gradStr = `linear-gradient(90deg, ${stopCss})`;
+        ct.preview = gradStr;
+
+        const bar = document.getElementById('gradPreviewBar');
+        if (bar) bar.style.background = gradStr;
+
+        const chipBtn = document.querySelector('.theme-chip[data-theme="custom"]');
+        if (chipBtn) chipBtn.style.background = gradStr;
+
+        // Sample 7 evenly spaced colors along the user's CMYK-safe gradient
+        ct.colors = [];
+        for (let i = 0; i < 7; i++) {
+          ct.colors.push(sampleCustomGradient(i / 6));
+        }
+
+        if (state.theme === 'custom') {
+          for (let i = 0; i < shards.length; i++) {
+            const s = shards[i];
+            const c = sampleCustomGradient(shards.length <= 1 ? 0.5 : i / (shards.length - 1));
+            s.r = c.r; s.g = c.g; s.b = c.b; s.a = 0.92;
+          }
+          updateStatusText();
+        }
+      }
+
+      function renderGradStopsUI() {
+        const list = document.getElementById('gradStopsList');
+        if (!list) return;
+        list.innerHTML = '';
+        customStops.forEach((st, idx) => {
+          const isStart = idx === 0;
+          const isEnd = idx === customStops.length - 1;
+          const isFixed = isStart || isEnd;
+          const pct = customStops.length === 1 ? 0 : Math.round((idx / (customStops.length - 1)) * 100);
+          const roleText = isStart ? '起点' : isEnd ? '终点' : `中${idx}`;
+          const isOpen = openStopPaletteIdx === idx;
+
+          const row = document.createElement('div');
+          row.className = 'grad-stop-row';
+
+          const role = document.createElement('span');
+          role.className = 'grad-stop-pos';
+          role.style.width = '34px';
+          role.style.textAlign = 'left';
+          role.textContent = roleText;
+
+          const swBtn = document.createElement('button');
+          swBtn.type = 'button';
+          swBtn.className = 'grad-stop-swatch-btn' + (isOpen ? ' open' : '');
+          swBtn.style.background = st.hex;
+          const curInfo = StudioCMYK.info(st.hex);
+          swBtn.title = `${st.hex.toUpperCase()} · C${curInfo.c} M${curInfo.m} Y${curInfo.y} K${curInfo.k}`;
+          swBtn.setAttribute('aria-label', swBtn.title);
+          swBtn.addEventListener('click', () => {
+            openStopPaletteIdx = isOpen ? -1 : idx;
+            renderGradStopsUI();
+          });
+
+          const spacer = document.createElement('span');
+          spacer.style.flex = '1';
+
+          const pos = document.createElement('span');
+          pos.className = 'grad-stop-pos';
+          pos.textContent = `${pct}%`;
+
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'grad-stop-del';
+          del.textContent = '×';
+          del.disabled = isFixed;
+          del.addEventListener('click', () => {
+            if (isFixed || customStops.length <= 2) return;
+            customStops.splice(idx, 1);
+            openStopPaletteIdx = -1;
+            renderGradStopsUI();
+            applyCustomGradientStops();
+          });
+
+          row.appendChild(role);
+          row.appendChild(swBtn);
+          row.appendChild(spacer);
+          row.appendChild(pos);
+          row.appendChild(del);
+          list.appendChild(row);
+
+          if (isOpen) {
+            const grid = document.createElement('div');
+            grid.className = 'grad-swatch-grid';
+            for (const optC of CMYK_SAFE_COLORS) {
+              const info = StudioCMYK.info(optC.hex);
+              const opt = document.createElement('button');
+              opt.type = 'button';
+              opt.className = 'grad-swatch-opt' + (optC.hex.toLowerCase() === st.hex.toLowerCase() ? ' active' : '');
+              opt.style.background = optC.hex;
+              opt.title = `${optC.hex.toUpperCase()} · C${info.c} M${info.m} Y${info.y} K${info.k}`;
+              opt.setAttribute('aria-label', opt.title);
+              opt.addEventListener('click', () => {
+                customStops[idx].hex = optC.hex;
+                openStopPaletteIdx = -1;
+                renderGradStopsUI();
+                applyCustomGradientStops();
+              });
+              grid.appendChild(opt);
+            }
+            list.appendChild(grid);
+          }
+        });
+
+        const addBtn = document.getElementById('addGradStopBtn');
+        const subBtn = document.getElementById('subGradStopBtn');
+        if (addBtn) addBtn.disabled = customStops.length >= 5; // start + end + max 3 middle
+        if (subBtn) subBtn.disabled = customStops.length <= 2; // start + end + min 0 middle
+      }
+
+      const addStopBtn = document.getElementById('addGradStopBtn');
+      if (addStopBtn) {
+        addStopBtn.addEventListener('click', () => {
+          if (customStops.length >= 5) return;
+          const nextC = CMYK_SAFE_COLORS[(customStops.length * 3 + 2) % CMYK_SAFE_COLORS.length].hex;
+          // Insert right before the fixed end stop
+          customStops.splice(customStops.length - 1, 0, { hex: nextC });
+          renderGradStopsUI();
+          applyCustomGradientStops();
+        });
+      }
+
+      const subStopBtn = document.getElementById('subGradStopBtn');
+      if (subStopBtn) {
+        subStopBtn.addEventListener('click', () => {
+          if (customStops.length <= 2) return;
+          // Remove the last middle stop (keep start & end untouched)
+          customStops.splice(customStops.length - 2, 1);
+          renderGradStopsUI();
+          applyCustomGradientStops();
+        });
+      }
+
+      document.querySelectorAll('#bgLightBtns [data-bglight]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.bglight;
+          if (!BG_LIGHTS[key]) return;
+          state.bgLight = key;
+          document.querySelectorAll('#bgLightBtns [data-bglight]').forEach(el => {
+            el.classList.toggle('active', el === btn);
+          });
+          const lbl = document.getElementById('bgLightVal');
+          if (lbl) lbl.textContent = BG_LIGHTS[key].name;
+        });
+      });
+
+      renderGradStopsUI();
+      applyCustomGradientStops();
+
       window.__studio = { shardCount: () => shards.length };
-      Studio.onLibrary((list) => loadUserElements(list).then(() => { if (state.elemSource !== 'builtin') refillShards(state.mixedMode); }));
+      Studio.onLibrary((list) => loadUserElements(list).then(() => { if (state.contentMode === 'user') refillShards(state.mixedMode); }));
 
       window.addEventListener('resize', resizeCanvas);
 
-      StudioGradientEditor.create(document.getElementById('customGradBox'), {
-        stops: customStops,
-        labels: () => ({ color: '颜色', del: '删除色标', hint: '点击色带添加色标，拖动色标调整位置' }),
-        onChange: (stops) => { applyCustomStops(stops); if (state.theme === 'custom') recolorShards(); }
-      });
-
       window.addEventListener('load', () => {
-        state.elemSource = 'builtin';
         loadUserElements(Studio.library);
         buildThemeChips();
         updateStatusText();
@@ -2350,41 +4764,59 @@
   <script>
     StudioAutoI18n.install({
       exact: {
-        '万宝筒 · 花草叶万花镜': 'Kaleidoscope · 万花筒', '万宝筒镜筒': 'Kaleidoscope eyepiece', '翡翠旋转把手': 'Jade rotation knob',
-        '万宝筒参数控制': 'Kaleidoscope controls', '镜面布局': 'Mirror layout', '三镜等边 60°': 'Three mirrors 60°',
-        '三镜等边': 'Three mirrors', '双镜V型': 'V mirrors', '四镜正方': 'Four mirrors',
-        '莲瓣数（360° ÷ 夹角）': 'Petals (360° ÷ angle)', '等边三棱柱三面全反射，如藻井锦纹铺满视野。': 'An equilateral prism of three mirrors fills the view with a repeating lattice.',
-        '花草与色系': 'Elements and colours', '敦煌宝花': 'Dunhuang', '唐三彩': 'Tang sancai', '青花瓷': 'Blue and white', '仿玉': 'Jade',
-        '花草数量': 'Element count', '花叶大小': 'Element size', '花瓣瓣数': 'Petals per flower',
-        '随机选择': 'Random mix', '重撒花草': 'Refill', '重力与聚散': 'Gravity and flow',
-        '油浸慢落': 'Oil, slow fall', '干式清脆': 'Dry, crisp', '微重力': 'Low gravity', '随转涡流': 'Turbulence', '中等': 'Medium',
-        '微弱': 'Low', '活跃': 'Active', '轻摇散花': 'Shake', '景物盒透视': 'Object cell view', '落定中': 'Settling',
-        '静止定格': 'At rest', '转动搅动': 'Turning', '散花重组': 'Regrouping',
-        '金框为镜筒紧贴前端景物盒的开口，转动玉扣后静置定格。': 'The gold frame is the opening of the object cell. Turn the knob, then let it settle.',
-        '玉音关': 'Sound off', '玉音开': 'Sound on', '保存图': 'Save image', '保存重复单元（SVG）': 'Save repeat unit (SVG)',
-        '保存万宝筒图片': 'Save kaleidoscope image', '万宝筒留影': 'Kaleidoscope snapshot', '关闭': 'Close', '万宝筒截图': 'Kaleidoscope snapshot',
-        '微信或预览中请': 'Or', '长按图片（电脑右键）': 'right-click the image', '选择「': 'and choose “', '保存到手机 / 将图片另存为…': 'Save image as…',
-        '」。': '”.', '导出…': 'Export…', '复制图片': 'Copy image',
-        '三叶': 'Trefoil', '四瓣海棠': 'Four petals', '五瓣梅': 'Five petals (plum)', '六瓣莲': 'Six petals (lotus)', '七瓣': 'Seven petals',
-        '八瓣菊': 'Eight petals', '九瓣': 'Nine petals', '十瓣牡丹': 'Ten petals (peony)',
-        '随机全色混合': 'Random colours', '随机混搭（大中小）': 'Random sizes', '随机 3–10 瓣': 'Random 3–10 petals',
-        'V型双镜加黑色吸光第三边，成独立居中莲花宝相。': 'Two mirrors in a V with a black third side make one centred rosette.',
-        '四面镜围成正方形通道，折出工整雕花窗棂方格。': 'Four mirrors in a square make a regular lattice.',
-        '已复制图片到剪贴板！': 'Image copied to clipboard.', '当前环境不支持直接复制，请长按或右键图片保存。': 'Copy is not supported here. Right-click the image to save it.',
-        '复制受限，请直接长按或右键上方图片。': 'Copy is blocked. Right-click the image above.',
-        '元素来源': 'Element source', '花草': 'Botanical', '我的矢量': 'My vectors', '混合': 'Mix', '我的矢量元素': 'My vector elements',
-        '元素库为空：在“矢量绘图”中选中对象，点“存为元素”。': 'The library is empty. In Vector drawing, select an object and click “To elements”.',
-        '原色': 'Original', '自定义渐变': 'Custom gradient', '颜色': 'Colour', '删除色标': 'Delete stop', '删除': 'Delete',
-        '点击色带添加色标，拖动色标调整位置': 'Click the bar to add a colour stop; drag a stop to move it'
+        '万花魔镜 · 花草叶万花镜': 'Kaleidoscope · 万花魔镜',
+        '万花魔镜镜筒': 'Kaleidoscope eyepiece', '翡翠旋转把手': 'Jade rotation knob',
+        '万花魔镜参数控制': 'Kaleidoscope controls', '镜面布局': 'Mirror layout',
+        '三镜等边 60°': '3-Mirror 60°', '双镜V型': 'V-Mirror', '四镜正方': '4-Mirror',
+        '三镜等边': '3-Mirror', '四镜正方 90°': '4-Mirror 90°',
+        '直角45°': 'Iso 45°', '直角等腰 45°': 'Isosceles 45°',
+        '星花30°': 'Star 30°', '星花直角 30°': 'Star 30°',
+        '球形等腰': 'Sphere', '球形等腰 30°': 'Sphere 30°',
+        '长方四镜': 'Rect', '锥形纵深': 'Taper',
+        '对称份数（360° ÷ 夹角）': 'Symmetry folds (360° ÷ angle)',
+        '内容与色系': 'Content & colour', '花草': 'Floral', '碎玻璃': 'Glass',
+        '彩油': 'Oil', '剪纸窗花': 'Cutout', '雪花冰晶': 'Snow',
+        '几何藻井': 'Geo', '蕾丝边': 'Lace', '我的矢量': 'Vectors',
+        '元素库为空：在“矢量绘图”中选中对象，点“加入万花筒”。': 'The library is empty. In Vector drawing, select an object and click “Add to kaleidoscope”.',
+        '背景光': 'Backlight', '黑暗': 'Dark', '暖光灯': 'Warm', '冷光灯': 'Cool', '烛光': 'Candle', '阳光': 'Sun',
+        '敦煌宝花': 'Dunhuang', '唐三彩': 'Tang sancai', '青花瓷': 'Blue & white', '仿玉': 'Jade',
+        '原色': 'Original', '自定义': 'Custom', '自定义渐变': 'Custom',
+        '+ 增中间色': '+ Add stop', '− 减中间色': '− Remove stop',
+        '起点/终点不可移除，中间色标 0–3 个（CMYK 安全色）': 'Start/end fixed; 0–3 middle stops (CMYK-safe)',
+        '起点': 'Start', '终点': 'End', '随机全色混合': 'Random mix',
+        '花草数量': 'Floral count', '碎片数量': 'Shard count', '油珠数量': 'Oil count',
+        '窗花数量': 'Cutout count', '冰晶数量': 'Snowflake count', '藻井数量': 'Geo count',
+        '蕾丝数量': 'Lace count', '矢量数量': 'Vector count', '景物数量': 'Element count',
+        '花叶大小': 'Element size', '碎片大小': 'Shard size', '油珠大小': 'Oil size',
+        '窗花大小': 'Cutout size', '冰晶大小': 'Snowflake size', '藻井大小': 'Geo size',
+        '蕾丝大小': 'Lace size', '矢量大小': 'Vector size', '景物大小': 'Element size',
+        '大小差异': 'Size spread', '重撒景物': 'Refill',
+        '重力与聚散': 'Gravity & medium', '干式清脆': 'Dry', '油浸慢落': 'Oil', '微重力': 'Zero-G',
+        '随转涡流': 'Swirl', '关闭': 'Off', '微弱': 'Low', '中等': 'Medium', '活跃': 'High',
+        '轻摇散花': 'Shake', '景物盒透视': 'Object cell',
+        '落定中': 'Settling', '已静止': 'Settled', '静止定格': 'Settled', '转动搅动': 'Stirring', '散花重组': 'Reshaping', '流动中': 'Moving',
+        '金框为镜筒紧贴前端景物盒的开口，转动玉扣后静置定格。': 'The gold frame is the opening onto the object cell. Turn the knob and let it settle.',
+        '玉音关': 'Sound off', '玉音开': 'Sound on',
+        '保存重复单元（SVG）': 'Save repeat unit (SVG)',
+        '位图无缝纹理 →': 'Raster seamless →',
+        '发送到位图无缝纹理': 'Send to Raster Seamless',
+        '图像宽度 (px)': 'Image width (px)',
+        '取消': 'Cancel',
+        '确认发送': 'Send',
+        '自动选框：六边形': 'Auto frame: Hexagon',
+        '自动选框：长方形': 'Auto frame: Rectangle',
+        '自动选框：正方形': 'Auto frame: Square'
       },
       patterns: [
-        [/^双镜V型 (\d+)°$/, (m, d) => `V mirrors ${d}°`],
-        [/^(\d+) 瓣（(\d+)°）$/, (m, n, d) => `${n} petals (${d}°)`],
-        [/^四镜正方 90°$/, () => 'Four mirrors 90°'],
-        [/^(\d+) (件|片)$/, (m, n) => `${n} pieces`],
-        [/^(\d+) 棱（(.+)）$/, (m, n) => `${n} sides`],
-        [/^(\d+) 瓣（(.+)）$/, (m, n) => `${n} petals`],
-        [/^元素库：(\d+) 个$/, (m, n) => `Library: ${n} elements`]
+        [/^元素库：(\d+) 个$/, (m, n) => `Library: ${n} elements`],
+        [/^(\d+) 片$/, (m, n) => `${n}`],
+        [/^(\d+) 份（([\d.]+)°）$/, (m, n, d) => `${n} folds (${d}°)`],
+        [/^双镜V型 ([\d.]+)°$/, (m, d) => `V mirrors ${d}°`],
+        [/^中(\d+)$/, (m, n) => `Mid ${n}`],
+        [/^0%（均匀）$/, () => '0% (uniform)'],
+        [/^(\d+)%（微差）$/, (m, n) => `${n}% (slight)`],
+        [/^(\d+)%（适中）$/, (m, n) => `${n}% (medium)`],
+        [/^(\d+)%（错落）$/, (m, n) => `${n}% (varied)`]
       ]
     }, () => Studio.lang, (fn) => Studio.onLang(fn));
   </script>

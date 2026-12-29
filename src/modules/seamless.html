@@ -548,13 +548,7 @@
     flex: 1;
     min-height: 0;
     overflow: hidden;
-    background-image:
-      linear-gradient(45deg, #161922 25%, transparent 25%),
-      linear-gradient(-45deg, #161922 25%, transparent 25%),
-      linear-gradient(45deg, transparent 75%, #161922 75%),
-      linear-gradient(-45deg, transparent 75%, #161922 75%);
-    background-size: 20px 20px;
-    background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+    background: repeating-conic-gradient(#3b3f46 0 25%, #2c2f34 0 50%) 0 0 / 20px 20px;
     touch-action: none;
   }
 
@@ -2808,7 +2802,7 @@
     scheduleRender(true);
   }
 
-  function loadFile(file) {
+  function loadFile(file, frame) {
     if (!file || !file.type.startsWith('image/')) {
       showToast(t('unsupportedFile'));
       return;
@@ -2829,6 +2823,19 @@
       c.width = w; c.height = h;
       c.getContext('2d').drawImage(img, 0, 0, w, h);
       loadCanvasAsSource(c, file.name);
+      if (frame && frame.shape) {
+        state.shape = frame.shape;
+        if (frame.tiling) state.tiling = frame.tiling;
+        if (frame.orient) state.orient = frame.orient;
+        if (frame.aspect) state.aspect = frame.aspect;
+        if (frame.size) state.size = clamp(Math.round(frame.size), 24, Math.max(800, w, h));
+        state.rot = frame.rot || 0;
+        if (frame.seam) state.seam = frame.seam;
+        state.cx = w / 2;
+        state.cy = h / 2;
+        syncControlsFromState();
+        scheduleRender(true);
+      }
       showToast(`${t('imageLoaded')}${file.name} (${w}×${h})`);
     };
     img.onerror = () => {
@@ -2878,9 +2885,9 @@
   // ---- Shell integration ----
   function receive(p) {
     if (p.kind === 'svg') {
-      loadFile(new File([p.svg], `${p.name || 'image'}.svg`, { type: 'image/svg+xml' }));
+      loadFile(new File([p.svg], `${p.name || 'image'}.svg`, { type: 'image/svg+xml' }), p.frame);
     } else {
-      fetch(p.dataUrl).then((r) => r.blob()).then((b) => loadFile(new File([b], `${p.name || 'image'}.png`, { type: b.type || 'image/png' })));
+      fetch(p.dataUrl).then((r) => r.blob()).then((b) => loadFile(new File([b], `${p.name || 'image'}.png`, { type: b.type || 'image/png' }), p.frame));
     }
   }
   window.__studio = { receive };

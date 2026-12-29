@@ -11,10 +11,10 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:grid;grid-template-rows:auto 1fr}
 body.tp-window{margin:0;height:100vh;overflow:hidden;display:block;background:var(--panel)}
 body.tp-window #toolPanel{width:100%;height:100vh;border-right:0}
-header{display:flex;align-items:center;gap:16px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
-h1{font-size:24px;margin:0;font-weight:800;letter-spacing:-.01em}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+h1{font-size:24px;margin:0;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
 header .sp{flex:1}
-button,.btn{font:inherit;min-height:38px;padding:0 14px;border:1px solid #44464d;background:var(--panel2);color:var(--ink);border-radius:4px;cursor:pointer}
+button,.btn{font:inherit;min-height:38px;padding:0 14px;border:1px solid #44464d;background:var(--panel2);color:var(--ink);border-radius:4px;cursor:pointer;white-space:nowrap}
 button.main{background:var(--acc);border-color:var(--acc);color:#151618;font-weight:700}
 button:disabled{opacity:.45;cursor:default}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -32,6 +32,9 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:5px;
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f4faf4 0%,#9ac6ae 60%,#4d7866 100%);border:2px solid #e6c67e;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,0.55)}
 input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f4faf4 0%,#9ac6ae 60%,#4d7866 100%);border:2px solid #e6c67e;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,0.55)}
 input[type=checkbox]{accent-color:var(--acc);width:18px;height:18px;vertical-align:-3px;margin-right:6px}
+.presets{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:2px 0 12px}
+.presets button{min-height:30px;padding:0 4px;font-size:12px;border-color:var(--line)}
+.presets button.on{border-color:var(--acc);color:var(--acc);background:#2b261f}
 select{font:inherit;width:100%;min-height:36px;margin-top:4px;background:var(--panel2);color:var(--ink);border:1px solid #44464d;border-radius:4px;padding:0 8px}
 aside h2{font-size:13px;margin:16px 0 8px;color:var(--mut);font-weight:600}
 .panes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:0}
@@ -43,8 +46,8 @@ aside h2{font-size:13px;margin:16px 0 8px;color:var(--mut);font-weight:600}
 .seg button{min-height:32px;border:0;border-radius:0;background:transparent;color:var(--mut);padding:0 12px;font-size:13px}
 .seg button.on{background:var(--acc);color:#151618;font-weight:700}
 .src-prev{margin:0 0 12px}
-.src-box{margin-top:6px;height:140px;border:1px solid var(--line);border-radius:4px;overflow:hidden;display:grid;place-items:center;padding:6px;background:repeating-conic-gradient(var(--panel2) 0 25%,var(--bg) 0 50%) 0 0/16px 16px}
-.src-box img{max-width:100%;max-height:100%;object-fit:contain}
+.src-box{margin-top:6px;height:140px;border:1px solid var(--line);border-radius:4px;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:6px;background:repeating-conic-gradient(#3b3f46 0 25%,#2c2f34 0 50%) 0 0/16px 16px}
+.src-box img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;min-width:0;min-height:0;object-fit:contain}
 .panes.vector-only{grid-template-columns:minmax(0,1fr)}
 .panes.vector-only #paneOrig{display:none}
 .zctrl{display:inline-flex;align-items:center;gap:4px}
@@ -52,7 +55,7 @@ aside h2{font-size:13px;margin:16px 0 8px;color:var(--mut);font-weight:600}
 .zctrl .zpct{min-width:44px;text-align:center;font-variant-numeric:tabular-nums;color:var(--ink)}
 .empty{position:absolute;margin:0;padding:12px;color:var(--mut);font-size:15px;text-align:center;max-width:22em;pointer-events:none}
 .empty[hidden]{display:none}
-.view{overflow:auto;display:grid;place-items:center;padding:12px;background:repeating-conic-gradient(var(--panel) 0 25%,var(--bg) 0 50%) 0 0/20px 20px}
+.view{overflow:auto;display:grid;place-items:center;padding:12px;background:repeating-conic-gradient(#3b3f46 0 25%,#2c2f34 0 50%) 0 0/20px 20px}
 .view.pz{overflow:hidden;position:relative;touch-action:none;cursor:grab;user-select:none}
 .view.pz.dragging{cursor:grabbing}
 .pz-stage{width:100%;height:100%;display:grid;place-items:center;transform-origin:center center;will-change:transform}
@@ -75,7 +78,6 @@ body.drag #drop{display:grid}
 <header>
   <h1 data-t="appTitle">Trace to Vector</h1>
   <label class="btn" style="display:inline-grid;place-items:center"><span data-t="open">Open image…</span><input id="file" type="file" accept="image/png,image/jpeg,image/gif" hidden></label>
-  <span id="fname" class="v"></span>
   <span class="sp"></span>
   <span id="busy"></span>
   <div class="seg" role="group">
@@ -101,7 +103,16 @@ body.drag #drop{display:grid}
     <label><span data-t="mode">Mode</span>
       <select id="mode"><option value="color" data-t="mColor">Color</option><option value="lines" data-t="mLines">Line art → lines (strokes)</option><option value="bw" data-t="mBw">Black and white → filled shapes</option></select>
     </label>
-    <label id="kbox"><span class="row"><span data-t="colors">Colors</span><span class="v" id="kv"></span></span><input id="colors" type="range" min="2" max="32" value="8"></label>
+    <div id="kbox">
+      <label style="margin-bottom:4px"><span class="row"><span data-t="colors">Colors</span><span class="v" id="kv"></span></span><input id="colors" type="range" min="2" max="64" value="8"></label>
+      <div class="presets" id="colorPresets">
+        <button type="button" data-c="2">2</button>
+        <button type="button" data-c="8">8</button>
+        <button type="button" data-c="16">16</button>
+        <button type="button" data-c="32">32</button>
+        <button type="button" data-c="64">64</button>
+      </div>
+    </div>
     <label id="tbox" hidden><span class="row"><span data-t="threshold">Threshold</span><span class="v" id="tv"></span></span><input id="threshold" type="range" min="1" max="254" value="128"></label>
     <label><span class="row"><span data-t="detail">Detail (simplify, px)</span><span class="v" id="dv"></span></span><input id="detail" type="range" min="0.2" max="4" step="0.1" value="1"></label>
     <label><span class="row"><span data-t="speck">Ignore specks under (px)</span><span class="v" id="sv"></span></span><input id="speck" type="range" min="0" max="300" step="1" value="8"></label>
@@ -811,6 +822,8 @@ let lastStats = null;
 
 function show(){
   for (const k of ids) $(lbl[k]).textContent = $(k).value;
+  const curC = +$('colors').value;
+  panel.querySelectorAll('#colorPresets button').forEach(b => b.classList.toggle('on', +b.dataset.c === curC));
   const bw = $('mode').value !== 'color';
   $('kbox').hidden = bw; $('tbox').hidden = !bw;
   $('cornbox').hidden = !$('smooth').checked;
@@ -858,7 +871,6 @@ const later = () => { show(); clearTimeout(timer); timer = setTimeout(run, 250);
 
 async function load(b, n){
   blob = b; name = n.replace(/\.[^.]+$/, '') || 'drawing';
-  $('fname').textContent = n;
   $('emptyHint').hidden = true;
   $('emptyHint2').hidden = true;
   pz1.reset();
@@ -938,6 +950,10 @@ $('vmSplit').addEventListener('click', () => setViewMode(true));
 
 $('file').addEventListener('change', e => { const f = e.target.files[0]; if (f) load(f, f.name); e.target.value = ''; });
 for (const el of document.querySelectorAll('aside input, aside select')) el.addEventListener('input', later);
+panel.querySelectorAll('#colorPresets button').forEach(b => b.addEventListener('click', () => {
+  $('colors').value = b.dataset.c;
+  later();
+}));
 $('save').addEventListener('click', () => {
   const blob = new Blob([svg], {type:'image/svg+xml'});
   if (window.Studio && Studio.download) { Studio.download(blob, name + '.svg'); return; }
