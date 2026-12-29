@@ -2543,48 +2543,82 @@
         let deg = ((ang + 180) % 360 + 360) % 360 - 180;
         if (e.shiftKey) deg = Math.round(deg / 15) * 15;
         state.rot = Math.round(deg);
-      } else if (id === 'size-br' || id === 'size-tl') {
+      } else if (id === 'size-tl') {
+        const geom = getShapeGeom();
+        let maxX = -Infinity, maxY = -Infinity;
+        for (const [x, y] of geom.poly) { if (x > maxX) maxX = x; if (y > maxY) maxY = y; }
+        const rad = (state.rot || 0) * DEG, c = Math.cos(rad), s = Math.sin(rad);
+        const brX = state.cx + maxX * c - maxY * s, brY = state.cy + maxX * s + maxY * c;
+        const dx = (brX - ix) * c + (brY - iy) * s, dy = -(brX - ix) * s + (brY - iy) * c;
         if (state.shape === 'square') {
-          state.size = clamp(Math.round(Math.max(Math.abs(lx), Math.abs(ly)) * 2), 24, maxSize);
+          state.size = clamp(Math.round(Math.max(24, dx, dy)), 24, maxSize);
         } else {
-          const w = clamp(Math.abs(lx) * 2, 24, maxSize);
-          const h = clamp(Math.abs(ly) * 2, 24, maxSize);
+          const w = clamp(Math.max(24, dx), 24, maxSize);
+          const h = clamp(Math.max(24, dy), 24, maxSize);
           state.size = Math.round(w);
           state.aspect = clamp(w / h, 0.4, 2.5);
         }
-      } else if (id === 'width') {
-        const curH = state.size / state.aspect;
-        const newW = clamp(Math.abs(lx) * 2, 24, maxSize);
-        state.size = Math.round(newW);
-        state.aspect = clamp(newW / curH, 0.4, 2.5);
-      } else if (id === 'height') {
-        const newH = clamp(Math.abs(ly) * 2, 24, maxSize);
-        state.aspect = clamp(state.size / newH, 0.4, 2.5);
-      } else if (id === 'rhom-e') {
-        const curH = 2 * state.size * Math.sin(state.angle * DEG / 2);
-        const newW = clamp(Math.abs(lx) * 2, 24, maxSize);
-        state.size = clamp(Math.round(Math.hypot(newW / 2, curH / 2)), 24, maxSize);
-        state.angle = clamp(Math.round(2 * Math.atan2(curH, newW) / DEG), 30, 150);
-      } else if (id === 'rhom-n' || id === 'rhom-s') {
-        const curW = 2 * state.size * Math.cos(state.angle * DEG / 2);
-        const newH = clamp(Math.abs(ly) * 2, 24, maxSize);
-        state.size = clamp(Math.round(Math.hypot(curW / 2, newH / 2)), 24, maxSize);
-        state.angle = clamp(Math.round(2 * Math.atan2(newH, curW) / DEG), 30, 150);
-      } else if (id === 'skew') {
-        const curW = Math.max(24, state.size);
-        state.skew = clamp((lx * 2) / curW, -0.65, 0.65);
-      } else if (id === 'hex-r' || id === 'hex-r2') {
-        const dist = Math.hypot(lx, ly);
-        state.size = clamp(Math.round(dist), 24, maxSize);
-      } else if (id === 'tri-c') {
-        state.size = clamp(Math.round(Math.abs(lx) * 2), 24, maxSize);
-      } else if (id === 'tri-a') {
-        if (state.tiling === 'rotate') {
-          state.apex = clamp(lx / Math.max(24, state.size), -0.5, 0.5);
-        } else {
-          const baseH = state.size * (SQRT3 / 2);
-          state.aspect = clamp(Math.abs(ly) * 1.5 / Math.max(16, baseH), 0.45, 2.2);
-        }
+        const ng = getShapeGeom();
+        let nMaxX = -Infinity, nMaxY = -Infinity;
+        for (const [x, y] of ng.poly) { if (x > nMaxX) nMaxX = x; if (y > nMaxY) nMaxY = y; }
+        state.cx = brX - (nMaxX * c - nMaxY * s);
+        state.cy = brY - (nMaxX * s + nMaxY * c);
+      } else {
+        withTopLeftPinned(() => {
+          const geom = getShapeGeom();
+          const [ox, oy] = frameTopLeftOffset(geom);
+          const tlX = state.cx + ox, tlY = state.cy + oy;
+          const rad = (state.rot || 0) * DEG, c = Math.cos(rad), s = Math.sin(rad);
+          const dx = (ix - tlX) * c + (iy - tlY) * s, dy = -(ix - tlX) * s + (iy - tlY) * c;
+          if (id === 'size-br') {
+            if (state.shape === 'square') {
+              state.size = clamp(Math.round(Math.max(24, dx, dy)), 24, maxSize);
+            } else {
+              const w = clamp(Math.max(24, dx), 24, maxSize);
+              const h = clamp(Math.max(24, dy), 24, maxSize);
+              state.size = Math.round(w);
+              state.aspect = clamp(w / h, 0.4, 2.5);
+            }
+          } else if (id === 'width') {
+            const curH = state.size / state.aspect;
+            const newW = clamp(Math.max(24, dx), 24, maxSize);
+            state.size = Math.round(newW);
+            state.aspect = clamp(newW / curH, 0.4, 2.5);
+          } else if (id === 'height') {
+            const newH = clamp(Math.max(24, dy), 24, maxSize);
+            state.aspect = clamp(state.size / newH, 0.4, 2.5);
+          } else if (id === 'rhom-e') {
+            const curH = 2 * state.size * Math.sin(state.angle * DEG / 2);
+            const newW = clamp(Math.max(24, dx), 24, maxSize);
+            state.size = clamp(Math.round(Math.hypot(newW / 2, curH / 2)), 24, maxSize);
+            state.angle = clamp(Math.round(2 * Math.atan2(curH, newW) / DEG), 30, 150);
+          } else if (id === 'rhom-n') {
+            const curW = 2 * state.size * Math.cos(state.angle * DEG / 2);
+            const newH = clamp(Math.abs(ly) * 2, 24, maxSize);
+            state.size = clamp(Math.round(Math.hypot(curW / 2, newH / 2)), 24, maxSize);
+            state.angle = clamp(Math.round(2 * Math.atan2(newH, curW) / DEG), 30, 150);
+          } else if (id === 'rhom-s') {
+            const curW = 2 * state.size * Math.cos(state.angle * DEG / 2);
+            const newH = clamp(Math.max(24, dy), 24, maxSize);
+            state.size = clamp(Math.round(Math.hypot(curW / 2, newH / 2)), 24, maxSize);
+            state.angle = clamp(Math.round(2 * Math.atan2(newH, curW) / DEG), 30, 150);
+          } else if (id === 'skew') {
+            const curW = Math.max(24, state.size);
+            state.skew = clamp((lx * 2) / curW, -0.65, 0.65);
+          } else if (id === 'hex-r' || id === 'hex-r2') {
+            const dist = Math.hypot(lx, ly);
+            state.size = clamp(Math.round(dist), 24, maxSize);
+          } else if (id === 'tri-c') {
+            state.size = clamp(Math.round(Math.max(24, dx)), 24, maxSize);
+          } else if (id === 'tri-a') {
+            if (state.tiling === 'rotate') {
+              state.apex = clamp(lx / Math.max(24, state.size), -0.5, 0.5);
+            } else {
+              const baseH = state.size * (SQRT3 / 2);
+              state.aspect = clamp(Math.abs(ly) * 1.5 / Math.max(16, baseH), 0.45, 2.2);
+            }
+          }
+        });
       }
 
       syncControlsFromState();
@@ -2882,6 +2916,25 @@
     }
   }
 
+  function frameTopLeftOffset(geom) {
+    let minX = Infinity, minY = Infinity;
+    for (const [x, y] of geom.poly) {
+      if (x < minX) minX = x;
+      if (y < minY) minY = y;
+    }
+    const rad = (state.rot || 0) * DEG;
+    const c = Math.cos(rad), s = Math.sin(rad);
+    return [minX * c - minY * s, minX * s + minY * c];
+  }
+  function withTopLeftPinned(fn) {
+    const [ox, oy] = frameTopLeftOffset(getShapeGeom());
+    const tlX = state.cx + ox, tlY = state.cy + oy;
+    fn();
+    const [nx, ny] = frameTopLeftOffset(getShapeGeom());
+    state.cx = tlX - nx;
+    state.cy = tlY - ny;
+  }
+
   function syncShapeUI() {
     const sh = state.shape;
     // Active shape card
@@ -2917,7 +2970,7 @@
         : [[t('presetEqui'), 1], ['1.25×', 1.25], ['0.8×', 0.8]];
       buildPresets($('aspectPresets'), presets.map(([label, v]) => ({
         label, value: v, active: Math.abs(state.aspect - v) < 0.02
-      })), (v) => { state.aspect = v; syncControlsFromState(); scheduleRender(true); });
+      })), (v) => { withTopLeftPinned(() => { state.aspect = v; }); syncControlsFromState(); scheduleRender(true); });
     }
 
     $('angleCtrl').style.display = sh === 'rhombus' ? '' : 'none';
@@ -2926,7 +2979,7 @@
         { label: t('presetIso'), value: 60, active: Math.abs(state.angle - 60) < 2 },
         { label: t('presetCard'), value: 118, active: Math.abs(state.angle - 118) < 2 },
         { label: t('presetWide'), value: 45, active: Math.abs(state.angle - 45) < 2 }
-      ], (v) => { state.angle = v; syncControlsFromState(); scheduleRender(true); });
+      ], (v) => { withTopLeftPinned(() => { state.angle = v; }); syncControlsFromState(); scheduleRender(true); });
     }
 
     $('skewCtrl').style.display = sh === 'rhomboid' ? '' : 'none';
@@ -2937,7 +2990,7 @@
         { label: '1/4', value: 0.25, active: Math.abs(state.skew - 0.25) < 0.02 },
         { label: '1/3', value: 1/3, active: Math.abs(state.skew - 1/3) < 0.02 },
         { label: '1/2', value: 0.5, active: Math.abs(state.skew - 0.5) < 0.02 }
-      ], (v) => { state.skew = v; syncControlsFromState(); scheduleRender(true); });
+      ], (v) => { withTopLeftPinned(() => { state.skew = v; }); syncControlsFromState(); scheduleRender(true); });
     }
 
     $('orientCtrl').style.display = sh === 'hexagon' ? '' : 'none';
@@ -3112,46 +3165,46 @@
 
   // Sliders & numeric inputs
   $('sizeSlider').addEventListener('input', (e) => {
-    state.size = parseFloat(e.target.value);
+    withTopLeftPinned(() => { state.size = parseFloat(e.target.value); });
     $('sizeInput').value = String(Math.round(state.size));
     scheduleRender(true);
   });
   $('sizeInput').addEventListener('change', (e) => {
     const v = clamp(parseInt(e.target.value, 10) || 120, 24, 4096);
-    state.size = v;
+    withTopLeftPinned(() => { state.size = v; });
     if (v > parseInt($('sizeSlider').max, 10)) $('sizeSlider').max = String(v);
     syncControlsFromState();
     scheduleRender(true);
   });
   $('aspectSlider').addEventListener('input', (e) => {
-    state.aspect = parseFloat(e.target.value);
+    withTopLeftPinned(() => { state.aspect = parseFloat(e.target.value); });
     syncControlsFromState();
     scheduleRender(true);
   });
   $('angleSlider').addEventListener('input', (e) => {
-    state.angle = parseFloat(e.target.value);
+    withTopLeftPinned(() => { state.angle = parseFloat(e.target.value); });
     syncControlsFromState();
     scheduleRender(true);
   });
   $('skewSlider').addEventListener('input', (e) => {
-    state.skew = parseFloat(e.target.value);
+    withTopLeftPinned(() => { state.skew = parseFloat(e.target.value); });
     syncControlsFromState();
     scheduleRender(true);
   });
   $('snapPeriodicChk').addEventListener('change', (e) => {
-    state.snapPeriodic = e.target.checked;
+    withTopLeftPinned(() => { state.snapPeriodic = e.target.checked; });
     syncControlsFromState();
     scheduleRender(true);
   });
   document.querySelectorAll('#orientSeg button').forEach((btn) => {
     btn.addEventListener('click', () => {
-      state.orient = btn.dataset.orient;
+      withTopLeftPinned(() => { state.orient = btn.dataset.orient; });
       syncShapeUI();
       scheduleRender(true);
     });
   });
   $('apexSlider').addEventListener('input', (e) => {
-    state.apex = parseFloat(e.target.value);
+    withTopLeftPinned(() => { state.apex = parseFloat(e.target.value); });
     syncControlsFromState();
     scheduleRender(true);
   });

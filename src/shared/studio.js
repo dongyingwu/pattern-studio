@@ -39,8 +39,8 @@
 
   // ---------------- Strings ----------------
   const TX = {
-    zh: { cmykTitle: 'CMYK 取色', inGamut: '在印刷色域内', outGamut: '超出印刷色域', highInk: '总墨量超 300%', snap: '吸附安全色' },
-    en: { cmykTitle: 'CMYK colour', inGamut: 'Inside print gamut', outGamut: 'Outside print gamut', highInk: 'Total ink over 300%', snap: 'Snap to safe' }
+    zh: { cmykTitle: 'CMYK 取色', inGamut: '在印刷色域内', outGamut: '超出印刷色域', highInk: '总墨量超 300%', snap: '吸附安全色', opacity: '不透明度' },
+    en: { cmykTitle: 'CMYK colour', inGamut: 'Inside print gamut', outGamut: 'Outside print gamut', highInk: 'Total ink over 300%', snap: 'Snap to safe', opacity: 'Opacity' }
   };
   const tx = (k) => TX[hub.lang][k];
 
@@ -79,11 +79,12 @@
       .studio-cmyk-pop{position:fixed;z-index:99998;width:236px;background:#1c1d21;color:#e9e7e2;border:1px solid #3a3c42;border-radius:9px;padding:12px;box-shadow:0 12px 36px rgba(0,0,0,.5);font:12px/1.4 "Segoe UI","Microsoft YaHei",system-ui,sans-serif}
       .studio-cmyk-pop .r{display:grid;grid-template-columns:14px 1fr 40px;gap:6px;align-items:center;margin:5px 0}
       .studio-cmyk-pop .r b{text-align:center}
-      .studio-cmyk-pop .r b.c{color:#38bdf8}.studio-cmyk-pop .r b.m{color:#f472b6}.studio-cmyk-pop .r b.y{color:#facc15}.studio-cmyk-pop .r b.k{color:#cbd5e1}
+      .studio-cmyk-pop .r b.c{color:#38bdf8}.studio-cmyk-pop .r b.m{color:#f472b6}.studio-cmyk-pop .r b.y{color:#facc15}.studio-cmyk-pop .r b.k{color:#cbd5e1}.studio-cmyk-pop .r b.a{color:#e8c796}
       .studio-cmyk-pop input[type=range]{-webkit-appearance:none;appearance:none;height:10px;border-radius:5px;margin:0;border:1px solid rgba(255,255,255,.18);cursor:pointer}
       .studio-cmyk-pop input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid #1c1d21;box-shadow:0 0 0 1px rgba(255,255,255,.6)}
       .studio-cmyk-pop input[type=number]{width:40px;background:#111;color:#eee;border:1px solid #3a3c42;border-radius:4px;font:inherit;padding:1px 2px}
-      .studio-cmyk-pop .sw{height:22px;border-radius:5px;border:1px solid #3a3c42;margin-bottom:6px}
+      .studio-cmyk-pop .sw{height:22px;border-radius:5px;border:1px solid #3a3c42;margin-bottom:6px;background:repeating-conic-gradient(#555 0 25%,#26272c 0 50%) 0 0/10px 10px;overflow:hidden}
+      .studio-cmyk-pop .sw>div{width:100%;height:100%}
       .studio-cmyk-pop .st{display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:6px}
       .studio-cmyk-pop .st.warn span{color:#f0a35e}
       .studio-cmyk-pop button{all:unset;cursor:pointer;padding:2px 8px;border:1px solid #4a4c53;border-radius:5px}
@@ -121,7 +122,7 @@
 
   // ---------------- CMYK picker attached to colour inputs ----------------
   let pop = null;
-  function openCmykPicker(input, anchor) {
+  function openCmykPicker(input, anchor, opts = {}) {
     // The anchor may sit in another window (the vector tool panel pop-out).
     const doc = anchor.ownerDocument, view = doc.defaultView;
     injectStyles(doc);
@@ -129,17 +130,27 @@
     const C = window.StudioCMYK;
     const i0 = C.info(input.value);
     const v = [i0.c, i0.m, i0.y, i0.k];
+    const showOpacity = opts.showOpacity != null ? !!opts.showOpacity : input.dataset.hasOpacity === '1';
+    const rawA = opts.opacity != null ? +opts.opacity : (input.dataset.opacity != null && input.dataset.opacity !== '' ? +input.dataset.opacity : 100);
+    let alpha = Math.max(0, Math.min(100, Math.round(isNaN(rawA) ? 100 : rawA)));
     pop = doc.createElement('div');
     pop.className = 'studio-cmyk-pop';
-    pop.innerHTML = `<div style="font-weight:650;margin-bottom:8px">${tx('cmykTitle')}</div><div class="sw"></div>` +
+    const alphaRow = showOpacity
+      ? `<div class="r" title="${tx('opacity')}"><b class="a">A</b><input type="range" min="0" max="100" data-a="1"><input type="number" min="0" max="100" data-an="1"></div>`
+      : '';
+    pop.innerHTML = `<div style="font-weight:650;margin-bottom:8px">${tx('cmykTitle')}</div><div class="sw"><div></div></div>` +
       ['C', 'M', 'Y', 'K'].map((ch, i) => `<div class="r"><b class="${ch.toLowerCase()}">${ch}</b><input type="range" min="0" max="100" data-i="${i}"><input type="number" min="0" max="100" data-n="${i}"></div>`).join('') +
+      alphaRow +
       `<div class="st"><span></span><button data-snap>${tx('snap')}</button></div><div style="color:#9c9992;margin-top:4px" data-hex></div>`;
     doc.body.appendChild(pop);
+    const estH = showOpacity ? 304 : 270;
     const r = anchor.getBoundingClientRect();
     pop.style.left = Math.min(view.innerWidth - 248, Math.max(6, r.left)) + 'px';
-    pop.style.top = (r.bottom + 270 > view.innerHeight ? Math.max(6, r.top - 272) : r.bottom + 6) + 'px';
+    pop.style.top = (r.bottom + estH > view.innerHeight ? Math.max(6, r.top - estH - 2) : r.bottom + 6) + 'px';
     const apply = (fromInput) => {
-      const hex = C.cmykToHex(v[0] / 100, v[1] / 100, v[2] / 100, v[3] / 100);
+      const rgb = C.cmykToRgb(v[0] / 100, v[1] / 100, v[2] / 100, v[3] / 100);
+      const hex = C.rgbToHex(...rgb);
+      const rgba = (a) => `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a})`;
       // Each track shows what its ink does to the current colour: 0% → 50% → 100% of that channel.
       const at = (i, val) => { const w = v.slice(); w[i] = val; return C.cmykToHex(w[0] / 100, w[1] / 100, w[2] / 100, w[3] / 100); };
       pop.querySelectorAll('[data-i]').forEach((s) => {
@@ -148,19 +159,35 @@
         s.style.background = `linear-gradient(90deg, ${at(i, 0)}, ${at(i, 50)}, ${at(i, 100)})`;
       });
       pop.querySelectorAll('[data-n]').forEach((s) => { s.value = v[s.dataset.n]; });
-      pop.querySelector('.sw').style.background = hex;
+      if (showOpacity) {
+        const aRange = pop.querySelector('[data-a]');
+        const aNum = pop.querySelector('[data-an]');
+        aRange.value = alpha;
+        aNum.value = alpha;
+        aRange.style.background = `linear-gradient(90deg, ${rgba(0)}, ${rgba(1)}), repeating-conic-gradient(#555 0 25%,#26272c 0 50%) 0 0/8px 8px`;
+      }
+      pop.querySelector('.sw>div').style.background = showOpacity && alpha < 100 ? rgba(Math.round(alpha) / 100) : hex;
       const tic = v[0] + v[1] + v[2] + v[3];
       const st = pop.querySelector('.st');
       st.classList.toggle('warn', tic > C.MAX_TIC);
       st.querySelector('span').textContent = tic > C.MAX_TIC ? `${tx('highInk')} (${tic}%)` : `${tx('inGamut')} · TIC ${tic}%`;
-      pop.querySelector('[data-hex]').textContent = hex.toUpperCase();
+      pop.querySelector('[data-hex]').textContent = showOpacity && alpha < 100 ? `${hex.toUpperCase()} · ${tx('opacity')} ${alpha}%` : hex.toUpperCase();
       if (fromInput) {
         input.value = hex;
+        if (showOpacity) {
+          input.dataset.opacity = String(alpha);
+          if (opts.onOpacity) opts.onOpacity(alpha);
+        }
         input.dispatchEvent(new Event('input', { bubbles: true }));
         input.dispatchEvent(new Event('change', { bubbles: true }));
       }
     };
     pop.addEventListener('input', (e) => {
+      if (e.target.dataset.a != null || e.target.dataset.an != null) {
+        alpha = Math.max(0, Math.min(100, Math.round(+e.target.value || 0)));
+        apply(true);
+        return;
+      }
       const i = e.target.dataset.i ?? e.target.dataset.n;
       if (i == null) return;
       v[i] = Math.max(0, Math.min(100, +e.target.value || 0));

@@ -1,5 +1,6 @@
-/* Gradient fills for vector objects: { fillType: 'solid'|'linear'|'radial', fill, fill2, gradAngle, stops? }.
- * stops = [{ offset 0..1, color }] adds inner colours; fill and fill2 stay the first and last colour.
+/* Gradient fills for vector objects: { fillType: 'solid'|'linear'|'radial', fill, fill2, gradAngle, gradLine?, stops? }.
+ * stops = [{ offset 0..1, color, opacity? (0..1, default 1) }] adds inner colours; fill and fill2 stay the first and last colour.
+ * gradLine = { x1, y1, x2, y2 } (in objectBoundingBox units) overrides the default linear angle / radial cx,cy,r when dragged on canvas.
  * Gradients use objectBoundingBox units, so the same def renders the same wherever the object is reused. */
 (function (root, factory) {
   const api = factory();
@@ -9,13 +10,28 @@
   const isGrad = (o) => o.fillType === 'linear' || o.fillType === 'radial';
   const gradientId = (o) => `sg-${o.id}`;
   const fillValue = (o) => (isGrad(o) ? `url(#${gradientId(o)})` : o.fill);
+  const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+  const round = (v) => Math.round(v * 1000) / 1000;
+  const stopOpacity = (s) => (s && s.opacity != null && !isNaN(s.opacity) ? clamp01(+s.opacity) : 1);
   const stopsOf = (o) => (o.stops && o.stops.length >= 2
     ? [...o.stops].sort((a, b) => a.offset - b.offset)
-    : [{ offset: 0, color: o.fill }, { offset: 1, color: o.fill2 || '#ffffff' }]);
-  const round = (v) => Math.round(v * 1000) / 1000;
-  const stops = (o) => stopsOf(o).map((s) => `<stop offset="${round(s.offset)}" stop-color="${s.color}"/>`).join('');
+    : [
+        { offset: 0, color: o.fill, ...(o.fillOpacity != null && o.fillOpacity < 100 ? { opacity: clamp01(o.fillOpacity / 100) } : {}) },
+        { offset: 1, color: o.fill2 || '#ffffff', ...(o.fillOpacity != null && o.fillOpacity < 100 ? { opacity: clamp01(o.fillOpacity / 100) } : {}) }
+      ]);
+  const stops = (o) => stopsOf(o).map((s) => {
+    const op = stopOpacity(s);
+    const opAttr = op < 1 ? ` stop-opacity="${round(op)}"` : '';
+    return `<stop offset="${round(s.offset)}" stop-color="${s.color}"${opAttr}/>`;
+  }).join('');
 
-  const toRgb = (hex) => { const n = parseInt(hex.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+  const toRgb = (hex) => {
+    let h = String(hex || '#000000').replace('#', '');
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    const n = parseInt(h, 16);
+    if (isNaN(n)) return [0, 0, 0];
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  };
   /** Colour at position t (0..1) along sorted or unsorted stops. */
   function colorAt(list, t) {
     const s = [...list].sort((a, b) => a.offset - b.offset);
@@ -27,12 +43,53 @@
     const a = toRgb(s[i].color), b = toRgb(s[i + 1].color);
     return '#' + a.map((v, j) => Math.round(v + (b[j] - v) * k).toString(16).padStart(2, '0')).join('');
   }
+  /** Opacity (0..1) at position t (0..1) along sorted or unsorted stops. */
+  function opacityAt(list, t) {
+    const s = [...list].sort((a, b) => a.offset - b.offset);
+    if (t <= s[0].offset) return stopOpacity(s[0]);
+    if (t >= s[s.length - 1].offset) return stopOpacity(s[s.length - 1]);
+    let i = 0;
+    while (t > s[i + 1].offset) i++;
+    const k = (t - s[i].offset) / ((s[i + 1].offset - s[i].offset) || 1);
+    return round(stopOpacity(s[i]) + (stopOpacity(s[i + 1]) - stopOpacity(s[i])) * k);
+  }
+  /** CSS colour string respecting opacity (0..1). */
+  function cssColor(hex, opacity = 1) {
+    const op = clamp01(+opacity);
+    if (op >= 0.999) return hex;
+    const [r, g, b] = toRgb(hex);
+    return `rgba(${r},${g},${b},${round(op)})`;
+  }
+  /** Gradient endpoints in objectBoundingBox units ({ x1, y1, x2, y2 }). */
+  function lineOf(o) {
+    if (o.gradLine && ['x1', 'y1', 'x2', 'y2'].every((k) => typeof o.gradLine[k] === 'number' && !isNaN(o.gradLine[k]))) {
+      return { x1: o.gradLine.x1, y1: o.gradLine.y1, x2: o.gradLine.x2, y2: o.gradLine.y2 };
+    }
+    const rad = ((o.gradAngle || 0) * Math.PI) / 180;
+    if (o.fillType === 'radial') {
+      const r = 0.6;
+      return { x1: 0.5, y1: 0.5, x2: 0.5 + r * Math.cos(rad), y2: 0.5 + r * Math.sin(rad) };
+    }
+    return {
+      x1: 0.5 - 0.5 * Math.cos(rad), y1: 0.5 - 0.5 * Math.sin(rad),
+      x2: 0.5 + 0.5 * Math.cos(rad), y2: 0.5 + 0.5 * Math.sin(rad)
+    };
+  }
 
   function gradientDefs(o) {
     if (!isGrad(o)) return '';
     const id = gradientId(o);
     if (o.fillType === 'radial') {
+      if (o.gradLine) {
+        const g = lineOf(o);
+        const r = Math.max(0.01, Math.hypot(g.x2 - g.x1, g.y2 - g.y1));
+        return `<defs><radialGradient id="${id}" cx="${round(g.x1)}" cy="${round(g.y1)}" r="${round(r)}">${stops(o)}</radialGradient></defs>`;
+      }
       return `<defs><radialGradient id="${id}" cx="0.5" cy="0.5" r="0.6">${stops(o)}</radialGradient></defs>`;
+    }
+    if (o.gradLine) {
+      const g = lineOf(o);
+      return `<defs><linearGradient id="${id}" x1="${round(g.x1)}" y1="${round(g.y1)}" x2="${round(g.x2)}" y2="${round(g.y2)}">${stops(o)}</linearGradient></defs>`;
     }
     const a = Math.round(o.gradAngle || 0);
     return `<defs><linearGradient id="${id}" x1="0" y1="0.5" x2="1" y2="0.5" gradientTransform="rotate(${a} 0.5 0.5)">${stops(o)}</linearGradient></defs>`;
@@ -40,5 +97,5 @@
 
   const colors = (o) => (isGrad(o) ? stopsOf(o).map((s) => s.color) : [o.fill]);
 
-  return { isGrad, gradientId, fillValue, gradientDefs, colors, stopsOf, colorAt };
+  return { isGrad, gradientId, fillValue, gradientDefs, colors, stopsOf, stopOpacity, colorAt, opacityAt, cssColor, lineOf };
 });

@@ -43,3 +43,22 @@ test('colorAt interpolates between stops', () => {
   assert.strictEqual(G.colorAt(stops, 0), '#000000');
   assert.strictEqual(G.colorAt([{ offset: 0.2, color: '#ff0000' }, { offset: 0.8, color: '#0000ff' }], 0.9), '#0000ff');
 });
+
+test('stop opacity is emitted only below 1 and interpolated by opacityAt', () => {
+  const o = { id: 5, fillType: 'linear', fill: '#000000', fill2: '#ffffff',
+    stops: [{ offset: 0, color: '#000000', opacity: 0.2 }, { offset: 1, color: '#ffffff', opacity: 1 }] };
+  const defs = G.gradientDefs(o);
+  assert.match(defs, /offset="0" stop-color="#000000" stop-opacity="0\.2"/);
+  assert.match(defs, /offset="1" stop-color="#ffffff"\/>/);
+  assert.strictEqual(G.opacityAt(o.stops, 0.5), 0.6);
+  assert.strictEqual(G.cssColor('#ff0000', 0.5), 'rgba(255,0,0,0.5)');
+  assert.strictEqual(G.cssColor('#ff0000', 1), '#ff0000');
+});
+
+test('gradLine overrides linear endpoints and radial centre/radius', () => {
+  const lin = { id: 6, fillType: 'linear', fill: '#000000', fill2: '#ffffff', gradLine: { x1: 0.1, y1: 0.2, x2: 0.9, y2: 0.8 } };
+  assert.match(G.gradientDefs(lin), /<linearGradient id="sg-6" x1="0\.1" y1="0\.2" x2="0\.9" y2="0\.8">/);
+  const rad = { id: 8, fillType: 'radial', fill: '#000000', fill2: '#ffffff', gradLine: { x1: 0.3, y1: 0.4, x2: 0.7, y2: 0.4 } };
+  assert.match(G.gradientDefs(rad), /<radialGradient id="sg-8" cx="0\.3" cy="0\.4" r="0\.4">/);
+  assert.deepStrictEqual(G.lineOf({ fillType: 'linear', gradAngle: 0 }), { x1: 0, y1: 0.5, x2: 1, y2: 0.5 });
+});

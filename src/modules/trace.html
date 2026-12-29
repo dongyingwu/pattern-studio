@@ -3,38 +3,64 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>png2svg</title>
+<title>Trace to Vector</title>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#111,#eee);--mut:light-dark(#666,#aaa);--line:light-dark(#ddd,#333);--panel:light-dark(#f4f4f4,#1b1b1b);--acc:#e4002b}
+:root{color-scheme:dark;--bg:#121315;--ink:#ecebe7;--mut:#9a9891;--line:#2e3035;--panel:#1a1b1e;--panel2:#222327;--acc:#e8c796}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:grid;grid-template-rows:auto 1fr}
-header{display:flex;align-items:center;gap:16px;padding:10px 16px;border-bottom:3px solid var(--ink);flex-wrap:wrap}
+body.tp-window{margin:0;height:100vh;overflow:hidden;display:block;background:var(--panel)}
+body.tp-window #toolPanel{width:100%;height:100vh;border-right:0}
+header{display:flex;align-items:center;gap:16px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
 h1{font-size:24px;margin:0;font-weight:800;letter-spacing:-.01em}
 header .sp{flex:1}
-button,.btn{font:inherit;min-height:38px;padding:0 14px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:4px;cursor:pointer}
-button.main{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+button,.btn{font:inherit;min-height:38px;padding:0 14px;border:1px solid #44464d;background:var(--panel2);color:var(--ink);border-radius:4px;cursor:pointer}
+button.main{background:var(--acc);border-color:var(--acc);color:#151618;font-weight:700}
 button:disabled{opacity:.45;cursor:default}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 main{display:grid;grid-template-columns:290px minmax(0,1fr);min-height:0}
-aside{border-right:1px solid var(--line);padding:14px 16px;overflow:auto}
+body.tp-popped main{grid-template-columns:minmax(0,1fr)}
+aside{background:var(--panel);border-right:1px solid var(--line);padding:14px 16px;overflow:auto}
+.tp-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid var(--line);font-weight:600;font-size:13px;color:var(--mut);letter-spacing:.03em}
+.tp-pop{min-height:0;width:30px;height:30px;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--acc);border-color:var(--line);background:var(--panel2)}
+.tp-pop:hover,.tp-pop.popped{border-color:var(--acc)}
+.tp-pop.popped{background:#2b261f}
 aside label{display:block;margin:0 0 12px}
 aside .row{display:flex;justify-content:space-between;gap:8px}
 aside .v{color:var(--mut);font-variant-numeric:tabular-nums}
-input[type=range]{width:100%;accent-color:var(--acc)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:999px;background:rgba(217,180,107,0.22);outline:none;cursor:pointer;margin:8px 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f4faf4 0%,#9ac6ae 60%,#4d7866 100%);border:2px solid #e6c67e;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,0.55)}
+input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f4faf4 0%,#9ac6ae 60%,#4d7866 100%);border:2px solid #e6c67e;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,0.55)}
 input[type=checkbox]{accent-color:var(--acc);width:18px;height:18px;vertical-align:-3px;margin-right:6px}
-select{font:inherit;width:100%;min-height:36px;margin-top:4px}
+select{font:inherit;width:100%;min-height:36px;margin-top:4px;background:var(--panel2);color:var(--ink);border:1px solid #44464d;border-radius:4px;padding:0 8px}
 aside h2{font-size:13px;margin:16px 0 8px;color:var(--mut);font-weight:600}
 .panes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:0}
 .pane{display:grid;grid-template-rows:auto 1fr;min-height:0;border-right:1px solid var(--line)}
 .pane:last-child{border-right:0}
-.cap{padding:8px 12px;font-size:13px;color:var(--mut);display:flex;gap:10px;flex-wrap:wrap}
-.empty{color:var(--mut);font-size:15px;text-align:center;max-width:22em}
+.cap{padding:8px 12px;font-size:13px;color:var(--mut);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cap .sp{flex:1}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.seg button{min-height:32px;border:0;border-radius:0;background:transparent;color:var(--mut);padding:0 12px;font-size:13px}
+.seg button.on{background:var(--acc);color:#151618;font-weight:700}
+.src-prev{margin:0 0 12px}
+.src-box{margin-top:6px;height:140px;border:1px solid var(--line);border-radius:4px;overflow:hidden;display:grid;place-items:center;padding:6px;background:repeating-conic-gradient(var(--panel2) 0 25%,var(--bg) 0 50%) 0 0/16px 16px}
+.src-box img{max-width:100%;max-height:100%;object-fit:contain}
+.panes.vector-only{grid-template-columns:minmax(0,1fr)}
+.panes.vector-only #paneOrig{display:none}
+.zctrl{display:inline-flex;align-items:center;gap:4px}
+.zctrl button{min-height:24px;padding:0 8px;font-size:12px;border-color:var(--line);border-radius:4px}
+.zctrl .zpct{min-width:44px;text-align:center;font-variant-numeric:tabular-nums;color:var(--ink)}
+.empty{position:absolute;margin:0;padding:12px;color:var(--mut);font-size:15px;text-align:center;max-width:22em;pointer-events:none}
+.empty[hidden]{display:none}
 .view{overflow:auto;display:grid;place-items:center;padding:12px;background:repeating-conic-gradient(var(--panel) 0 25%,var(--bg) 0 50%) 0 0/20px 20px}
+.view.pz{overflow:hidden;position:relative;touch-action:none;cursor:grab;user-select:none}
+.view.pz.dragging{cursor:grabbing}
+.pz-stage{width:100%;height:100%;display:grid;place-items:center;transform-origin:center center;will-change:transform}
 .view img{max-width:100%;max-height:100%;object-fit:contain;image-rendering:auto}
-.view.zoom img{max-width:none;max-height:none;width:calc(var(--z)*1px)}
+.view.pz img{pointer-events:none;user-select:none}
 .view.outline img{display:none}
 .view svg{display:none}
+.view.outline #svgbox{display:contents}
 .view.outline svg{display:block;max-width:100%;max-height:100%}
 .view.outline svg path{fill:none!important;stroke:var(--ink);stroke-width:.6;vector-effect:non-scaling-stroke}
 #drop{position:fixed;inset:0;background:color-mix(in srgb,var(--acc) 18%,transparent);border:4px dashed var(--acc);display:none;place-items:center;font-size:28px;font-weight:800;pointer-events:none}
@@ -47,17 +73,31 @@ body.drag #drop{display:grid}
 </head>
 <body>
 <header>
-  <h1>png2svg</h1>
+  <h1 data-t="appTitle">Trace to Vector</h1>
   <label class="btn" style="display:inline-grid;place-items:center"><span data-t="open">Open image…</span><input id="file" type="file" accept="image/png,image/jpeg,image/gif" hidden></label>
   <span id="fname" class="v"></span>
   <span class="sp"></span>
   <span id="busy"></span>
+  <div class="seg" role="group">
+    <button type="button" id="vmVector" class="on" data-t="vmVector">Vector view</button>
+    <button type="button" id="vmSplit" data-t="vmSplit">Split</button>
+  </div>
   <button id="lang" title="Language / 语言">中文</button>
   <button id="toVector" disabled data-t="toVector">Vector seamless →</button>
   <button id="save" class="main" disabled data-t="save">Save SVG</button>
 </header>
 <main>
-  <aside>
+  <aside id="toolPanel">
+    <div class="tp-head">
+      <span data-t="tools">Tools</span>
+      <button type="button" id="btnPop" class="tp-pop" data-tt="popTip" title="Pop out / dock tool panel">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="14" height="14" rx="2"/><path d="M13 3h8v8M21 3l-9 9"/></svg>
+      </button>
+    </div>
+    <div id="srcPreview" class="src-prev" hidden>
+      <div class="row"><span data-t="image">Image</span><span id="tpDim" class="v"></span></div>
+      <div class="src-box"><img id="tpThumb" alt="Original image" data-ta="origAlt"></div>
+    </div>
     <label><span data-t="mode">Mode</span>
       <select id="mode"><option value="color" data-t="mColor">Color</option><option value="lines" data-t="mLines">Line art → lines (strokes)</option><option value="bw" data-t="mBw">Black and white → filled shapes</option></select>
     </label>
@@ -77,9 +117,9 @@ body.drag #drop{display:grid}
     <label><input id="outline" type="checkbox"><span data-t="outline">Show outlines only</span></label>
     <p class="tip" data-t="tip">Line art → lines follows the middle of each black line and writes it as a stroke with the line's own width, so in Inkscape each line is one path you can bend, or restyle with Fill and Stroke. Each color becomes one Inkscape layer. In Inkscape, Path ▸ Break Apart splits a layer into separate shapes. Fewer colors and a larger detail value give cleaner, easier to edit drawings. CMYK-safe colors are pulled inside a coated-paper print gamut, so they print as they look.</p>
   </aside>
-  <section class="panes">
-    <div class="pane"><div class="cap"><b data-t="image">Image</b><span id="dim"></span></div><div class="view" id="v1"><p class="empty" id="emptyHint" data-t="empty">Open or drop a PNG or JPG image to trace it.</p><img id="orig" alt="Original image" data-ta="origAlt"></div></div>
-    <div class="pane"><div class="cap"><b data-t="vector">Vector</b><span id="stat"></span></div><div class="view" id="v2"><img id="vec" alt="Traced vector drawing" data-ta="vecAlt"><div id="svgbox"></div></div></div>
+  <section class="panes vector-only" id="panes">
+    <div class="pane" id="paneOrig"><div class="cap"><b data-t="image">Image</b><span id="dim"></span><span class="sp"></span><span class="zctrl"><button type="button" id="z1Out" title="-">−</button><span class="zpct" id="z1Pct">100%</span><button type="button" id="z1In" title="+">+</button><button type="button" id="z1Fit" data-t="fit">Fit</button></span></div><div class="view pz" id="v1"><p class="empty" id="emptyHint" data-t="empty">Open or drop a PNG or JPG image to trace it.</p><div class="pz-stage" id="v1Stage"><img id="orig" alt="Original image" data-ta="origAlt"></div></div></div>
+    <div class="pane" id="paneVec"><div class="cap"><b data-t="vector">Vector</b><span id="stat"></span><span class="sp"></span><span class="zctrl"><button type="button" id="zOut" title="-">−</button><span class="zpct" id="zPct">100%</span><button type="button" id="zIn" title="+">+</button><button type="button" id="zFit" data-t="fit">Fit</button></span></div><div class="view pz" id="v2"><p class="empty" id="emptyHint2" data-t="empty">Open or drop a PNG or JPG image to trace it.</p><div class="pz-stage" id="v2Stage"><img id="vec" alt="Traced vector drawing" data-ta="vecAlt"><div id="svgbox"></div></div></div></div>
   </section>
 </main>
 <div id="drop" data-t="drop">Drop the image</div>
@@ -710,31 +750,32 @@ const traceInBrowser = (() => {
 <script src="../shared/studio.js"></script>
 <script>
 {
-const $ = id => document.getElementById(id);
+const panel = document.getElementById('toolPanel'), panelHost = panel.parentElement, panelNext = panel.nextElementSibling;
+const $ = id => document.getElementById(id) || panel.querySelector('#' + id);
 const ids = ['colors','threshold','detail','speck','clean','corner','max'];
 const lbl = {colors:'kv',threshold:'tv',detail:'dv',speck:'sv',clean:'cv',corner:'av',max:'mv'};
 let blob = null, name = '', svg = '', timer = 0, seq = 0, origURL = '', vecURL = '';
 
 // Interface language: Chinese when the browser's language is Chinese, else English; the 中文 / EN button switches and is remembered.
 const TX = {
-  en: {toVector:'Vector seamless →', open:'Open image…', save:'Save SVG', quit:'Quit', quitTip:'Stop png2svg', mode:'Mode', mColor:'Color', mLines:'Line art → lines (strokes)', mBw:'Black and white → filled shapes',
+  en: {appTitle:'Trace to Vector', tools:'Tools', popTip:'Pop out / dock tool panel', fit:'Fit', vmVector:'Vector view', vmSplit:'Split', toVector:'Vector seamless →', open:'Open image…', save:'Save SVG', quit:'Quit', quitTip:'Stop Trace to Vector', mode:'Mode', mColor:'Color', mLines:'Line art → lines (strokes)', mBw:'Black and white → filled shapes',
     colors:'Colors', threshold:'Threshold', detail:'Detail (simplify, px)', speck:'Ignore specks under (px)', clean:'Noise removal', shapes:'Shapes', smooth:'Smooth curves',
     corner:'Corner angle (°)', nobg:'Leave out the background', stack:'Stack layers (no gaps)', cmyk:'CMYK-safe colors (for print)', max:'Trace at most (px)', view:'View',
     outline:'Show outlines only', image:'Image', vector:'Vector', origAlt:'Original image', vecAlt:'Traced vector drawing', drop:'Drop the image', empty:'Open or drop a PNG or JPG image to trace it.',
     tip:'Line art → lines follows the middle of each black line and writes it as a stroke with the line\'s own width, so in Inkscape each line is one path you can bend, or restyle with Fill and Stroke. Each color becomes one Inkscape layer. In Inkscape, Path ▸ Break Apart splits a layer into separate shapes. Fewer colors and a larger detail value give cleaner, easier to edit drawings. CMYK-safe colors are pulled inside a coated-paper print gamut, so they print as they look.',
     tracing:'Tracing…', stats:(s) => `${s.layers} layers · ${s.paths} shapes · ${s.nodes.toLocaleString()} nodes · ${(s.bytes/1024).toFixed(0)} KB · ${s.ms} ms`,
-    dim:(w, h) => `${w} × ${h} px`, fileErr:'This is only the page file. Start the png2svg program instead (it opens this page by itself).',
-    downErr:'png2svg is not running (it stops a minute after its page is closed). Start the png2svg program again.', failErr:'Could not trace: ',
-    stopped:'png2svg has stopped. You can close this tab.', other:'中文'},
-  zh: {toVector:'矢量无缝纹理 →', open:'打开图片…', save:'保存 SVG', quit:'退出', quitTip:'停止 png2svg', mode:'模式', mColor:'彩色', mLines:'线稿 → 线条（描边）', mBw:'黑白 → 填充形状',
+    dim:(w, h) => `${w} × ${h} px`, fileErr:'This is only the page file. Start the Trace to Vector program instead (it opens this page by itself).',
+    downErr:'Trace to Vector is not running (it stops a minute after its page is closed). Start the Trace to Vector program again.', failErr:'Could not trace: ',
+    stopped:'Trace to Vector has stopped. You can close this tab.', other:'中文'},
+  zh: {appTitle:'位图转矢量', tools:'工具', popTip:'弹出为独立窗口 / 停靠回来', fit:'适应', vmVector:'矢量视图', vmSplit:'分屏对比', toVector:'矢量无缝纹理 →', open:'打开图片…', save:'保存 SVG', quit:'退出', quitTip:'停止位图转矢量', mode:'模式', mColor:'彩色', mLines:'线稿 → 线条（描边）', mBw:'黑白 → 填充形状',
     colors:'颜色数', threshold:'阈值', detail:'细节（简化，像素）', speck:'忽略小于此的斑点（像素）', clean:'去噪', shapes:'形状', smooth:'平滑曲线',
     corner:'拐角角度（°）', nobg:'去掉背景', stack:'叠放图层（无缝隙）', cmyk:'CMYK 安全色（用于印刷）', max:'最大追踪尺寸（像素）', view:'显示',
     outline:'只显示轮廓', image:'图像', vector:'矢量', origAlt:'原图', vecAlt:'追踪得到的矢量图', drop:'拖放图片', empty:'打开或拖入一张 PNG 或 JPG 图片开始转矢量。',
     tip:'“线稿 → 线条”会沿每条黑线的中线追踪，并按原线宽写成描边，所以在 Inkscape 里每条线都是一条可以弯曲的路径，也可以用“填充和描边”改样式。每种颜色成为一个 Inkscape 图层。在 Inkscape 中，“路径 ▸ 打散”可以把一个图层拆成单独的形状。颜色越少、细节值越大，图形越干净，越容易编辑。CMYK 安全色会被调整到铜版纸印刷色域之内，印出来和屏幕上看到的一样。',
     tracing:'正在追踪…', stats:(s) => `${s.layers} 个图层 · ${s.paths} 个形状 · ${s.nodes.toLocaleString()} 个节点 · ${(s.bytes/1024).toFixed(0)} KB · ${s.ms} 毫秒`,
-    dim:(w, h) => `${w} × ${h} 像素`, fileErr:'这只是页面文件。请启动 png2svg 程序（它会自己打开这个页面）。',
-    downErr:'png2svg 没有在运行（页面关闭一分钟后它会自动停止）。请重新启动 png2svg 程序。', failErr:'无法追踪：',
-    stopped:'png2svg 已停止。可以关闭此标签页。', other:'EN'}
+    dim:(w, h) => `${w} × ${h} 像素`, fileErr:'这只是页面文件。请启动位图转矢量程序（它会自己打开这个页面）。',
+    downErr:'位图转矢量没有在运行（页面关闭一分钟后它会自动停止）。请重新启动程序。', failErr:'无法追踪：',
+    stopped:'位图转矢量已停止。可以关闭此标签页。', other:'EN'}
 };
 const pickLang = () => {
   const q = new URLSearchParams(location.search).get('lang');
@@ -744,14 +785,27 @@ const pickLang = () => {
 };
 let lang = pickLang();
 const t = k => TX[lang][k];
+let toolWin = null;
 function applyLang(){
   document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
-  for (const el of document.querySelectorAll('[data-t]')) el.textContent = t(el.dataset.t);
-  for (const el of document.querySelectorAll('[data-tt]')) el.title = t(el.dataset.tt);
-  for (const el of document.querySelectorAll('[data-ta]')) el.alt = t(el.dataset.ta);
+  document.title = t('appTitle');
+  if (toolWin && !toolWin.closed) {
+    toolWin.document.documentElement.lang = document.documentElement.lang;
+    toolWin.document.title = t('tools');
+  }
+  const roots = panel.ownerDocument === document ? [document] : [document, panel];
+  for (const root of roots) {
+    for (const el of root.querySelectorAll('[data-t]')) el.textContent = t(el.dataset.t);
+    for (const el of root.querySelectorAll('[data-tt]')) el.title = t(el.dataset.tt);
+    for (const el of root.querySelectorAll('[data-ta]')) el.alt = t(el.dataset.ta);
+  }
   $('lang').textContent = t('other');
   if (lastStats) $('stat').textContent = t('stats')(lastStats);
-  if ($('orig').naturalWidth) $('dim').textContent = t('dim')($('orig').naturalWidth, $('orig').naturalHeight);
+  if ($('orig').naturalWidth) {
+    const dimText = t('dim')($('orig').naturalWidth, $('orig').naturalHeight);
+    $('dim').textContent = dimText;
+    $('tpDim').textContent = dimText;
+  }
 }
 let lastStats = null;
 
@@ -806,12 +860,81 @@ async function load(b, n){
   blob = b; name = n.replace(/\.[^.]+$/, '') || 'drawing';
   $('fname').textContent = n;
   $('emptyHint').hidden = true;
+  $('emptyHint2').hidden = true;
+  pz1.reset();
+  pz2.reset();
   if (origURL) URL.revokeObjectURL(origURL);
   origURL = URL.createObjectURL(b);
   $('orig').src = origURL;
-  $('orig').onload = () => { $('dim').textContent = t('dim')($('orig').naturalWidth, $('orig').naturalHeight); };
+  $('tpThumb').src = origURL;
+  $('srcPreview').hidden = false;
+  $('orig').onload = () => {
+    const dimText = t('dim')($('orig').naturalWidth, $('orig').naturalHeight);
+    $('dim').textContent = dimText;
+    $('tpDim').textContent = dimText;
+  };
   run();
 }
+
+function createPanZoom(view, stage, pctEl, outBtn, inBtn, fitBtn) {
+  let zoom = 1, panX = 0, panY = 0, dragPid = null, startX = 0, startY = 0;
+  const apply = () => {
+    stage.style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
+    pctEl.textContent = Math.round(zoom * 100) + '%';
+  };
+  const reset = () => { zoom = 1; panX = 0; panY = 0; apply(); };
+  const zoomAt = (nextZoom, clientX, clientY) => {
+    const clamped = Math.min(20, Math.max(0.25, nextZoom));
+    if (clamped === zoom) return;
+    const r = view.getBoundingClientRect();
+    const cx = clientX != null ? clientX - (r.left + r.width / 2) : 0;
+    const cy = clientY != null ? clientY - (r.top + r.height / 2) : 0;
+    const ratio = clamped / zoom;
+    panX = cx - (cx - panX) * ratio;
+    panY = cy - (cy - panY) * ratio;
+    zoom = clamped;
+    apply();
+  };
+  view.addEventListener('wheel', e => {
+    e.preventDefault();
+    zoomAt(zoom * Math.exp(-e.deltaY * 0.0015), e.clientX, e.clientY);
+  }, { passive: false });
+  view.addEventListener('pointerdown', e => {
+    if (e.button !== 0 && e.button !== 1) return;
+    dragPid = e.pointerId;
+    startX = e.clientX - panX;
+    startY = e.clientY - panY;
+    view.classList.add('dragging');
+    view.setPointerCapture(e.pointerId);
+  });
+  view.addEventListener('pointermove', e => {
+    if (e.pointerId !== dragPid) return;
+    panX = e.clientX - startX;
+    panY = e.clientY - startY;
+    apply();
+  });
+  const endDrag = e => {
+    if (e.pointerId !== dragPid) return;
+    dragPid = null;
+    view.classList.remove('dragging');
+  };
+  view.addEventListener('pointerup', endDrag);
+  view.addEventListener('pointercancel', endDrag);
+  view.addEventListener('dblclick', reset);
+  outBtn.addEventListener('click', () => zoomAt(zoom / 1.25));
+  inBtn.addEventListener('click', () => zoomAt(zoom * 1.25));
+  fitBtn.addEventListener('click', reset);
+  return { reset };
+}
+const pz1 = createPanZoom($('v1'), $('v1Stage'), $('z1Pct'), $('z1Out'), $('z1In'), $('z1Fit'));
+const pz2 = createPanZoom($('v2'), $('v2Stage'), $('zPct'), $('zOut'), $('zIn'), $('zFit'));
+function setViewMode(split) {
+  $('panes').classList.toggle('vector-only', !split);
+  $('vmVector').classList.toggle('on', !split);
+  $('vmSplit').classList.toggle('on', split);
+}
+$('vmVector').addEventListener('click', () => setViewMode(false));
+$('vmSplit').addEventListener('click', () => setViewMode(true));
 
 $('file').addEventListener('change', e => { const f = e.target.files[0]; if (f) load(f, f.name); e.target.value = ''; });
 for (const el of document.querySelectorAll('aside input, aside select')) el.addEventListener('input', later);
@@ -824,13 +947,16 @@ $('save').addEventListener('click', () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 });
 let depth = 0;
-addEventListener('dragenter', e => { e.preventDefault(); depth++; document.body.classList.add('drag'); });
-addEventListener('dragleave', () => { if (--depth <= 0) { depth = 0; document.body.classList.remove('drag'); } });
-addEventListener('dragover', e => e.preventDefault());
-addEventListener('drop', e => {
-  e.preventDefault(); depth = 0; document.body.classList.remove('drag');
-  const f = [...e.dataTransfer.files].find(x => x.type.startsWith('image/')); if (f) load(f, f.name);
-});
+function wireDrop(target) {
+  target.addEventListener('dragenter', e => { e.preventDefault(); if (target === window) { depth++; document.body.classList.add('drag'); } });
+  target.addEventListener('dragleave', () => { if (target === window && --depth <= 0) { depth = 0; document.body.classList.remove('drag'); } });
+  target.addEventListener('dragover', e => e.preventDefault());
+  target.addEventListener('drop', e => {
+    e.preventDefault(); depth = 0; document.body.classList.remove('drag');
+    const f = [...e.dataTransfer.files].find(x => x.type.startsWith('image/')); if (f) load(f, f.name);
+  });
+}
+wireDrop(window);
 addEventListener('paste', e => {
   const f = [...e.clipboardData.files].find(x => x.type.startsWith('image/')); if (f) load(f, 'pasted.png');
 });
@@ -838,11 +964,44 @@ $('lang').addEventListener('click', () => { lang = lang === 'zh' ? 'en' : 'zh'; 
 applyLang();
 show();
 $('toVector').addEventListener('click', () => Studio.send('vector', { kind: 'svg', svg, name }));
+let wantPopped = Studio.canPopOut;
+if (!Studio.canPopOut && $('btnPop')) $('btnPop').style.display = 'none';
+function popOutPanel() {
+  if (!Studio.canPopOut) return;
+  if (toolWin && !toolWin.closed) { toolWin.focus(); return; }
+  const w = window.open('', 'studio-tools', 'width=300,height=820');
+  if (!w) return;
+  toolWin = w;
+  const d = w.document;
+  d.open();
+  d.write(`<!doctype html><html lang="${document.documentElement.lang}"><head><meta charset="utf-8"><title>${t('tools')}</title></head><body class="tp-window"></body></html>`);
+  d.close();
+  document.querySelectorAll('style').forEach(s => d.head.appendChild(s.cloneNode(true)));
+  d.body.appendChild(d.adoptNode(panel));
+  document.body.classList.add('tp-popped');
+  $('btnPop').classList.add('popped');
+  wireDrop(w);
+  w.addEventListener('pagehide', dockPanel);
+}
+function dockPanel() {
+  if (panel.ownerDocument !== document) panelHost.insertBefore(document.adoptNode(panel), panelNext);
+  document.body.classList.remove('tp-popped');
+  $('btnPop').classList.remove('popped');
+  toolWin = null;
+}
+setInterval(() => { if (toolWin && toolWin.closed) { wantPopped = false; dockPanel(); } }, 700);
+$('btnPop').addEventListener('click', () => {
+  if (toolWin && !toolWin.closed) { wantPopped = false; toolWin.close(); dockPanel(); } else { wantPopped = true; popOutPanel(); }
+});
+window.addEventListener('pagehide', () => { if (toolWin && !toolWin.closed) toolWin.close(); });
 window.__studio = {
   receive(p) {
     if (p.kind !== 'raster') return;
     fetch(p.dataUrl).then(r => r.blob()).then(b => load(b, (p.name || 'image') + '.png'));
-  }
+  },
+  onShow() { if (wantPopped && Studio.isModule) popOutPanel(); },
+  onHide() { if (toolWin && !toolWin.closed) { toolWin.close(); dockPanel(); } },
+  panelDoc: () => panel.ownerDocument
 };
 if (Studio.isModule) {
   $('lang').style.display = 'none';

@@ -263,7 +263,7 @@ async function run(win) {
     return { path: !!last, closed: last && / Z$/.test(last.getAttribute('d')), nodesBtn: !T.getElementById('editNodesBtn').disabled };
   })()`);
   check('pen draws a closed freehand path', pen.path && pen.closed && pen.nodesBtn, JSON.stringify(pen));
-  await inFrame(win, 'vector', `(() => { const T = window.__studio.toolDoc(); T.getElementById('drawModeBtn').click(); T.getElementById('editNodesBtn').click(); })()`);
+  await inFrame(win, 'vector', `(() => { const T = window.__studio.toolDoc(); T.getElementById('editNodesBtn').click(); })()`);
   await sleep(200);
   const node = await inFrame(win, 'vector', `(() => { const c = document.querySelector('#editSvg [data-node="0"]'); if (!c) return null; const r = c.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, [...document.querySelectorAll('#editSvg [data-obj-id] path')].pop().getAttribute('d')]; })()`);
   if (node) {
@@ -278,7 +278,8 @@ async function run(win) {
     const T = window.__studio.toolDoc();
     const n = T.getElementById('newPolySides'); n.value = '8'; n.dispatchEvent(new Event('input', { bubbles: true }));
     T.querySelector('[data-add="polygon"]').click();
-    const sides8 = T.getElementById('inpSides').value === '8';
+    const polyEl = [...document.querySelectorAll('#editSvg [data-obj-id] polygon')].pop();
+    const sides8 = !!polyEl && polyEl.getAttribute('points').trim().split(/\s+/).length === 8;
     const noRect = !T.querySelector('[data-add="rect"]') && !T.querySelector('[data-add="diamond"]');
     T.getElementById('toPathBtn').click();
     const sq = document.querySelectorAll('#editSvg rect[data-node]').length;
@@ -307,10 +308,11 @@ async function run(win) {
   const closedLine = await lastD();
   check('pen draws a closed straight-line shape', / Z$/.test(closedLine) && (closedLine.match(/C/g) || []).length === 3, closedLine);
   // An open line, finished with a double-click, then closed with the Close shape action
+  await inFrame(win, 'vector', `window.__studio.toolDoc().getElementById('lineToolBtn').click()`);
   for (const [fx, fy, n] of [[0.6, 0.15, 1], [0.8, 0.2, 1], [0.7, 0.35, 1], [0.7, 0.35, 2]]) await mouseClick(win, ...at(fx, fy), n);
   await inFrame(win, 'vector', `new Promise((r) => { document.getElementById('editWrap').dispatchEvent(new MouseEvent('dblclick', { bubbles: true })); setTimeout(r, 100); })`);
   const openLine = await lastD();
-  const closeBtn = await inFrame(win, 'vector', `(() => { const T = window.__studio.toolDoc(); T.getElementById('lineToolBtn').click(); const off = T.getElementById('closePathBtn').disabled && T.getElementById('propPathWrap').classList.contains('off'); T.getElementById('editNodesBtn').click(); const b = T.getElementById('closePathBtn'); const en = !b.disabled; b.click(); return off && en; })()`);
+  const closeBtn = await inFrame(win, 'vector', `(() => { const T = window.__studio.toolDoc(); const off = T.getElementById('closePathBtn').disabled && T.getElementById('propPathWrap').classList.contains('off'); T.getElementById('editNodesBtn').click(); const b = T.getElementById('closePathBtn'); const en = !b.disabled; b.click(); return off && en; })()`);
   const nowClosed = await lastD();
   check('node menu greyed out until node mode; Close shape closes an open line', !/ Z$/.test(openLine) && closeBtn && / Z$/.test(nowClosed), `${openLine} | ${nowClosed}`);
   // Node mode (still on): clicking on the line adds a node
@@ -327,17 +329,17 @@ async function run(win) {
   await clipboard.write([new ClipboardItem({ [RAW('image/x-inkscape-svg')]: new Blob([inkSvg]) })]);
   const layerCount = () => inFrame(win, 'vector', `window.__studio.toolDoc().querySelectorAll('#layerList .layer-item').length`);
   const n0 = await layerCount();
-  await inFrame(win, 'vector', `window.__studio.toolDoc().getElementById('pasteBtn').click()`);
+  await inFrame(win, 'vector', `window.dispatchEvent(new KeyboardEvent('keydown', { key: 'v', ctrlKey: true, bubbles: true }))`);
   await sleep(500);
   const pastedW = await inFrame(win, 'vector', `window.__studio.toolDoc().getElementById('inpW').value`);
   const n1 = await layerCount();
-  await inFrame(win, 'vector', `window.__studio.toolDoc().getElementById('copyBtn').click()`);
+  await inFrame(win, 'vector', `window.dispatchEvent(new KeyboardEvent('keydown', { key: 'c', ctrlKey: true, bubbles: true }))`);
   await sleep(400);
   // (Electron on Linux reads image/svg+xml back as empty; other programs read it fine, so check Inkscape's copy here.)
   const outItem = (await clipboard.read()).find((it) => it.types.includes(RAW('image/x-inkscape-svg')));
   const copiedOut = outItem ? await (await outItem.getType(RAW('image/x-inkscape-svg'))).text() : '';
   await clipboard.writeText('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle cx="5" cy="5" r="5"/></svg>');
-  await inFrame(win, 'vector', `window.__studio.toolDoc().getElementById('pasteBtn').click()`);
+  await inFrame(win, 'vector', `window.dispatchEvent(new KeyboardEvent('keydown', { key: 'v', ctrlKey: true, bubbles: true }))`);
   await sleep(500);
   const n2 = await layerCount();
   const noCopySvg = await inFrame(win, 'vector', `!document.getElementById('copySvgBtn')`);
@@ -352,7 +354,7 @@ async function run(win) {
     const rows = () => T.querySelectorAll('#layerList .layer-item').length;
     document.querySelector('[data-frot="0"]').click();
     const n0 = rows();
-    T.getElementById('pasteBtn').click();
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'v', ctrlKey: true, bubbles: true }));
     await new Promise((res) => setTimeout(res, 500));
     const n1 = rows();
     const canUngroup = !T.getElementById('ungroupBtn').disabled;

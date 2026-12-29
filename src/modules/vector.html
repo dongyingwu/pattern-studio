@@ -273,7 +273,9 @@
   .layer-swatch {
     width: 16px; height: 16px; border-radius: 4px;
     border: 1px solid rgba(255,255,255,0.2); flex-shrink: 0;
+    background-color: #26272c;
   }
+  .layer-op { font-size: 10px; color: var(--text-muted); font-variant-numeric: tabular-nums; flex-shrink: 0; }
   .layer-name {
     flex: 1; min-width: 0; font-size: 11.5px; color: var(--text);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -333,6 +335,8 @@
   .tp-tool:disabled, .tp-mini:disabled { opacity: .35; cursor: default; background: transparent; }
   .tp-danger:hover { color: #fca5a5; }
   .tp-actions { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; justify-items: center; }
+  .tp-align { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; justify-items: center; }
+  #objOpacityCtrl.off { opacity: .42; }
   .tp-row { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
   .tp-between { justify-content: space-between; }
   .tp-label { font-size: 11.5px; color: var(--text-dim); }
@@ -355,7 +359,8 @@
   .studio-add-k:hover { filter: brightness(1.07); }
   .studio-add-k .plus { font-size: 15px; line-height: 1; }
   .tp-bg { display: flex; align-items: center; gap: 6px; padding-bottom: 8px; border-bottom: 1px dashed var(--border); }
-  .tp-bg input[type=color] { width: 30px; height: 26px; padding: 0; border: 1px solid var(--border-strong); border-radius: 6px; background: none; }
+  .tp-op-chips { display: flex; gap: 3px; }
+  .tp-op-chips .chip { flex: 1; padding: 2px 0; text-align: center; font-size: 10.5px; }
   .tp-pathbox.off { opacity: .42; }
   .tp-pathbox { display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px dashed var(--border-strong); border-radius: 8px; }
   .tp-layers { max-height: 260px; overflow-y: auto; }
@@ -684,12 +689,12 @@
         <button class="tp-sec-h" type="button"><span class="tp-caret">▸</span><span data-i18n="tpColors"></span></button>
         <div class="tp-sec-b">
           <div class="tp-bg">
+            <label class="tp-swatch tp-swatch-sm" id="bgSw"><input type="color" id="bgColorInput" value="#1e2433" data-has-opacity="1" /></label>
             <span class="tp-label tp-grow" data-i18n="bgColor"></span>
-            <input type="color" id="bgColorInput" value="#1e2433" />
             <label class="chip tp-none"><input type="checkbox" id="bgTransChk" checked /><span data-i18n="noneVal"></span></label>
           </div>
           <div class="tp-colorline">
-            <label class="tp-swatch" id="fillSw"><input type="color" id="inpFill" value="#81b29a" data-no-cmyk /></label>
+            <label class="tp-swatch" id="fillSw"><input type="color" id="inpFill" value="#81b29a" data-no-cmyk data-has-opacity="1" /></label>
             <span class="tp-label tp-grow" data-i18n="propFill"></span>
             <label class="chip tp-none"><input type="checkbox" id="inpFillNone" /><span data-i18n="noneVal"></span></label>
           </div>
@@ -706,19 +711,13 @@
             </div>
           </div>
           <div class="tp-colorline">
-            <label class="tp-swatch tp-swatch-ring" id="strokeSw"><input type="color" id="inpStroke" value="#f2cc8f" data-no-cmyk /></label>
+            <label class="tp-swatch tp-swatch-ring" id="strokeSw"><input type="color" id="inpStroke" value="#f2cc8f" data-no-cmyk data-has-opacity="1" /></label>
             <span class="tp-label tp-grow" data-i18n="propStroke"></span>
             <label class="chip tp-none"><input type="checkbox" id="inpStrokeNone" /><span data-i18n="noneVal"></span></label>
           </div>
-          <div class="ctrl-2col">
-            <div class="ctrl">
-              <div class="ctrl-row"><span class="tp-label" data-i18n="propStrokeW"></span><span class="ctrl-val" id="inpStrokeWVal">2</span></div>
-              <input id="inpStrokeW" type="range" min="0" max="20" step="0.5" value="2" />
-            </div>
-            <div class="ctrl">
-              <div class="ctrl-row"><span class="tp-label" data-i18n="propOpacity"></span><span class="ctrl-val" id="inpOpacityVal">100%</span></div>
-              <input id="inpOpacity" type="range" min="5" max="100" step="1" value="100" />
-            </div>
+          <div class="ctrl">
+            <div class="ctrl-row"><span class="tp-label" data-i18n="propStrokeW"></span><span class="ctrl-val" id="inpStrokeWVal">2</span></div>
+            <input id="inpStrokeW" type="range" min="0" max="20" step="0.5" value="2" />
           </div>
           <div class="segmented tp-seg" id="dashSeg">
             <button data-dash="solid" class="active" data-i18n="dashSolid"></button>
@@ -732,23 +731,36 @@
       <section class="tp-sec open" data-sec="arrange">
         <button class="tp-sec-h" type="button"><span class="tp-caret">▸</span><span data-i18n="tpArrange"></span></button>
         <div class="tp-sec-b">
+          <div class="ctrl off" id="objOpacityCtrl">
+            <div class="ctrl-row"><span class="tp-label" data-i18n="propObjOpacity"></span><span class="ctrl-val" id="inpOpacityVal">100%</span></div>
+            <input id="inpOpacity" type="range" min="0" max="100" step="1" value="100" disabled />
+            <div class="tp-op-chips" id="opacityPresets">
+              <button class="chip" type="button" data-op="0" disabled>0%</button>
+              <button class="chip" type="button" data-op="25" disabled>25%</button>
+              <button class="chip" type="button" data-op="50" disabled>50%</button>
+              <button class="chip" type="button" data-op="75" disabled>75%</button>
+              <button class="chip" type="button" data-op="100" disabled>100%</button>
+            </div>
+          </div>
           <div class="tp-actions">
             <button class="tp-mini" type="button" id="tpUndo" data-i18n-title="undoTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button>
             <button class="tp-mini" type="button" id="tpRedo" data-i18n-title="redoTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></svg></button>
-            <button class="tp-mini" type="button" id="dupObjBtn" data-i18n-title="btnDup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M5 15V6a1 1 0 011-1h9"/></svg></button>
             <button class="tp-mini tp-danger" type="button" id="delObjBtn" data-i18n-title="btnDel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button>
             <button class="tp-mini" type="button" id="groupBtn" data-i18n-title="tpGroup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/><path d="M2 2h20v20H2z" stroke-dasharray="2 2"/></svg></button>
             <button class="tp-mini" type="button" id="ungroupBtn" data-i18n-title="tpUngroup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg></button>
             <button class="tp-mini" type="button" id="flipHBtn" data-i18n-title="flipH"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M8 7L3 12l5 5V7zM16 7l5 5-5 5V7z"/></svg></button>
             <button class="tp-mini" type="button" id="flipVBtn" data-i18n-title="flipV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M7 8l5-5 5 5H7zM7 16l5 5 5-5H7z"/></svg></button>
-            <button class="tp-mini" type="button" id="copyBtn" data-i18n-title="copyTip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></button>
-            <button class="tp-mini" type="button" id="pasteBtn" data-i18n-title="pasteTip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V2.5h6V4M9 11h6M9 15h4"/></svg></button>
-            <button class="tp-mini" type="button" id="centerObjBtn" data-i18n-title="centerObj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg></button>
-          </div>
-          <div class="tp-actions">
             <button class="tp-mini" type="button" id="opUnionBtn" data-i18n-title="opUnion"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h10v6h6v10H10v-6H4z" fill="currentColor" fill-opacity=".35"/></svg></button>
             <button class="tp-mini" type="button" id="opSubtractBtn" data-i18n-title="opSubtract"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h10v6h-4v4H4z" fill="currentColor" fill-opacity=".35"/><rect x="10" y="10" width="10" height="10" stroke-dasharray="2 2"/></svg></button>
             <button class="tp-mini" type="button" id="opIntersectBtn" data-i18n-title="opIntersect"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="10" height="10" stroke-dasharray="2 2"/><rect x="10" y="10" width="10" height="10" stroke-dasharray="2 2"/><rect x="10" y="10" width="4" height="4" fill="currentColor"/></svg></button>
+          </div>
+          <div class="tp-align" id="alignBtns">
+            <button class="tp-mini" type="button" id="alignLeftBtn" data-align="left" data-i18n-title="alignLeft"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="4" x2="4" y2="20"/><rect x="7" y="6" width="12" height="5" rx="1"/><rect x="7" y="13" width="8" height="5" rx="1"/></svg></button>
+            <button class="tp-mini" type="button" id="alignCenterHBtn" data-align="centerH" data-i18n-title="alignCenterH"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="3" x2="12" y2="21"/><rect x="5" y="6" width="14" height="5" rx="1"/><rect x="7" y="13" width="10" height="5" rx="1"/></svg></button>
+            <button class="tp-mini" type="button" id="alignRightBtn" data-align="right" data-i18n-title="alignRight"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="20" y1="4" x2="20" y2="20"/><rect x="5" y="6" width="12" height="5" rx="1"/><rect x="9" y="13" width="8" height="5" rx="1"/></svg></button>
+            <button class="tp-mini" type="button" id="alignTopBtn" data-align="top" data-i18n-title="alignTop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="4" x2="20" y2="4"/><rect x="6" y="7" width="5" height="12" rx="1"/><rect x="13" y="7" width="5" height="8" rx="1"/></svg></button>
+            <button class="tp-mini" type="button" id="alignCenterVBtn" data-align="centerV" data-i18n-title="alignCenterV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><rect x="6" y="5" width="5" height="14" rx="1"/><rect x="13" y="7" width="5" height="10" rx="1"/></svg></button>
+            <button class="tp-mini" type="button" id="alignBottomBtn" data-align="bottom" data-i18n-title="alignBottom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="20" x2="20" y2="20"/><rect x="6" y="5" width="5" height="12" rx="1"/><rect x="13" y="9" width="5" height="8" rx="1"/></svg></button>
           </div>
           <div class="tp-hint" data-i18n="tpMultiHint"></div>
           <button class="studio-add-k" type="button" id="toLibBtn" data-i18n-title="toLibTitle"><span class="plus">+</span><span data-i18n="toLib"></span></button>
@@ -769,10 +781,6 @@
             <div class="ctrl">
               <div class="ctrl-row"><span class="tp-label" data-i18n="propRot"></span><span class="ctrl-val" id="inpRotVal">0°</span></div>
               <input id="inpRot" type="range" min="-180" max="180" step="1" value="0" />
-            </div>
-            <div id="propSidesWrap" class="ctrl" style="display:none;">
-              <div class="ctrl-row"><span class="tp-label" data-i18n="propSides"></span><span class="ctrl-val" id="inpSidesVal">6</span></div>
-              <input id="inpSides" type="range" min="3" max="16" step="1" value="6" />
             </div>
             <div id="propInnerWrap" class="ctrl" style="display:none;">
               <div class="ctrl-row"><span class="tp-label" data-i18n="propInner"></span><span class="ctrl-val" id="inpInnerVal">0.45</span></div>
@@ -949,6 +957,12 @@
       flipH: '水平翻转',
       flipV: '垂直翻转',
       centerObj: '居中',
+      alignLeft: '左对齐',
+      alignCenterH: '水平居中',
+      alignRight: '右对齐',
+      alignTop: '顶对齐',
+      alignCenterV: '垂直居中',
+      alignBottom: '底对齐',
       propFill: '填充',
       propFillType: '填充类型', fillSolid: '纯色', fillLinear: '线性渐变', fillRadial: '径向渐变',
       propFill2: '终点色', propGradAngle: '渐变角度',
@@ -965,7 +979,7 @@
       nodeDel: '删除节点',
       gradColor: '色标颜色',
       gradDelStop: '删除色标',
-      gradHint: '点击色带添加色标，拖动色标调整位置；两端是起点色和终点色',
+      gradHint: '点击色带添加色标，拖动调整位置；画布上可拖动控制条与色标调整方向和位置',
       tpLinePen: '钢笔：点击放置节点画直线',
       lineHint: '钢笔：每次点击加一个节点 · 点第一个节点闭合 · 双击或 Enter 结束 · Esc 取消 · 从选中开放路径的端点开始可继续延长',
       pathClose: '闭合形状',
@@ -983,6 +997,7 @@
       noneVal: '无',
       propStrokeW: '线宽',
       propOpacity: '不透明',
+      propObjOpacity: '对象/组不透明',
       propDash: '线型',
       dashSolid: '实线',
       dashDash: '虚线',
@@ -1104,6 +1119,12 @@
       flipH: 'Flip H',
       flipV: 'Flip V',
       centerObj: 'Center',
+      alignLeft: 'Align left',
+      alignCenterH: 'Align center horizontal',
+      alignRight: 'Align right',
+      alignTop: 'Align top',
+      alignCenterV: 'Align center vertical',
+      alignBottom: 'Align bottom',
       propFill: 'Fill',
       propFillType: 'Fill type', fillSolid: 'Solid', fillLinear: 'Linear', fillRadial: 'Radial',
       propFill2: 'End', propGradAngle: 'Gradient angle',
@@ -1120,7 +1141,7 @@
       nodeDel: 'Delete node',
       gradColor: 'Stop colour',
       gradDelStop: 'Delete stop',
-      gradHint: 'Click the bar to add a stop, drag stops to move them; the ends are the start and end colours',
+      gradHint: 'Click the bar to add a stop, drag stops to move them; drag the bar on the object to adjust direction and stops',
       tpLinePen: 'Pen: click to place nodes (straight lines)',
       lineHint: 'Pen: each click adds a node · click the first node to close · double-click or Enter to finish · Esc to cancel · start on an end of a selected open path to extend it',
       pathClose: 'Close shape',
@@ -1138,6 +1159,7 @@
       noneVal: 'None',
       propStrokeW: 'Width',
       propOpacity: 'Opacity',
+      propObjOpacity: 'Object / Group Opacity',
       propDash: 'Dash',
       dashSolid: 'Solid',
       dashDash: 'Dash',
@@ -1204,6 +1226,7 @@
     apex: 0,
     tiling: 'grid',       // square/rect: grid|brick|halfdrop|mirror; rhombus/rhomboid: grid|mirror; hex: grid|mirror; tri: kaleidoscope|rotate|mirror
     bgColor: '#1e2433',
+    bgOpacity: 100,
     bgTransparent: true,
     showGuide: true,
     showGhost: true,
@@ -1220,7 +1243,10 @@
     nodeSel: null,        // index of the selected path node
     lineMode: false,      // straight-line pen tool active
     curFill: null,        // colours for the next new shape when nothing is selected
+    curFillOpacity: 100,
     curStroke: null,
+    curStrokeOpacity: 100,
+    gradStopSel: 0,
     // View cameras
     viewMode: 'source',   // 'source' (edit canvas) or 'pattern' (tiled preview)
     prevZoom: 1,
@@ -1253,6 +1279,31 @@
   const mod = (a, b) => { const m = a % b; return m < 0 ? m + b : m; };
   const gcd = (a, b) => { a = Math.abs(Math.round(a)); b = Math.abs(Math.round(b)); while (b) { [a, b] = [b, a % b]; } return a || 1; };
   const fmt = (n) => (Math.round(n * 100) / 100).toString();
+  const objOp = (o) => (o && o.opacity != null && !isNaN(o.opacity) ? clamp(o.opacity, 0, 100) : 100);
+  const CHK_CSS = 'repeating-conic-gradient(#555 0 25%,#26272c 0 50%) 0 0/8px 8px';
+  const swatchBg = (hex, opPct = 100) => {
+    const op = clamp(opPct, 0, 100) / 100;
+    if (op >= 0.999) return hex;
+    const c = StudioGradient.cssColor(hex, op);
+    return `linear-gradient(${c},${c}),${CHK_CSS}`;
+  };
+  function worldToObjRotLocal(o, wx, wy) {
+    const r = -(o.rot || 0) * DEG;
+    const dx = wx - o.x, dy = wy - o.y;
+    return [dx * Math.cos(r) - dy * Math.sin(r), dx * Math.sin(r) + dy * Math.cos(r)];
+  }
+  function gradLocalEndpoints(o) {
+    const g = StudioGradient.lineOf(o);
+    const sx = o.flipH ? -1 : 1, sy = o.flipV ? -1 : 1;
+    const w = Math.max(1, o.w), h = Math.max(1, o.h);
+    const p1 = [(g.x1 - 0.5) * w * sx, (g.y1 - 0.5) * h * sy];
+    const p2 = [(g.x2 - 0.5) * w * sx, (g.y2 - 0.5) * h * sy];
+    return { g, p1, p2, sx, sy, w, h };
+  }
+  function localToGradUV(o, lx, ly) {
+    const sx = o.flipH ? -1 : 1, sy = o.flipV ? -1 : 1;
+    return [0.5 + (lx * sx) / Math.max(1, o.w), 0.5 + (ly * sy) / Math.max(1, o.h)];
+  }
 
   function bestFraction(val, maxQ = 4) {
     if (Math.abs(val) < 0.04) return { p: 0, q: 1 };
@@ -1446,16 +1497,23 @@
   function styleAttrs(o) {
     const attrs = [];
     attrs.push(`fill="${o.fillNone ? 'none' : StudioGradient.fillValue(o)}"`);
+    if (!o.fillNone && !StudioGradient.isGrad(o) && o.fillOpacity != null && o.fillOpacity < 100) {
+      attrs.push(`fill-opacity="${fmt(clamp(o.fillOpacity, 0, 100) / 100)}"`);
+    }
     if (!o.strokeNone && o.strokeW > 0) {
       attrs.push(`stroke="${o.stroke}"`);
       attrs.push(`stroke-width="${fmt(o.strokeW)}"`);
+      if (o.strokeOpacity != null && o.strokeOpacity < 100) {
+        attrs.push(`stroke-opacity="${fmt(clamp(o.strokeOpacity, 0, 100) / 100)}"`);
+      }
       attrs.push('stroke-linecap="round" stroke-linejoin="round"');
       if (o.dash === 'dash') attrs.push(`stroke-dasharray="${fmt(o.strokeW * 3)} ${fmt(o.strokeW * 2.2)}"`);
       else if (o.dash === 'dot') attrs.push(`stroke-dasharray="0.1 ${fmt(o.strokeW * 2.4)}"`);
     } else {
       attrs.push('stroke="none"');
     }
-    if (o.opacity < 100) attrs.push(`opacity="${fmt(o.opacity / 100)}"`);
+    const op = objOp(o);
+    if (op < 100) attrs.push(`opacity="${fmt(op / 100)}"`);
     if (o.fillRule === 'evenodd') attrs.push('fill-rule="evenodd"');
     return attrs.join(' ');
   }
@@ -1500,7 +1558,8 @@
       return `<path d="${o.pts ? pathD(o) : o.d}" ${st}/>`;
     }
     if (o.type === 'group') {
-      const op = o.opacity < 100 ? ` opacity="${fmt(o.opacity / 100)}"` : '';
+      const opv = objOp(o);
+      const op = opv < 100 ? ` opacity="${fmt(opv / 100)}"` : '';
       return `<g transform="scale(${fmt(o.w / (o.bw || o.w))} ${fmt(o.h / (o.bh || o.h))})"${op}>${o.children.map((c) => buildObjectMarkup(c, false)).join('')}</g>`;
     }
     if (o.type === 'svg') {
@@ -1508,7 +1567,8 @@
       const vb = o.vb || { x: 0, y: 0, w: 100, h: 100 };
       const sx = o.w / Math.max(1, vb.w);
       const sy = o.h / Math.max(1, vb.h);
-      const op = o.opacity < 100 ? ` opacity="${fmt(o.opacity / 100)}"` : '';
+      const opv = objOp(o);
+      const op = opv < 100 ? ` opacity="${fmt(opv / 100)}"` : '';
       return `<g transform="scale(${fmt(sx)} ${fmt(sy)}) translate(${fmt(-vb.x - vb.w / 2)} ${fmt(-vb.y - vb.h / 2)})"${op}>${o.svgInner}</g>`;
     }
     return '';
@@ -1710,7 +1770,8 @@
     const instances = getLatticeInstances(geom, W, H, margin);
     let body = '';
     if (!state.bgTransparent) {
-      body += `<rect x="0" y="0" width="${fmt(W)}" height="${fmt(H)}" fill="${state.bgColor}"/>`;
+      const bgOp = (state.bgOpacity ?? 100) < 100 ? ` fill-opacity="${fmt(clamp(state.bgOpacity, 0, 100) / 100)}"` : '';
+      body += `<rect x="0" y="0" width="${fmt(W)}" height="${fmt(H)}" fill="${state.bgColor}"${bgOp}/>`;
     }
     body += instances.map((inst) => `<g transform="${inst.tf}"><use href="#${motifId}" xlink:href="#${motifId}"/></g>`).join('');
 
@@ -1828,7 +1889,7 @@
             else if (fb) tf += ` matrix(1 0 ${fmt(k)} -1 0 0)`;
           }
           if (!state.bgTransparent) {
-            ghostFrames += `<path transform="${tf}" d="${frameD}" fill="${state.bgColor}" opacity="0.28"/>`;
+            ghostFrames += `<path transform="${tf}" d="${frameD}" fill="${state.bgColor}" opacity="${fmt(0.28 * clamp(state.bgOpacity ?? 100, 0, 100) / 100)}"/>`;
           }
           if (state.showGuide) {
             ghostFrames += `<path transform="${tf}" d="${frameD}" fill="none" stroke="#6366f1" stroke-width="${fmt(1 / z)}" stroke-dasharray="${fmt(4 / z)} ${fmt(4 / z)}" opacity="0.38"/>`;
@@ -1854,7 +1915,8 @@
     }
 
     // Primary frame fill (moves independently with fx, fy)
-    frameGroup += `<path d="${frameD}" fill="${bgFill}"/>`;
+    const primBgOp = !state.bgTransparent && (state.bgOpacity ?? 100) < 100 ? ` fill-opacity="${fmt(clamp(state.bgOpacity, 0, 100) / 100)}"` : '';
+    frameGroup += `<path d="${frameD}" fill="${bgFill}"${primBgOp}/>`;
 
     let scene = `<g transform="translate(${fmt(fx)} ${fmt(fy)}) rotate(${fmt(fr)})">${frameGroup}</g>`;
 
@@ -1866,7 +1928,9 @@
 
     // Update frame clip path in world space
     defs = `<clipPath id="ed-frame-clip"><path transform="translate(${fmt(fx)} ${fmt(fy)}) rotate(${fmt(fr)})" d="${frameD}"/></clipPath>` +
-           `<g id="ed-raw-objs"><g${shiftAttr}>${rawObjs}</g></g>`;
+           `<clipPath id="ed-unit-clip"><path d="${frameD}"/></clipPath>` +
+           `<pattern id="ed-chk" width="${fmt(6 / z)}" height="${fmt(6 / z)}" patternUnits="userSpaceOnUse"><rect width="${fmt(6 / z)}" height="${fmt(6 / z)}" fill="#26272c"/><rect width="${fmt(3 / z)}" height="${fmt(3 / z)}" fill="#666"/><rect x="${fmt(3 / z)}" y="${fmt(3 / z)}" width="${fmt(3 / z)}" height="${fmt(3 / z)}" fill="#666"/></pattern>` +
+           `<g id="ed-raw-objs"${state.clipToCell ? ' clip-path="url(#ed-unit-clip)"' : ''}><g${shiftAttr}>${rawObjs}</g></g>`;
 
     // Guide frame overlay (border is always directly draggable via wide transparent hit stroke!)
     if (state.showGuide || state.moveFrameMode) {
@@ -1947,6 +2011,79 @@
         scene += `<rect x="${fmt(cx - hs / 2)}" y="${fmt(cy - hs / 2)}" width="${fmt(hs)}" height="${fmt(hs)}" rx="${fmt(1.5 / z)}" fill="#ffffff" stroke="#6366f1" stroke-width="${fmt(1.6 / z)}" data-handle="resize-${cid}" style="cursor:nwse-resize;"/>`;
       }
       scene += `</g>`;
+
+      // Interactive on-object gradient sliding bar (direction, extent, and stops)
+      if (!sel.fillNone && !state.lineMode && !state.moveFrameMode && StudioGradient.isGrad(sel)) {
+        const { g, p1, p2, w, h } = gradLocalEndpoints(sel);
+        const stops = StudioGradient.stopsOf(sel);
+        const lastIdx = stops.length - 1;
+        const activeStop = clamp(state.gradStopSel || 0, 0, lastIdx);
+        const swLine = 1.8 / z;
+        const rEnd = 7 / z;
+        const rStop = 5.5 / z;
+        scene += `<g transform="translate(${fmt(sel.x)} ${fmt(sel.y)}) rotate(${fmt(sel.rot || 0)})" data-grad-overlay="1">`;
+        if (sel.fillType === 'radial') {
+          const radU = Math.max(0.01, Math.hypot(g.x2 - g.x1, g.y2 - g.y1));
+          scene += `<ellipse cx="${fmt(p1[0])}" cy="${fmt(p1[1])}" rx="${fmt(radU * w)}" ry="${fmt(radU * h)}" fill="none" stroke="#22d3ee" stroke-width="${fmt(1 / z)}" stroke-dasharray="${fmt(3 / z)} ${fmt(3 / z)}" opacity="0.6" pointer-events="none"/>`;
+        }
+        scene += `<line x1="${fmt(p1[0])}" y1="${fmt(p1[1])}" x2="${fmt(p2[0])}" y2="${fmt(p2[1])}" stroke="#0f1116" stroke-width="${fmt(swLine + 2 / z)}" stroke-linecap="round" opacity="0.85" pointer-events="none"/>`;
+        scene += `<line x1="${fmt(p1[0])}" y1="${fmt(p1[1])}" x2="${fmt(p2[0])}" y2="${fmt(p2[1])}" stroke="#22d3ee" stroke-width="${fmt(swLine)}" stroke-linecap="round" pointer-events="none"/>`;
+        if (!sel.locked) {
+          scene += `<line x1="${fmt(p1[0])}" y1="${fmt(p1[1])}" x2="${fmt(p2[0])}" y2="${fmt(p2[1])}" stroke="transparent" stroke-width="${fmt(12 / z)}" stroke-linecap="round" data-grad-bar="1" style="cursor:copy;"/>`;
+        }
+        // Inner stop handles (positioned along bar at p1 -> p2)
+        for (let i = 1; i < lastIdx; i++) {
+          const st = stops[i];
+          const px = p1[0] + (p2[0] - p1[0]) * st.offset;
+          const py = p1[1] + (p2[1] - p1[1]) * st.offset;
+          const op = StudioGradient.stopOpacity(st);
+          const ring = i === activeStop ? '#facc15' : '#22d3ee';
+          const cur = sel.locked ? 'not-allowed' : 'pointer';
+          scene += `<circle cx="${fmt(px)}" cy="${fmt(py)}" r="${fmt(rStop)}" fill="url(#ed-chk)" pointer-events="none"/>`;
+          scene += `<circle cx="${fmt(px)}" cy="${fmt(py)}" r="${fmt(rStop)}" fill="${st.color}" fill-opacity="${fmt(op)}" stroke="#0f1116" stroke-width="${fmt(2.8 / z)}" pointer-events="none"/>`;
+          scene += `<circle cx="${fmt(px)}" cy="${fmt(py)}" r="${fmt(rStop)}" fill="transparent" stroke="${ring}" stroke-width="${fmt((i === activeStop ? 2.1 : 1.5) / z)}" data-grad-stop="${i}" style="cursor:${cur};"/>`;
+        }
+        // Start & End handles (move endpoints / adjust direction & extent)
+        const ends = [
+          { which: 'start', p: p1, st: stops[0], idx: 0 },
+          { which: 'end', p: p2, st: stops[lastIdx], idx: lastIdx }
+        ];
+        for (const en of ends) {
+          const op = StudioGradient.stopOpacity(en.st);
+          const ring = en.idx === activeStop ? '#facc15' : '#ffffff';
+          const cur = sel.locked ? 'not-allowed' : 'grab';
+          if (en.which === 'start' && sel.fillType === 'radial') {
+            scene += `<circle cx="${fmt(en.p[0])}" cy="${fmt(en.p[1])}" r="${fmt(rEnd)}" fill="url(#ed-chk)" pointer-events="none"/>`;
+            scene += `<circle cx="${fmt(en.p[0])}" cy="${fmt(en.p[1])}" r="${fmt(rEnd)}" fill="${en.st.color}" fill-opacity="${fmt(op)}" stroke="#0f1116" stroke-width="${fmt(3 / z)}" pointer-events="none"/>`;
+            scene += `<circle cx="${fmt(en.p[0])}" cy="${fmt(en.p[1])}" r="${fmt(rEnd)}" fill="transparent" stroke="${ring}" stroke-width="${fmt(2 / z)}" data-grad-end="${en.which}" style="cursor:${cur};"/>`;
+          } else {
+            scene += `<rect x="${fmt(en.p[0] - rEnd * 0.85)}" y="${fmt(en.p[1] - rEnd * 0.85)}" width="${fmt(rEnd * 1.7)}" height="${fmt(rEnd * 1.7)}" rx="${fmt(2 / z)}" fill="url(#ed-chk)" pointer-events="none"/>`;
+            scene += `<rect x="${fmt(en.p[0] - rEnd * 0.85)}" y="${fmt(en.p[1] - rEnd * 0.85)}" width="${fmt(rEnd * 1.7)}" height="${fmt(rEnd * 1.7)}" rx="${fmt(2 / z)}" fill="${en.st.color}" fill-opacity="${fmt(op)}" stroke="#0f1116" stroke-width="${fmt(3 / z)}" pointer-events="none"/>`;
+            scene += `<rect x="${fmt(en.p[0] - rEnd * 0.85)}" y="${fmt(en.p[1] - rEnd * 0.85)}" width="${fmt(rEnd * 1.7)}" height="${fmt(rEnd * 1.7)}" rx="${fmt(2 / z)}" fill="transparent" stroke="${ring}" stroke-width="${fmt(2 / z)}" data-grad-end="${en.which}" style="cursor:${cur};"/>`;
+          }
+        }
+        // Subtle live readout pill while dragging a gradient stop or endpoint
+        if (drag && (drag.mode === 'grad-stop' || drag.mode === 'grad-end') && drag.obj && drag.obj.id === sel.id) {
+          let label = '', lx = p2[0], ly = p2[1];
+          if (drag.mode === 'grad-stop' && drag.stopObj) {
+            const tPos = drag.stopObj.offset;
+            lx = p1[0] + (p2[0] - p1[0]) * tPos;
+            ly = p1[1] + (p2[1] - p1[1]) * tPos;
+            label = `${Math.round(tPos * 100)}%`;
+          } else {
+            const ang = Math.round((Math.atan2(g.y2 - g.y1, g.x2 - g.x1) / DEG + 360) % 360);
+            lx = drag.which === 'start' ? p1[0] : p2[0];
+            ly = drag.which === 'start' ? p1[1] : p2[1];
+            label = sel.fillType === 'radial'
+              ? `r ${Math.round(Math.hypot(g.x2 - g.x1, g.y2 - g.y1) * 100)}%`
+              : `${ang}°`;
+          }
+          const by = ly - 18 / z;
+          const bw = 44 / z, bh = 16 / z;
+          scene += `<g pointer-events="none"><rect x="${fmt(lx - bw / 2)}" y="${fmt(by - bh / 2)}" width="${fmt(bw)}" height="${fmt(bh)}" rx="${fmt(4 / z)}" fill="rgba(15,17,22,0.88)" stroke="#22d3ee" stroke-width="${fmt(1 / z)}"/><text x="${fmt(lx)}" y="${fmt(by + 3.5 / z)}" text-anchor="middle" font-size="${fmt(9.5 / z)}" fill="#e9e7e2" font-family="system-ui,sans-serif">${label}</text></g>`;
+        }
+        scene += `</g>`;
+      }
     }
 
     // Straight-line pen preview
@@ -2013,41 +2150,72 @@
     const r = -(state.frameRot || 0) * DEG, dx = wx - state.frameX, dy = wy - state.frameY;
     return [dx * Math.cos(r) - dy * Math.sin(r), dx * Math.sin(r) + dy * Math.cos(r)];
   }
-  function applyFrameHandle(id, lx, ly) {
+  function applyFrameHandle(id, wx, wy) {
+    const [lx, ly] = worldToFrameLocal(wx, wy);
     const range = (el) => [parseFloat($(el).min), parseFloat($(el).max)];
     const [smin, smax] = range('sizeSlider'), [amin, amax] = range('aspectSlider'), [gmin, gmax] = range('angleSlider');
     const size = (v) => clamp(Math.round(v / 2) * 2, smin, smax);
-    if (id === 'size-br' || id === 'size-tl') {
-      if (state.shape === 'square') state.size = size(Math.max(Math.abs(lx), Math.abs(ly)) * 2);
+    const geom = getShapeGeom();
+    if (id === 'size-tl') {
+      let maxX = -Infinity, maxY = -Infinity;
+      for (const [x, y] of geom.poly) { if (x > maxX) maxX = x; if (y > maxY) maxY = y; }
+      const rad = (state.frameRot || 0) * DEG, c = Math.cos(rad), s = Math.sin(rad);
+      const brX = state.frameX + maxX * c - maxY * s, brY = state.frameY + maxX * s + maxY * c;
+      const dx = (brX - wx) * c + (brY - wy) * s, dy = -(brX - wx) * s + (brY - wy) * c;
+      if (state.shape === 'square') state.size = size(Math.max(24, dx, dy));
       else {
-        const w = size(Math.abs(lx) * 2), h = Math.max(24, Math.abs(ly) * 2);
+        const w = size(Math.max(24, dx)), h = Math.max(24, dy);
         state.size = w;
         state.aspect = clamp(w / h, amin, amax);
       }
-    } else if (id === 'width') {
-      const curH = state.size / state.aspect, w = size(Math.abs(lx) * 2);
-      state.size = w;
-      state.aspect = clamp(w / curH, amin, amax);
-    } else if (id === 'height') {
-      state.aspect = clamp(state.size / Math.max(24, Math.abs(ly) * 2), amin, amax);
-    } else if (id === 'rhom-e') {
-      const curH = 2 * state.size * Math.sin(state.angle * DEG / 2), w = Math.max(24, Math.abs(lx) * 2);
-      state.size = size(Math.hypot(w / 2, curH / 2));
-      state.angle = clamp(Math.round(2 * Math.atan2(curH, w) / DEG), gmin, gmax);
-    } else if (id === 'rhom-n' || id === 'rhom-s') {
-      const curW = 2 * state.size * Math.cos(state.angle * DEG / 2), h = Math.max(24, Math.abs(ly) * 2);
-      state.size = size(Math.hypot(curW / 2, h / 2));
-      state.angle = clamp(Math.round(2 * Math.atan2(h, curW) / DEG), gmin, gmax);
-    } else if (id === 'skew') {
-      if (state.shape === 'triangle') state.apex = clamp(lx / Math.max(24, state.size * 0.85), -0.5, 0.5);
-      else state.skew = clamp((lx * 2) / Math.max(24, state.size), -0.5, 0.5);
-    } else if (id === 'hex-r' || id === 'hex-r2') {
-      state.size = size(Math.hypot(lx, ly) / 0.62); // vector hexagon radius = size x 0.62
-    } else if (id === 'tri-c') {
-      state.size = size((Math.abs(lx) * 2) / 0.85); // vector triangle side = size x 0.85
-    } else if (id === 'tri-a') {
-      const hTri = state.tiling === 'mirror' ? Math.abs(ly) * 2 : Math.abs(ly) * 1.5;
-      state.aspect = clamp(hTri / Math.max(16, state.size * 0.85 * SQRT3 / 2), 0.5, 2.0);
+      const ng = getShapeGeom();
+      let nMaxX = -Infinity, nMaxY = -Infinity;
+      for (const [x, y] of ng.poly) { if (x > nMaxX) nMaxX = x; if (y > nMaxY) nMaxY = y; }
+      state.frameX = brX - (nMaxX * c - nMaxY * s);
+      state.frameY = brY - (nMaxX * s + nMaxY * c);
+    } else {
+      withTopLeftPinned(() => {
+        const [ox, oy] = frameTopLeftOffset(geom);
+        const tlX = state.frameX + ox, tlY = state.frameY + oy;
+        const rad = (state.frameRot || 0) * DEG, c = Math.cos(rad), s = Math.sin(rad);
+        const dx = (wx - tlX) * c + (wy - tlY) * s, dy = -(wx - tlX) * s + (wy - tlY) * c;
+        if (id === 'size-br') {
+          if (state.shape === 'square') state.size = size(Math.max(24, dx, dy));
+          else {
+            const w = size(Math.max(24, dx)), h = Math.max(24, dy);
+            state.size = w;
+            state.aspect = clamp(w / h, amin, amax);
+          }
+        } else if (id === 'width') {
+          const curH = state.size / state.aspect, w = size(Math.max(24, dx));
+          state.size = w;
+          state.aspect = clamp(w / curH, amin, amax);
+        } else if (id === 'height') {
+          state.aspect = clamp(state.size / Math.max(24, dy), amin, amax);
+        } else if (id === 'rhom-e') {
+          const curH = 2 * state.size * Math.sin(state.angle * DEG / 2), w = Math.max(24, dx);
+          state.size = size(Math.hypot(w / 2, curH / 2));
+          state.angle = clamp(Math.round(2 * Math.atan2(curH, w) / DEG), gmin, gmax);
+        } else if (id === 'rhom-n') {
+          const curW = 2 * state.size * Math.cos(state.angle * DEG / 2), h = Math.max(24, Math.abs(ly) * 2);
+          state.size = size(Math.hypot(curW / 2, h / 2));
+          state.angle = clamp(Math.round(2 * Math.atan2(h, curW) / DEG), gmin, gmax);
+        } else if (id === 'rhom-s') {
+          const curW = 2 * state.size * Math.cos(state.angle * DEG / 2), h = Math.max(24, dy);
+          state.size = size(Math.hypot(curW / 2, h / 2));
+          state.angle = clamp(Math.round(2 * Math.atan2(h, curW) / DEG), gmin, gmax);
+        } else if (id === 'skew') {
+          if (state.shape === 'triangle') state.apex = clamp(lx / Math.max(24, state.size * 0.85), -0.5, 0.5);
+          else state.skew = clamp((lx * 2) / Math.max(24, state.size), -0.5, 0.5);
+        } else if (id === 'hex-r' || id === 'hex-r2') {
+          state.size = size(Math.hypot(lx, ly) / 0.62);
+        } else if (id === 'tri-c') {
+          state.size = size(Math.max(24, dx) / 0.85);
+        } else if (id === 'tri-a') {
+          const hTri = state.tiling === 'mirror' ? Math.abs(ly) * 2 : Math.abs(ly) * 1.5;
+          state.aspect = clamp(hTri / Math.max(16, state.size * 0.85 * SQRT3 / 2), 0.5, 2.0);
+        }
+      });
     }
     syncFrameUI();
     renderAll();
@@ -2165,6 +2333,71 @@
       }
     }
 
+    // Interactive on-object gradient handles (start/end direction & extent, stops, click bar to add stop)
+    const gradEndEl = e.target.closest('[data-grad-end]');
+    if (gradEndEl && state.selectedId) {
+      const obj = selected();
+      if (obj && StudioGradient.isGrad(obj)) {
+        const stops = StudioGradient.stopsOf(obj);
+        state.gradStopSel = gradEndEl.dataset.gradEnd === 'start' ? 0 : stops.length - 1;
+        gradEditor.select(state.gradStopSel);
+        if (!obj.locked) {
+          snapshotUndo();
+          if (!obj.gradLine) obj.gradLine = StudioGradient.lineOf(obj);
+          drag = { mode: 'grad-end', obj, which: gradEndEl.dataset.gradEnd };
+        }
+        renderEditCanvas();
+        return;
+      }
+    }
+    const gradStopEl = e.target.closest('[data-grad-stop]');
+    if (gradStopEl && state.selectedId) {
+      const obj = selected();
+      if (obj && StudioGradient.isGrad(obj)) {
+        const idx = parseInt(gradStopEl.dataset.gradStop, 10);
+        const stops = StudioGradient.stopsOf(obj).map((s) => ({ ...s }));
+        if (!obj.locked) {
+          snapshotUndo();
+          obj.stops = stops;
+          state.gradStopSel = idx;
+          drag = { mode: 'grad-stop', obj, stopObj: obj.stops[idx] };
+        } else {
+          state.gradStopSel = idx;
+        }
+        gradEditor.set(stops, state.gradStopSel);
+        renderEditCanvas();
+        return;
+      }
+    }
+    const gradBarEl = e.target.closest('[data-grad-bar]');
+    if (gradBarEl && state.selectedId) {
+      const obj = selected();
+      if (obj && StudioGradient.isGrad(obj) && !obj.locked) {
+        snapshotUndo();
+        const { p1, p2 } = gradLocalEndpoints(obj);
+        const [lx, ly] = worldToObjRotLocal(obj, wx, wy);
+        const dx = p2[0] - p1[0], dy = p2[1] - p1[1];
+        const len2 = dx * dx + dy * dy;
+        const tPos = len2 > 1e-4 ? clamp(((lx - p1[0]) * dx + (ly - p1[1]) * dy) / len2, 0.01, 0.99) : 0.5;
+        const stops = StudioGradient.stopsOf(obj).map((s) => ({ ...s }));
+        const newStop = { offset: Math.round(tPos * 1000) / 1000, color: StudioGradient.colorAt(stops, tPos) };
+        const opAt = StudioGradient.opacityAt(stops, tPos);
+        if (opAt < 1) newStop.opacity = opAt;
+        stops.push(newStop);
+        stops.sort((a, b) => a.offset - b.offset);
+        obj.stops = stops;
+        obj.fill = stops[0].color;
+        obj.fill2 = stops[stops.length - 1].color;
+        state.gradStopSel = stops.indexOf(newStop);
+        drag = { mode: 'grad-stop', obj, stopObj: newStop };
+        gradEditing = true;
+        gradEditor.set(stops, state.gradStopSel);
+        renderAll();
+        gradEditing = false;
+        return;
+      }
+    }
+
     // Check resize / rotate handle hit
     const handleEl = e.target.closest('[data-handle]');
     if (handleEl && state.selectedId) {
@@ -2233,7 +2466,7 @@
       return;
     }
     if (drag.mode === 'frame-handle') {
-      applyFrameHandle(drag.id, ...worldToFrameLocal(wx, wy));
+      applyFrameHandle(drag.id, wx, wy);
       return;
     }
     if (drag.mode === 'frame-rot') {
@@ -2247,6 +2480,52 @@
       state.frameX = Math.round(drag.fx + (wx - drag.startWx));
       state.frameY = Math.round(drag.fy + (wy - drag.startWy));
       renderEditCanvas();
+      return;
+    }
+    if (drag.mode === 'grad-end') {
+      const o = drag.obj;
+      const [lx, ly] = worldToObjRotLocal(o, wx, wy);
+      const { g, p1, p2 } = gradLocalEndpoints(o);
+      let [u, v] = localToGradUV(o, lx, ly);
+      if (e.shiftKey) {
+        const anchor = drag.which === 'start' ? p2 : p1;
+        const d = Math.hypot(lx - anchor[0], ly - anchor[1]);
+        const ang = Math.round(Math.atan2(ly - anchor[1], lx - anchor[0]) / (15 * DEG)) * (15 * DEG);
+        [u, v] = localToGradUV(o, anchor[0] + Math.cos(ang) * d, anchor[1] + Math.sin(ang) * d);
+      }
+      const next = { ...g };
+      if (drag.which === 'start') { next.x1 = u; next.y1 = v; }
+      else { next.x2 = u; next.y2 = v; }
+      if (o.fillType === 'radial' && Math.hypot(next.x2 - next.x1, next.y2 - next.y1) < 0.03) {
+        const ang = Math.atan2(next.y2 - next.y1, next.x2 - next.x1);
+        next.x2 = next.x1 + 0.03 * Math.cos(ang);
+        next.y2 = next.y1 + 0.03 * Math.sin(ang);
+      }
+      o.gradLine = next;
+      o.gradAngle = Math.round(((Math.atan2(next.y2 - next.y1, next.x2 - next.x1) / DEG) + 360) % 360);
+      $('inpGradAngle').value = String(o.gradAngle);
+      $('inpGradAngleVal').textContent = `${o.gradAngle}°`;
+      renderEditCanvas();
+      syncToolPanel();
+      return;
+    }
+    if (drag.mode === 'grad-stop') {
+      const o = drag.obj;
+      const { p1, p2 } = gradLocalEndpoints(o);
+      const [lx, ly] = worldToObjRotLocal(o, wx, wy);
+      const dx = p2[0] - p1[0], dy = p2[1] - p1[1];
+      const len2 = dx * dx + dy * dy;
+      const tPos = len2 > 1e-4 ? clamp(((lx - p1[0]) * dx + (ly - p1[1]) * dy) / len2, 0.001, 0.999) : 0.5;
+      drag.stopObj.offset = Math.round(tPos * 1000) / 1000;
+      o.stops.sort((a, b) => a.offset - b.offset);
+      o.fill = o.stops[0].color;
+      o.fill2 = o.stops[o.stops.length - 1].color;
+      state.gradStopSel = o.stops.indexOf(drag.stopObj);
+      gradEditing = true;
+      gradEditor.set(o.stops, state.gradStopSel);
+      renderEditCanvas();
+      syncToolPanel();
+      gradEditing = false;
       return;
     }
     if (drag.mode === 'node') {
@@ -2293,6 +2572,7 @@
   });
 
   function finishEditDrag() {
+    if (drag && (drag.mode === 'grad-stop' || drag.mode === 'grad-end')) { drag = null; renderAll(); return; }
     if (drag && drag.mode === 'node') { normalizePath(drag.obj); drag = null; renderAll(); return; }
     if (drag && drag.mode === 'draw' && activeDrawPts && activeDrawPts.length > 2) {
       const pts = simplifyDrawPoints(activeDrawPts);
@@ -2312,14 +2592,20 @@
       const obj = {
         id: nextId++, type: 'path',
         x: cx, y: cy, w, h, bw: w, bh: h,
-        rot: 0, fill: state.curFill || '#81b29a', fillNone: !closed,
-        stroke: state.curStroke || '#f2cc8f', strokeNone: false, strokeW: 3.5,
+        rot: 0, fill: state.curFill || '#81b29a', fillOpacity: state.curFillOpacity ?? 100, fillNone: !closed,
+        stroke: state.curStroke || '#f2cc8f', strokeOpacity: state.curStrokeOpacity ?? 100, strokeNone: false, strokeW: 3.5,
         dash: 'solid', opacity: 100, pts: rel, closed, smooth: true
       };
       state.objects.push(obj);
       state.selectedId = obj.id;
       activeDrawPts = null;
       drag = null;
+      if (state.drawMode) {
+        state.drawMode = false;
+        $('drawModeBtn').classList.remove('active');
+        $('editHintPill').textContent = t('editHint');
+        editWrap.style.cursor = 'default';
+      }
       renderAll();
       return;
     }
@@ -2394,8 +2680,8 @@
       id: nextId++, type,
       x: Math.round(state.frameX + jitter()), y: Math.round(state.frameY + jitter()),
       w: 56, h: 56, rot: 0,
-      fill: col, fillNone: false,
-      stroke: '#f8fafc', strokeNone: true, strokeW: 2,
+      fill: col, fillOpacity: state.curFillOpacity ?? 100, fillNone: false,
+      stroke: '#f8fafc', strokeOpacity: state.curStrokeOpacity ?? 100, strokeNone: true, strokeW: 2,
       dash: 'solid', opacity: 100
     };
     if (state.curStroke) { base.stroke = state.curStroke; base.strokeNone = false; }
@@ -2503,10 +2789,17 @@
       const o = state.objects[i];
       const row = document.createElement('div');
       row.className = 'layer-item' + (o.id === state.selectedId ? ' active' : '') + (state.multi.includes(o.id) && o.id !== state.selectedId ? ' multi' : '') + (o.hidden ? ' hidden-item' : '');
-      const swColor = !o.fillNone ? o.fill : (!o.strokeNone ? o.stroke : '#64748b');
+      const swBg = !o.fillNone
+        ? (StudioGradient.isGrad(o)
+          ? `linear-gradient(90deg, ${StudioGradient.stopsOf(o).map((s) => `${StudioGradient.cssColor(s.color, StudioGradient.stopOpacity(s))} ${Math.round(s.offset * 100)}%`).join(', ')}), ${CHK_CSS}`
+          : swatchBg(o.fill, o.fillOpacity ?? 100))
+        : (!o.strokeNone ? swatchBg(o.stroke, o.strokeOpacity ?? 100) : '#64748b');
+      const opv = Math.round(objOp(o));
+      const opBadge = opv < 100 ? `<span class="layer-op">${opv}%</span>` : '';
       row.innerHTML = `
-        <span class="layer-swatch" style="background:${swColor};"></span>
+        <span class="layer-swatch" style="background:${swBg};"></span>
         <span class="layer-name">${objDisplayName(o).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span>
+        ${opBadge}
         <div class="layer-acts">
           <button class="layer-act" data-act="up" title="↑"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="18 15 12 9 6 15"/></svg></button>
           <button class="layer-act" data-act="down" title="↓"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg></button>
@@ -2538,13 +2831,19 @@
     const sel = state.objects.find((o) => o.id === state.selectedId);
     $('noSelHint').style.display = sel ? 'none' : '';
     $('inspectorBody').style.display = sel ? 'flex' : 'none';
-    $('dupObjBtn').disabled = !sel;
     $('delObjBtn').disabled = !sel;
     if (!sel) {
       if (state.curFill) $('inpFill').value = state.curFill;
+      $('inpFill').dataset.opacity = String(state.curFillOpacity ?? 100);
       if (state.curStroke) $('inpStroke').value = state.curStroke;
+      $('inpStroke').dataset.opacity = String(state.curStrokeOpacity ?? 100);
       $('inpFillNone').checked = false;
       $('inpStrokeNone').checked = !state.curStroke;
+      $('objOpacityCtrl').classList.add('off');
+      $('inpOpacity').value = '100';
+      $('inpOpacityVal').textContent = '100%';
+      $('inpOpacity').disabled = true;
+      inPanel('#opacityPresets .chip').forEach((c) => { c.disabled = true; c.classList.remove('active'); });
       syncToolPanel();
       return;
     }
@@ -2556,27 +2855,47 @@
     $('inpRot').value = String(Math.round(sel.rot || 0));
     $('inpRotVal').textContent = `${Math.round(sel.rot || 0)}°`;
     $('inpFill').value = sel.fill || '#81b29a';
+    $('inpFill').dataset.opacity = String(sel.fillOpacity ?? 100);
     $('inpFillNone').checked = !!sel.fillNone;
     syncGradientUI(sel);
     $('inpStroke').value = sel.stroke || '#f2cc8f';
+    $('inpStroke').dataset.opacity = String(sel.strokeOpacity ?? 100);
     $('inpStrokeNone').checked = !!sel.strokeNone;
     $('inpStrokeW').value = String(sel.strokeW || 0);
     $('inpStrokeWVal').textContent = fmt(sel.strokeW || 0);
-    $('inpOpacity').value = String(sel.opacity || 100);
-    $('inpOpacityVal').textContent = `${Math.round(sel.opacity || 100)}%`;
+    const opv = Math.round(objOp(sel));
+    $('objOpacityCtrl').classList.remove('off');
+    $('inpOpacity').disabled = false;
+    $('inpOpacity').value = String(opv);
+    $('inpOpacityVal').textContent = `${opv}%`;
+    inPanel('#opacityPresets .chip').forEach((c) => { c.disabled = false; c.classList.toggle('active', +c.dataset.op === opv); });
 
     inPanel('#dashSeg button').forEach((b) => b.classList.toggle('active', b.dataset.dash === (sel.dash || 'solid')));
-
-    const hasSides = sel.type === 'polygon' || sel.type === 'star';
-    $('propSidesWrap').style.display = hasSides ? '' : 'none';
-    $('inpSides').value = String(sel.sides || (sel.type === 'star' ? 5 : 6));
-    $('inpSidesVal').textContent = String(sel.sides || (sel.type === 'star' ? 5 : 6));
 
     $('propInnerWrap').style.display = sel.type === 'star' ? '' : 'none';
     $('inpInner').value = String(sel.inner || 0.45);
     $('inpInnerVal').textContent = (sel.inner || 0.45).toFixed(2);
 
     syncToolPanel();
+  }
+
+  function frameTopLeftOffset(geom) {
+    let minX = Infinity, minY = Infinity;
+    for (const [x, y] of geom.poly) {
+      if (x < minX) minX = x;
+      if (y < minY) minY = y;
+    }
+    const rad = (state.frameRot || 0) * DEG;
+    const c = Math.cos(rad), s = Math.sin(rad);
+    return [minX * c - minY * s, minX * s + minY * c];
+  }
+  function withTopLeftPinned(fn) {
+    const [ox, oy] = frameTopLeftOffset(getShapeGeom());
+    const tlX = state.frameX + ox, tlY = state.frameY + oy;
+    fn();
+    const [nx, ny] = frameTopLeftOffset(getShapeGeom());
+    state.frameX = tlX - nx;
+    state.frameY = tlY - ny;
   }
 
   function syncFrameUI() {
@@ -2603,7 +2922,7 @@
         const b = document.createElement('button'); b.type = 'button';
         b.className = 'chip' + (Math.abs(state.angle - val) < 2 ? ' active' : '');
         b.textContent = lbl;
-        b.onclick = () => { state.angle = val; syncFrameUI(); renderAll(); };
+        b.onclick = () => { withTopLeftPinned(() => { state.angle = val; }); syncFrameUI(); renderAll(); };
         box.appendChild(b);
       });
     }
@@ -2618,7 +2937,7 @@
         const b = document.createElement('button'); b.type = 'button';
         b.className = 'chip' + (g.frac && g.frac.p === f.p && g.frac.q === f.q ? ' active' : '');
         b.textContent = f.label;
-        b.onclick = () => { state.skew = f.p / f.q; syncFrameUI(); renderAll(); };
+        b.onclick = () => { withTopLeftPinned(() => { state.skew = f.p / f.q; }); syncFrameUI(); renderAll(); };
         box.appendChild(b);
       });
     }
@@ -2636,7 +2955,7 @@
     for (const [val, lbl] of opts) {
       const b = document.createElement('button'); b.type = 'button'; b.textContent = lbl; b.dataset.tiling = val;
       b.classList.toggle('active', state.tiling === val);
-      b.onclick = () => { state.tiling = val; syncFrameUI(); renderAll(); };
+      b.onclick = () => { withTopLeftPinned(() => { state.tiling = val; }); syncFrameUI(); renderAll(); };
       seg.appendChild(b);
     }
 
@@ -2649,7 +2968,7 @@
         const b = document.createElement('button'); b.type = 'button';
         b.className = 'chip' + (Math.abs(state.apex - val) < 0.02 ? ' active' : '');
         b.textContent = lbl;
-        b.onclick = () => { state.apex = val; syncFrameUI(); renderAll(); };
+        b.onclick = () => { withTopLeftPinned(() => { state.apex = val; }); syncFrameUI(); renderAll(); };
         box.appendChild(b);
       });
     }
@@ -2718,26 +3037,29 @@
   document.querySelectorAll('#shapeGrid .shape-card').forEach((b) => b.addEventListener('click', () => {
     const next = b.dataset.shape;
     if (next === state.shape) return;
-    state.shape = next;
-    if (next === 'square') { state.aspect = 1; state.tiling = 'grid'; }
-    else if (next === 'rectangle') { state.aspect = 1.45; state.tiling = 'grid'; }
-    else if (next === 'rhombus') { state.angle = 116; state.tiling = 'grid'; }
-    else if (next === 'rhomboid') { state.aspect = 1.35; state.skew = 1/3; state.tiling = 'grid'; }
-    else if (next === 'hexagon') { state.aspect = 1; state.orient = 'pointy'; state.tiling = 'grid'; }
-    else if (next === 'triangle') { state.aspect = 1; state.apex = 0; state.tiling = 'kaleidoscope'; }
+    withTopLeftPinned(() => {
+      state.shape = next;
+      if (next === 'square') { state.aspect = 1; state.tiling = 'grid'; }
+      else if (next === 'rectangle') { state.aspect = 1.45; state.tiling = 'grid'; }
+      else if (next === 'rhombus') { state.angle = 116; state.tiling = 'grid'; }
+      else if (next === 'rhomboid') { state.aspect = 1.35; state.skew = 1/3; state.tiling = 'grid'; }
+      else if (next === 'hexagon') { state.aspect = 1; state.orient = 'pointy'; state.tiling = 'grid'; }
+      else if (next === 'triangle') { state.aspect = 1; state.apex = 0; state.tiling = 'kaleidoscope'; }
+    });
     syncFrameUI();
     renderAll();
   }));
 
-  $('sizeSlider').addEventListener('input', (e) => { state.size = parseFloat(e.target.value); syncFrameUI(); renderAll(); });
-  $('aspectSlider').addEventListener('input', (e) => { state.aspect = parseFloat(e.target.value); syncFrameUI(); renderAll(); });
-  $('angleSlider').addEventListener('input', (e) => { state.angle = parseFloat(e.target.value); syncFrameUI(); renderAll(); });
-  $('skewSlider').addEventListener('input', (e) => { state.skew = parseFloat(e.target.value); syncFrameUI(); renderAll(); });
-  $('apexSlider').addEventListener('input', (e) => { state.apex = parseFloat(e.target.value); syncFrameUI(); renderAll(); });
-  document.querySelectorAll('#orientSeg button').forEach((b) => b.addEventListener('click', () => { state.orient = b.dataset.orient; syncFrameUI(); renderAll(); }));
+  $('sizeSlider').addEventListener('input', (e) => { withTopLeftPinned(() => { state.size = parseFloat(e.target.value); }); syncFrameUI(); renderAll(); });
+  $('aspectSlider').addEventListener('input', (e) => { withTopLeftPinned(() => { state.aspect = parseFloat(e.target.value); }); syncFrameUI(); renderAll(); });
+  $('angleSlider').addEventListener('input', (e) => { withTopLeftPinned(() => { state.angle = parseFloat(e.target.value); }); syncFrameUI(); renderAll(); });
+  $('skewSlider').addEventListener('input', (e) => { withTopLeftPinned(() => { state.skew = parseFloat(e.target.value); }); syncFrameUI(); renderAll(); });
+  $('apexSlider').addEventListener('input', (e) => { withTopLeftPinned(() => { state.apex = parseFloat(e.target.value); }); syncFrameUI(); renderAll(); });
+  document.querySelectorAll('#orientSeg button').forEach((b) => b.addEventListener('click', () => { withTopLeftPinned(() => { state.orient = b.dataset.orient; }); syncFrameUI(); renderAll(); }));
 
   $('bgColorInput').addEventListener('input', (e) => {
     state.bgColor = clampHexToCmykSafe(e.target.value);
+    if (e.target.dataset.opacity != null) state.bgOpacity = clamp(Math.round(+e.target.dataset.opacity), 0, 100);
     state.bgTransparent = false; $('bgTransChk').checked = false;
     renderAll();
   });
@@ -2762,15 +3084,50 @@
   bindNum('inpH', (o, v) => { if (!isNaN(v)) o.h = clamp(v, 4, 800); });
   bindNum('inpRot', (o, v) => { o.rot = v; $('inpRotVal').textContent = `${Math.round(v)}°`; });
   bindNum('inpStrokeW', (o, v) => { o.strokeW = v; $('inpStrokeWVal').textContent = fmt(v); });
-  bindNum('inpOpacity', (o, v) => { o.opacity = v; $('inpOpacityVal').textContent = `${Math.round(v)}%`; });
-  bindNum('inpSides', (o, v) => { o.sides = v; $('inpSidesVal').textContent = String(v); });
+  let opSnap = false;
+  $('inpOpacity').addEventListener('pointerdown', () => { opSnap = false; });
+  $('inpOpacity').addEventListener('input', (e) => {
+    const ids = selectionIds();
+    if (!ids.length) return;
+    if (!opSnap) { snapshotUndo(); opSnap = true; }
+    const v = clamp(Math.round(parseFloat(e.target.value) || 0), 0, 100);
+    for (const id of ids) {
+      const o = state.objects.find((x) => x.id === id);
+      if (o) o.opacity = v;
+    }
+    $('inpOpacityVal').textContent = `${v}%`;
+    inPanel('#opacityPresets .chip').forEach((c) => c.classList.toggle('active', +c.dataset.op === v));
+    renderEditCanvas(); renderLayers();
+  });
+  $('inpOpacity').addEventListener('change', () => { opSnap = false; });
+  inPanel('#opacityPresets .chip').forEach((b) => b.addEventListener('click', () => {
+    const ids = selectionIds();
+    if (!ids.length) return;
+    snapshotUndo();
+    const v = clamp(parseInt(b.dataset.op, 10), 0, 100);
+    for (const id of ids) {
+      const o = state.objects.find((x) => x.id === id);
+      if (o) o.opacity = v;
+    }
+    renderAll();
+  }));
   bindNum('inpInner', (o, v) => { o.inner = v; $('inpInnerVal').textContent = v.toFixed(2); });
 
   $('inpFill').addEventListener('input', (e) => {
+    const op = e.target.dataset.opacity != null ? clamp(Math.round(+e.target.dataset.opacity), 0, 100) : null;
     const sel = state.objects.find((o) => o.id === state.selectedId);
-    if (!sel) { state.curFill = clampHexToCmykSafe(e.target.value); syncToolPanel(); return; }
+    if (!sel) {
+      state.curFill = clampHexToCmykSafe(e.target.value);
+      if (op != null) state.curFillOpacity = op;
+      syncToolPanel();
+      return;
+    }
     sel.fill = clampHexToCmykSafe(e.target.value);
-    if (sel.stops) sel.stops[0].color = sel.fill;
+    if (op != null) sel.fillOpacity = op;
+    if (sel.stops && sel.stops.length) {
+      sel.stops[0].color = sel.fill;
+      if (op != null) { if (op < 100) sel.stops[0].opacity = Math.round(op) / 100; else delete sel.stops[0].opacity; }
+    }
     sel.fillNone = false; $('inpFillNone').checked = false;
     renderAll();
   });
@@ -2780,9 +3137,16 @@
     sel.fillNone = e.target.checked; renderAll();
   });
   $('inpStroke').addEventListener('input', (e) => {
+    const op = e.target.dataset.opacity != null ? clamp(Math.round(+e.target.dataset.opacity), 0, 100) : null;
     const sel = state.objects.find((o) => o.id === state.selectedId);
-    if (!sel) { state.curStroke = clampHexToCmykSafe(e.target.value); syncToolPanel(); return; }
+    if (!sel) {
+      state.curStroke = clampHexToCmykSafe(e.target.value);
+      if (op != null) state.curStrokeOpacity = op;
+      syncToolPanel();
+      return;
+    }
     sel.stroke = clampHexToCmykSafe(e.target.value);
+    if (op != null) sel.strokeOpacity = op;
     sel.strokeNone = false; $('inpStrokeNone').checked = false;
     if (!sel.strokeW) sel.strokeW = 2;
     renderAll();
@@ -2802,7 +3166,39 @@
 
   $('flipHBtn').addEventListener('click', () => { const s = state.objects.find((o) => o.id === state.selectedId); if (s) { snapshotUndo(); s.flipH = !s.flipH; renderAll(); } });
   $('flipVBtn').addEventListener('click', () => { const s = state.objects.find((o) => o.id === state.selectedId); if (s) { snapshotUndo(); s.flipV = !s.flipV; renderAll(); } });
-  $('centerObjBtn').addEventListener('click', () => { const s = state.objects.find((o) => o.id === state.selectedId); if (s) { snapshotUndo(); s.x = Math.round(state.frameX); s.y = Math.round(state.frameY); renderAll(); } });
+  function alignSelection(mode) {
+    const ids = selectionIds();
+    const objs = state.objects.filter((o) => ids.includes(o.id) && !o.locked);
+    if (!objs.length) return;
+    const boxes = objs.map((o) => ({ o, bb: worldBBox([o]) }));
+    let refL, refR, refT, refB;
+    if (boxes.length >= 2) {
+      refL = Math.min(...boxes.map((x) => x.bb.x));
+      refR = Math.max(...boxes.map((x) => x.bb.x + x.bb.width));
+      refT = Math.min(...boxes.map((x) => x.bb.y));
+      refB = Math.max(...boxes.map((x) => x.bb.y + x.bb.height));
+    } else {
+      const geom = getShapeGeom();
+      const rad = (state.frameRot || 0) * DEG, c = Math.cos(rad), s = Math.sin(rad);
+      const pts = geom.poly.map(([px, py]) => [state.frameX + px * c - py * s, state.frameY + px * s + py * c]);
+      refL = Math.min(...pts.map((p) => p[0]));
+      refR = Math.max(...pts.map((p) => p[0]));
+      refT = Math.min(...pts.map((p) => p[1]));
+      refB = Math.max(...pts.map((p) => p[1]));
+    }
+    const refCX = (refL + refR) / 2, refCY = (refT + refB) / 2;
+    snapshotUndo();
+    for (const { o, bb } of boxes) {
+      if (mode === 'left') o.x = Math.round(o.x + refL - bb.x);
+      else if (mode === 'centerH') o.x = Math.round(o.x + refCX - (bb.x + bb.width / 2));
+      else if (mode === 'right') o.x = Math.round(o.x + refR - (bb.x + bb.width));
+      else if (mode === 'top') o.y = Math.round(o.y + refT - bb.y);
+      else if (mode === 'centerV') o.y = Math.round(o.y + refCY - (bb.y + bb.height / 2));
+      else if (mode === 'bottom') o.y = Math.round(o.y + refB - (bb.y + bb.height));
+    }
+    renderAll();
+  }
+  inPanel('#alignBtns [data-align]').forEach((b) => b.addEventListener('click', () => alignSelection(b.dataset.align)));
   $('wrapPosBtn').addEventListener('click', () => {
     const s = state.objects.find((o) => o.id === state.selectedId); if (!s) return;
     const g = getShapeGeom();
@@ -2814,7 +3210,6 @@
     renderAll();
   });
 
-  $('dupObjBtn').addEventListener('click', duplicateSelected);
   $('delObjBtn').addEventListener('click', deleteSelected);
   $('clearAllBtn').addEventListener('click', () => {
     if (!state.objects.length) return;
@@ -2846,12 +3241,22 @@
   let gradEditing = false;
   const gradEditor = StudioGradientEditor.create($('gradEditor'), {
     stops: [{ offset: 0, color: '#81b29a' }, { offset: 1, color: '#ffffff' }],
+    showOpacity: true,
     labels: () => ({ color: t('gradColor'), del: t('gradDelStop'), hint: t('gradHint') }),
-    onChange: (stops) => {
+    onSelect: (idx) => {
+      state.gradStopSel = idx;
+      renderEditCanvas();
+    },
+    onChange: (stops, selIdx) => {
       const sel = selected();
       if (!sel) return;
       if (gradSnapFor !== sel.id) { snapshotUndo(); gradSnapFor = sel.id; }
-      sel.stops = stops.map((st) => ({ offset: st.offset, color: clampHexToCmykSafe(st.color) }));
+      sel.stops = stops.map((st) => {
+        const out = { offset: st.offset, color: clampHexToCmykSafe(st.color) };
+        if (st.opacity != null && st.opacity < 1) out.opacity = st.opacity;
+        return out;
+      });
+      if (selIdx != null) state.gradStopSel = selIdx;
       sel.fill = sel.stops[0].color;
       sel.fill2 = sel.stops[sel.stops.length - 1].color;
       gradEditing = true;
@@ -2865,7 +3270,12 @@
     inPanel('#fillTypeSeg button').forEach((b) => b.classList.toggle('active', b.dataset.ftype === ft));
     $('gradCtrls').style.display = ft === 'solid' ? 'none' : 'flex';
     $('gradAngleCtrl').style.display = ft === 'linear' ? '' : 'none';
-    if (!gradEditing) { gradEditor.set(StudioGradient.stopsOf(sel)); gradSnapFor = null; }
+    if (!gradEditing) {
+      const st = StudioGradient.stopsOf(sel);
+      state.gradStopSel = clamp(state.gradStopSel || 0, 0, st.length - 1);
+      gradEditor.set(st, state.gradStopSel);
+      gradSnapFor = null;
+    }
     $('inpGradAngle').value = String(sel.gradAngle || 0);
     $('inpGradAngleVal').textContent = `${Math.round(sel.gradAngle || 0)}°`;
   }
@@ -2877,11 +3287,30 @@
     if (sel.fillType !== 'solid') {
       sel.fillNone = false; $('inpFillNone').checked = false;
       if (!sel.fill2) sel.fill2 = '#ffffff';
+      delete sel.gradLine;
     }
     syncGradientUI(sel);
     renderAll();
   }));
-  bindNum('inpGradAngle', (o, v) => { o.gradAngle = v; $('inpGradAngleVal').textContent = `${Math.round(v)}°`; });
+  bindNum('inpGradAngle', (o, v) => {
+    o.gradAngle = v;
+    $('inpGradAngleVal').textContent = `${Math.round(v)}°`;
+    if (o.gradLine) {
+      const rad = v * DEG;
+      const g = o.gradLine;
+      if (o.fillType === 'radial') {
+        const len = Math.max(0.03, Math.hypot(g.x2 - g.x1, g.y2 - g.y1));
+        o.gradLine = { x1: g.x1, y1: g.y1, x2: g.x1 + len * Math.cos(rad), y2: g.y1 + len * Math.sin(rad) };
+      } else {
+        const cx = (g.x1 + g.x2) / 2, cy = (g.y1 + g.y2) / 2;
+        const half = Math.max(0.05, Math.hypot(g.x2 - g.x1, g.y2 - g.y1) / 2);
+        o.gradLine = {
+          x1: cx - half * Math.cos(rad), y1: cy - half * Math.sin(rad),
+          x2: cx + half * Math.cos(rad), y2: cy + half * Math.sin(rad)
+        };
+      }
+    }
+  });
 
   // ---- Tool panel ----
   const toolDock = $('toolDock');
@@ -2977,12 +3406,23 @@
     const sel = selected();
     const ft = sel ? (sel.fillType || 'solid') : 'solid';
     const fill = $('inpFill').value;
+    const fillOp = sel ? (sel.fillOpacity ?? 100) : (state.curFillOpacity ?? 100);
+    const strokeOp = sel ? (sel.strokeOpacity ?? 100) : (state.curStrokeOpacity ?? 100);
+    const bgOp = state.bgOpacity ?? 100;
+    $('bgColorInput').value = state.bgColor;
+    $('bgColorInput').dataset.opacity = String(bgOp);
+    if ($('bgSw')) {
+      $('bgSw').style.background = swatchBg(state.bgColor, bgOp);
+      $('bgSw').classList.toggle('none', state.bgTransparent);
+    }
     const stops = sel && ft !== 'solid' ? StudioGradient.stopsOf(sel) : null;
-    const css = stops && stops.map((s) => `${s.color} ${Math.round(s.offset * 100)}%`).join(', ');
-    $('fillSw').style.background = !stops ? fill
-      : ft === 'linear' ? `linear-gradient(${(sel.gradAngle || 0) + 90}deg, ${css})` : `radial-gradient(circle, ${css})`;
+    const hasStopAlpha = stops && stops.some((s) => StudioGradient.stopOpacity(s) < 1);
+    const css = stops && stops.map((s) => `${StudioGradient.cssColor(s.color, StudioGradient.stopOpacity(s))} ${Math.round(s.offset * 100)}%`).join(', ');
+    $('fillSw').style.background = !stops
+      ? swatchBg(fill, fillOp)
+      : (ft === 'linear' ? `linear-gradient(${(sel.gradAngle || 0) + 90}deg, ${css})` : `radial-gradient(circle, ${css})`) + (hasStopAlpha ? `, ${CHK_CSS}` : '');
     $('fillSw').classList.toggle('none', $('inpFillNone').checked);
-    $('strokeSw').style.background = $('inpStroke').value;
+    $('strokeSw').style.background = swatchBg($('inpStroke').value, strokeOp);
     $('strokeSw').classList.toggle('none', $('inpStrokeNone').checked);
     inPanel('#fillTypeSeg button').forEach((b) => { b.disabled = !sel; });
     $('tpSelect').classList.toggle('active', !state.drawMode && !state.moveFrameMode && !state.nodeEdit && !state.lineMode);
@@ -2993,7 +3433,14 @@
     $('editNodesBtn').disabled = !isPath;
     $('editNodesBtn').classList.toggle('active', !!state.nodeEdit);
     $('tpToolHint').textContent = state.lineMode ? t('lineHint') : state.drawMode ? t('drawHint') : state.nodeEdit ? t('pathHint') : t('tpToolHint');
+    const anySel = selectionIds().length >= 1;
     const many = selectionIds().length >= 2;
+    $('objOpacityCtrl').classList.toggle('off', !anySel);
+    $('inpOpacity').disabled = !anySel;
+    inPanel('#opacityPresets .chip').forEach((c) => { c.disabled = !anySel; });
+    $('flipHBtn').disabled = !sel;
+    $('flipVBtn').disabled = !sel;
+    inPanel('#alignBtns [data-align]').forEach((b) => { b.disabled = !anySel; });
     $('groupBtn').disabled = !many;
     ['opUnionBtn', 'opSubtractBtn', 'opIntersectBtn'].forEach((id) => { $(id).disabled = !many; });
     $('ungroupBtn').disabled = !(sel && (sel.type === 'group' || sel.type === 'svg'));
@@ -3117,7 +3564,7 @@
       if (fx < 0) c.flipH = !c.flipH;
       if (fy < 0) c.flipV = !c.flipV;
       c.rot = Math.round(((c.rot || 0) + (g.rot || 0) + 540) % 360 - 180);
-      c.opacity = Math.round((c.opacity || 100) * (g.opacity || 100) / 100);
+      c.opacity = Math.round(objOp(c) * objOp(g) / 100);
       return c;
     });
     const at = state.objects.indexOf(g);
@@ -3247,17 +3694,31 @@
       }
       if (!rings.length) continue;
       // Fill: a colour, or the stops of a gradient
-      const look = { fillType: 'solid', fill: '#000000', fillNone: false, stroke: '#000000', strokeNone: true, strokeW: 0, dash: 'solid' };
+      const look = { fillType: 'solid', fill: '#000000', fillOpacity: 100, fillNone: false, stroke: '#000000', strokeOpacity: 100, strokeNone: true, strokeW: 0, dash: 'solid' };
       const fillRef = /url\(\s*["']?#([^"')]+)/.exec(cs.fill || '');
+      const fOp = cs.fillOpacity === '' ? 1 : parseFloat(cs.fillOpacity);
+      const sOp = cs.strokeOpacity === '' ? 1 : parseFloat(cs.strokeOpacity);
+      const elOp = cs.opacity === '' ? 1 : parseFloat(cs.opacity);
       if (cs.fill === 'none') look.fillNone = true;
       else if (fillRef) {
         const grad = probe.querySelector(`[id="${CSS.escape(fillRef[1])}"]`);
-        const stops = grad ? [...grad.querySelectorAll('stop')].map((st) => ({ offset: parseFloat(st.getAttribute('offset')) || 0, color: cssHex(getComputedStyle(st).stopColor) || '#000000' })) : [];
+        const stops = grad ? [...grad.querySelectorAll('stop')].map((st) => {
+          const sop = parseFloat(getComputedStyle(st).stopOpacity);
+          const item = { offset: parseFloat(st.getAttribute('offset')) || 0, color: cssHex(getComputedStyle(st).stopColor) || '#000000' };
+          if (!isNaN(sop) && sop < 1) item.opacity = Math.round(sop * 1000) / 1000;
+          return item;
+        }) : [];
         if (stops.length >= 2) Object.assign(look, { fillType: grad.tagName.toLowerCase().includes('radial') ? 'radial' : 'linear', stops, fill: stops[0].color, fill2: stops[stops.length - 1].color });
         else look.fill = stops[0] ? stops[0].color : '#808080';
-      } else look.fill = cssHex(cs.fill) || '#000000';
-      if (cs.stroke && cs.stroke !== 'none' && parseFloat(cs.strokeWidth) > 0) Object.assign(look, { stroke: cssHex(cs.stroke) || '#000000', strokeNone: false, strokeW: parseFloat(cs.strokeWidth) * scale });
-      const opacity = Math.round(100 * (parseFloat(cs.opacity) || 1) * (parseFloat(cs.fillOpacity) || 1) * (o.opacity || 100) / 100);
+      } else {
+        look.fill = cssHex(cs.fill) || '#000000';
+        if (!isNaN(fOp) && fOp < 1) look.fillOpacity = Math.round(fOp * 100);
+      }
+      if (cs.stroke && cs.stroke !== 'none' && parseFloat(cs.strokeWidth) > 0) {
+        Object.assign(look, { stroke: cssHex(cs.stroke) || '#000000', strokeNone: false, strokeW: parseFloat(cs.strokeWidth) * scale });
+        if (!isNaN(sOp) && sOp < 1) look.strokeOpacity = Math.round(sOp * 100);
+      }
+      const opacity = Math.round(100 * (isNaN(elOp) ? 1 : elOp) * (objOp(o) / 100));
       const group = rings.every((rg) => rg.closed) ? [rings] : rings.map((rg) => [rg]); // open subpaths become separate paths
       for (const part of group) {
         const all = part.flatMap((rg) => rg.pts);
@@ -3313,9 +3774,10 @@
     const base = objs[0]; // the bottom shape keeps its look
     const obj = {
       id: nextId++, type: 'path', rot: 0, ...geo,
-      fill: base.fill, fill2: base.fill2, fillType: base.fillType, gradAngle: base.gradAngle,
+      fill: base.fill, fill2: base.fill2, fillOpacity: base.fillOpacity ?? 100, fillType: base.fillType, gradAngle: base.gradAngle,
+      gradLine: base.gradLine ? { ...base.gradLine } : undefined,
       stops: base.stops ? JSON.parse(JSON.stringify(base.stops)) : undefined, fillNone: false,
-      stroke: base.stroke, strokeNone: base.strokeNone, strokeW: base.strokeW, dash: base.dash, opacity: base.opacity || 100
+      stroke: base.stroke, strokeOpacity: base.strokeOpacity ?? 100, strokeNone: base.strokeNone, strokeW: base.strokeW, dash: base.dash, opacity: objOp(base)
     };
     const at = Math.max(...objs.map((o) => state.objects.indexOf(o)));
     state.objects.splice(at + 1, 0, obj);
@@ -3364,14 +3826,16 @@
     snapshotUndo();
     const src = L.extend;
     const look = src
-      ? { label: src.label, hidden: src.hidden, fill: src.fill, fill2: src.fill2, fillType: src.fillType, gradAngle: (src.gradAngle || 0) + (src.rot || 0), stops: src.stops, fillNone: src.fillNone, stroke: src.stroke, strokeNone: src.strokeNone, strokeW: src.strokeW, dash: src.dash, opacity: src.opacity }
-      : { fill: state.curFill || '#81b29a', fillNone: true, stroke: state.curStroke || '#f2cc8f', strokeNone: false, strokeW: 3, dash: 'solid', opacity: 100 };
+      ? { label: src.label, hidden: src.hidden, fill: src.fill, fill2: src.fill2, fillOpacity: src.fillOpacity ?? 100, fillType: src.fillType, gradAngle: (src.gradAngle || 0) + (src.rot || 0), gradLine: src.gradLine ? { ...src.gradLine } : undefined, stops: src.stops ? JSON.parse(JSON.stringify(src.stops)) : undefined, fillNone: src.fillNone, stroke: src.stroke, strokeOpacity: src.strokeOpacity ?? 100, strokeNone: src.strokeNone, strokeW: src.strokeW, dash: src.dash, opacity: objOp(src) }
+      : { fill: state.curFill || '#81b29a', fillOpacity: state.curFillOpacity ?? 100, fillNone: true, stroke: state.curStroke || '#f2cc8f', strokeOpacity: state.curStrokeOpacity ?? 100, strokeNone: false, strokeW: 3, dash: 'solid', opacity: 100 };
     const obj = { id: nextId++, type: 'path', x: cx, y: cy, w, h, bw: w, bh: h, rot: 0, ...look, pts, closed };
     if (closed) obj.fillNone = false;
     const at = src ? state.objects.findIndex((o) => o.id === src.id) : -1;
     if (at >= 0) state.objects.splice(at, 1, obj); else state.objects.push(obj);
     state.selectedId = obj.id;
     state.multi = [];
+    stopLinePen();
+    $('editHintPill').textContent = t('editHint');
     renderAll();
   }
 
@@ -3442,6 +3906,22 @@
       return;
     }
     const sel = selected();
+    const gradStopEl = e.target.closest('[data-grad-stop]');
+    if (gradStopEl && sel && StudioGradient.isGrad(sel) && !sel.locked) {
+      const stops = StudioGradient.stopsOf(sel).map((s) => ({ ...s }));
+      const idx = parseInt(gradStopEl.dataset.gradStop, 10);
+      if (stops.length > 2 && idx > 0 && idx < stops.length - 1) {
+        snapshotUndo();
+        stops.splice(idx, 1);
+        sel.stops = stops;
+        sel.fill = stops[0].color;
+        sel.fill2 = stops[stops.length - 1].color;
+        state.gradStopSel = Math.min(idx, stops.length - 1);
+        gradEditor.set(stops, state.gradStopSel);
+        renderAll();
+      }
+      return;
+    }
     const nodeEl = e.target.closest('[data-node]');
     if (nodeEl && sel && sel.pts) {
       if (sel.pts.length <= 2) return;
@@ -3500,8 +3980,7 @@
     if (!svg) { showToast(t('pasteNone')); return; }
     importSvgText(svg, t('pastedName'), { native: true });
   }
-  $('copyBtn').addEventListener('click', copySelection);
-  $('pasteBtn').addEventListener('click', pasteFromClipboard);
+  // Keyboard shortcuts Ctrl+C / Ctrl+V call copySelection / pasteFromClipboard
 
   // ---- Kaleidoscope element library ----
   function objectsToStandaloneSvg(objs) {
@@ -3615,7 +4094,7 @@
     if (state.drawMode) $('drawModeBtn').click();
     stopLinePen();
     Object.assign(state, { objects: [], selectedId: null, multi: [], nodeEdit: false, nodeSel: null,
-      shape: 'square', size: 240, aspect: 1, tiling: 'grid', frameX: 0, frameY: 0, bgTransparent: true });
+      shape: 'square', size: 240, aspect: 1, tiling: 'grid', frameX: 0, frameY: 0, bgTransparent: true, bgOpacity: 100 });
     $('bgTransChk').checked = true;
     setFrameRot(0);
     syncFrameUI();
