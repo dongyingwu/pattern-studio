@@ -9,6 +9,15 @@
   --rail-w: 176px;
   --bar-h: 46px;
 }
+:root[data-theme="light"] {
+  --bg: #f3f2ef;
+  --panel: #ffffff;
+  --panel-2: #ecebe6;
+  --line: #dad8d1;
+  --ink: #1d1e21;
+  --muted: #66645e;
+  --accent: #9a6a1f;
+}
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
 body {
@@ -155,3 +164,20 @@ button:focus-visible, .btn:focus-within { outline: 2px solid var(--accent); outl
   .brand .sub { display: none; }
   .home-inner { padding: 20px 16px 32px; }
 }
+
+/* Light theme: colours that are fixed in the rules above */
+[data-theme="light"] .seg button.on,
+[data-theme="light"] .btn.main,
+[data-theme="light"] .toast { color: #fff; }
+[data-theme="light"] .lib-pop:hover, [data-theme="light"] .lib-pop.active { background: #f5ead8; }
+[data-theme="light"] .rail-lib-item:hover { border-color: #b9b6ad; }
+[data-theme="light"] .rail-lib-item img { background: repeating-conic-gradient(#e4e4e4 0 25%, #fff 0 50%) 0 0 / 8px 8px; }
+[data-theme="light"] .rail-lib-item .name, [data-theme="light"] .nav, [data-theme="light"] .steps { color: #3a3936; }
+[data-theme="light"] .add-k { color: #7a4f12; border-color: rgba(154, 106, 31, 0.45);
+  background: linear-gradient(135deg, rgba(232, 199, 150, 0.45), rgba(217, 180, 107, 0.25)); }
+[data-theme="light"] .add-k:hover { color: #5c3a0a; border-color: #9a6a1f;
+  background: linear-gradient(135deg, rgba(232, 199, 150, 0.65), rgba(217, 180, 107, 0.4)); }
+[data-theme="light"] .view iframe { background: var(--bg); }
+[data-theme="light"] .btn { border-color: #c9c6be; }
+[data-theme="light"] .btn:hover { border-color: #8f8c84; }
+[data-theme="light"] .toast { box-shadow: 0 6px 20px rgba(0,0,0,.18); }

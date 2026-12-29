@@ -661,6 +661,26 @@
     font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
   .frame-sel-btn:hover { background: #22439e; }
   .frame-sel-btn.active { box-shadow: 0 0 0 2px #facc15; }
+
+  /* ---- Light theme ---- */
+  :root[data-theme="light"] {
+    --bg-app: #eef0f4; --bg-panel: #ffffff; --bg-elev: #f3f5f8; --bg-hover: #e7eaf0; --bg-input: #ffffff;
+    --border: #d7dbe3; --border-strong: #bcc3cf;
+    --text: #1b1f29; --text-dim: #4a5366; --text-muted: #6c7588;
+    --accent: #4f46e5; --accent-bright: #4338ca; --accent-soft: rgba(79, 70, 229, 0.12);
+    --cyan: #0891b2; --success: #059669; --success-soft: rgba(5, 150, 105, 0.12);
+    --danger: #dc2626; --danger-soft: rgba(220, 38, 38, 0.10); --warn: #d97706;
+  }
+  [data-theme="light"] .btn-primary:hover { background: #4338ca; border-color: #4338ca; }
+  [data-theme="light"] .meta-badge { color: #047857; }
+  [data-theme="light"] .pane-header, [data-theme="light"] .canvas-pill { background: rgba(255, 255, 255, 0.92); }
+  [data-theme="light"] input[type="range"]::-webkit-slider-thumb { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }
+  [data-theme="light"] .frame-sel-btn.active { box-shadow: 0 0 0 2px #eab308, 0 0 0 3px #1e3a8a; }
+  [data-theme="light"] .toast { background: #ffffff; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.15); }
+  [data-theme="light"] .canvas-wrap { background: repeating-conic-gradient(#dcdfe4 0 25%, #eceef1 0 50%) 0 0 / 20px 20px; }
+  [data-theme="light"] .segmented button.active { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12); }
+  [data-theme="light"] .meta-badge.warn { color: #b45309; }
+  [data-theme="light"] .drop-overlay { background: rgba(238, 240, 244, 0.86); }
 </style>
 </head>
 <body>

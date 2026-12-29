@@ -470,6 +470,30 @@ async function run(win) {
   const after = await inFrame(win, 'vector', `window.__studio.toolDoc().querySelectorAll('#layerList > *').length`);
   check('trace → vector adds a layer', after > before, `${before} -> ${after}`);
 
+  // Theme: Dark / Light switch reaches the shell, every module and the pop-out windows
+  const LUM = `const lum = (c) => { const m = c.match(/[\\d.]+/g).map(Number); return (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255; };`;
+  const probe = (sel) => `(() => { ${LUM} const el = document.querySelector('${sel}') || document.body; return { theme: document.documentElement.dataset.theme, bg: lum(getComputedStyle(el).backgroundColor), ink: lum(getComputedStyle(el).color) }; })()`;
+  const PROBES = { vector: '.sidebar', seamless: '.sidebar', kaleidoscope: '.sidebar', marbling: 'body', trace: 'body', rasterize: 'body' };
+  const themeState = async (want) => {
+    const out = { shell: await shell(win, probe('.rail')) };
+    for (const [name, sel] of Object.entries(PROBES)) { await open(win, name); out[name] = await inFrame(win, name, probe(sel)); }
+    const pops = BrowserWindow.getAllWindows().filter((w) => w !== win && !w.isDestroyed());
+    out.popups = await Promise.all(pops.map((w) => w.webContents.executeJavaScript(probe('body'))));
+    const good = (r) => r.theme === want && (want === 'light' ? r.bg > 0.8 && r.ink < 0.35 : r.bg < 0.2 && r.ink > 0.6);
+    return { ok: good(out.shell) && Object.keys(PROBES).every((k) => good(out[k])) && out.popups.length > 0 && out.popups.every(good), out };
+  };
+  const dark0 = await shell(win, `document.documentElement.dataset.theme`);
+  check('theme defaults to dark', dark0 === 'dark', dark0);
+  await shell(win, `document.querySelector('#themeSeg [data-theme-set="light"]').click()`);
+  await sleep(300);
+  const light = await themeState('light');
+  check('light theme applies to shell, all modules and pop-outs', light.ok, JSON.stringify(light.out));
+  check('theme choice is saved', (await shell(win, `localStorage.getItem('studio.theme')`)) === '"light"');
+  await shell(win, `document.querySelector('#themeSeg [data-theme-set="dark"]').click()`);
+  await sleep(300);
+  const dark = await themeState('dark');
+  check('dark theme restores every surface', dark.ok, JSON.stringify(dark.out));
+
   // Back to Chinese
   await shell(win, `document.querySelector('#langSeg [data-lang="zh"]').click()`);
   await sleep(300);

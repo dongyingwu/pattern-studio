@@ -733,7 +733,47 @@
         overflow-y: visible;
       }
     }
-  </style>
+  
+    /* ---- Light theme: cream paper instead of lacquer ---- */
+    :root[data-theme="light"] {
+      --bg-0: #f6f0e4;
+      --bg-1: #efe5d2;
+      --panel-bg: rgba(255, 252, 245, 0.92);
+      --panel-border: rgba(150, 110, 40, 0.28);
+      --text-main: #2b2118;
+      --text-muted: rgba(43, 33, 24, 0.62);
+      --gold: #8a6420;
+      --gold-soft: rgba(154, 112, 40, 0.16);
+      --gold-border: rgba(138, 100, 32, 0.5);
+      --cinnabar: #a8322a;
+      --cinnabar-soft: rgba(168, 50, 42, 0.16);
+    }
+    [data-theme="light"], [data-theme="light"] body {
+      background: radial-gradient(circle at 38% 50%, #fbf6ec 0%, #f1e7d4 56%, #e6d8bf 100%);
+    }
+    [data-theme="light"] .eyepiece-rim {
+      box-shadow: 0 22px 54px rgba(60, 40, 15, 0.35), 0 0 42px rgba(217, 180, 107, 0.08),
+        inset 0 2px 5px rgba(255, 240, 200, 0.4), inset 0 -3px 8px rgba(0, 0, 0, 0.82);
+    }
+    [data-theme="light"] .sidebar-section, [data-theme="light"] .custom-theme-panel { background: rgba(120, 90, 40, 0.04); border-color: rgba(138, 100, 32, 0.18); }
+    [data-theme="light"] .btn, [data-theme="light"] .chip-btn { border-color: rgba(138, 100, 32, 0.3); background: rgba(255, 255, 255, 0.7); }
+    [data-theme="light"] .btn:hover, [data-theme="light"] .chip-btn:hover { background: rgba(154, 112, 40, 0.14); }
+    [data-theme="light"] .btn.active, [data-theme="light"] .chip-btn.active { background: var(--gold-soft); border-color: var(--gold-border); color: #5e400d; }
+    [data-theme="light"] .btn-primary { background: linear-gradient(135deg, #b83b32, #912a22); border-color: #8f2a22; color: #fff; }
+    [data-theme="light"] .btn-primary:hover { background: linear-gradient(135deg, #c4443a, #9e3128); }
+    [data-theme="light"] .control-label { color: rgba(43, 33, 24, 0.85); }
+    [data-theme="light"] input[type="range"] { background: rgba(154, 106, 31, 0.25); }
+    [data-theme="light"] .theme-chip.active { border-color: #8a6420; }
+    [data-theme="light"] .grad-stop-swatch-btn.open { border-color: #8a6420; }
+    [data-theme="light"] .grad-swatch-grid { background: rgba(255, 252, 245, 0.98); }
+    [data-theme="light"] .grad-swatch-opt:hover { border-color: #2b2118; }
+    [data-theme="light"] .grad-stop-select { background: #ffffff; }
+    [data-theme="light"] .grad-stop-del { background: rgba(120, 90, 40, 0.08); }
+    [data-theme="light"] .snap-modal { background: rgba(60, 45, 30, 0.45); }
+    [data-theme="light"] .snap-card { background: rgba(255, 252, 245, 0.98); }
+    [data-theme="light"] .snap-close { background: rgba(120, 90, 40, 0.1); }
+    [data-theme="light"] .snap-status { color: #8a6420; }
+</style>
 </head>
 <body>
   <div class="app">

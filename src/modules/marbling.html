@@ -121,6 +121,50 @@
       touch-action: none;
       display: block;
     }
+
+    /* ---- Light theme ---- */
+    [data-theme="light"], [data-theme="light"] body { background-color: #f3f2ef; color: #1d1e21; }
+    [data-theme="light"] body.tp-window { background: #ffffff; }
+    [data-theme="light"] main { background: radial-gradient(circle at center, #eceef1 0%, #d9dce1 100%); }
+    [data-theme="light"] .drop-btn:hover { background: #ecebe6; color: #3d4046; }
+    [data-theme="light"] .drop-btn:focus-visible { outline-color: #9a6a1f; }
+    [data-theme="light"] .drop-slot.on .drop-btn { background: #f5ead8; box-shadow: 0 0 0 1.5px #9a6a1f; }
+    [data-theme="light"] .paper-lbl { color: #5f636b; }
+    [data-theme="light"] .paper-slot { border-color: rgba(0, 0, 0, .22); color: #6b6f77; }
+    [data-theme="light"] .paper-slot.on { box-shadow: 0 0 0 2px #9a6a1f; }
+    [data-theme="light"] #btnPop.popped { border-color: #9a6a1f; background: #f5ead8; }
+    [data-theme="light"] input[type="range"] { background: rgba(154, 106, 31, 0.25); }
+    [data-theme="light"] .paper-frame { box-shadow: 0 18px 44px rgba(0, 0, 0, 0.18), 0 3px 10px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.08); }
+    [data-theme="light"] .bg-\[\#1a1b1e\]\/90 { background-color: rgba(255, 255, 255, 0.9); }
+    [data-theme="light"] .custom-scroll::-webkit-scrollbar-thumb { background: #c9c6be; }
+    [data-theme="light"] .swatch-active { box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #9a6a1f; }
+    [data-theme="light"] .bg-\[\#121315\] { background-color: #f3f2ef; }
+    [data-theme="light"] .bg-\[\#1a1b1e\] { background-color: #ffffff; }
+    [data-theme="light"] .bg-\[\#222327\] { background-color: #ecebe6; }
+    [data-theme="light"] .bg-\[\#16171a\] { background-color: #f6f5f2; }
+    [data-theme="light"] .bg-\[\#2b261f\] { background-color: #f5ead8; }
+    [data-theme="light"] .bg-\[\#e8c796\] { background-color: #9a6a1f; }
+    [data-theme="light"] .hover\:bg-\[\#f2d6ab\]:hover { background-color: #845a17; }
+    [data-theme="light"] .hover\:bg-\[\#2a2b30\]:hover { background-color: #e2e0da; }
+    [data-theme="light"] .hover\:bg-\[\#3a2526\]:hover { background-color: #fbe4e4; }
+    [data-theme="light"] .border-\[\#2e3035\] { border-color: #dad8d1; }
+    [data-theme="light"] .border-\[\#e8c796\] { border-color: #9a6a1f; }
+    [data-theme="light"] .border-\[\#3e3b34\] { border-color: #d3cdbf; }
+    [data-theme="light"] .border-\[\#3a3630\] { border-color: #d3cdbf; }
+    [data-theme="light"] .hover\:border-\[\#44464d\]:hover { border-color: #b9b6ad; }
+    [data-theme="light"] .hover\:border-\[\#e8c796\]:hover { border-color: #9a6a1f; }
+    [data-theme="light"] .hover\:border-\[\#6e3a3d\]:hover { border-color: #e3a5a8; }
+    [data-theme="light"] .text-\[\#ecebe7\] { color: #1d1e21; }
+    [data-theme="light"] .text-\[\#9a9891\] { color: #66645e; }
+    [data-theme="light"] .text-\[\#9ca0a8\] { color: #5f636b; }
+    [data-theme="light"] .text-\[\#c8cbd0\] { color: #3d4046; }
+    [data-theme="light"] .text-\[\#7d818a\] { color: #6b6f77; }
+    [data-theme="light"] .text-\[\#7c818a\] { color: #6b6f77; }
+    [data-theme="light"] .text-\[\#e8c796\] { color: #8a5a14; }
+    [data-theme="light"] .text-\[\#f4d8ad\] { color: #7a4f12; }
+    [data-theme="light"] .text-\[\#181612\] { color: #ffffff; }
+    [data-theme="light"] .hover\:text-\[\#ecebe7\]:hover { color: #1d1e21; }
+    [data-theme="light"] .hover\:text-\[\#f5b4b6\]:hover { color: #b91c1c; }
   </style>
 </head>
 <body class="flex flex-col md:flex-row h-full w-full bg-[#121315] select-none">
@@ -1119,7 +1163,7 @@
         const d = w.document;
         d.open();
         d.write(`<!doctype html><html lang="${document.documentElement.lang}"><head><meta charset="utf-8"><title>${document.title}</title></head><body class="tp-window"></body></html>`);
-        d.close();
+        d.close(); Studio.themeDoc(d);
         document.querySelectorAll('style').forEach((s) => d.head.appendChild(s.cloneNode(true)));
         d.body.appendChild(d.adoptNode(panel));
         panel.querySelector('#btnPop').classList.add('popped');

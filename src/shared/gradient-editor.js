@@ -21,6 +21,11 @@
     .sge-row button{all:unset;cursor:pointer;padding:2px 6px;border:1px solid rgba(255,255,255,.25);border-radius:5px}
     .sge-row button:disabled{opacity:.35;cursor:default}
     .sge-hint{font-size:10.5px;opacity:.6}
+    [data-theme=light] .sge-bar{box-shadow:0 0 0 1px rgba(0,0,0,.2)}
+    [data-theme=light] .sge-bar,[data-theme=light] .sge-stop,[data-theme=light] .sge-sw{background-image:repeating-conic-gradient(#d8d8d8 0 25%,#fff 0 50%)}
+    [data-theme=light] .sge-stop{box-shadow:0 0 0 1px rgba(255,255,255,.8),0 0 0 2px rgba(0,0,0,.5)}
+    [data-theme=light] .sge-stop.on{box-shadow:0 0 0 1px #fff,0 0 0 3px #0891b2}
+    [data-theme=light] .sge-sw,[data-theme=light] .sge-row input[type=color].sge-plain,[data-theme=light] .sge-row button{border-color:rgba(0,0,0,.22)}
   `;
   const G = () => root.StudioGradient;
   const stopOp = (s) => (s && s.opacity != null && !isNaN(s.opacity) ? Math.max(0, Math.min(1, +s.opacity)) : 1);

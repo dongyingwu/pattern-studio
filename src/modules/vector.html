@@ -436,6 +436,31 @@
     .workspace { height: 68vh; min-height: 460px; }
     .topbar-center, .suite-switch { display: none; }
   }
+
+  /* ---- Light theme ---- */
+  :root[data-theme="light"] {
+    --bg-app: #eef0f4; --bg-panel: #ffffff; --bg-elev: #f3f5f8; --bg-hover: #e7eaf0; --bg-input: #ffffff;
+    --border: #d7dbe3; --border-strong: #bcc3cf;
+    --text: #1b1f29; --text-dim: #4a5366; --text-muted: #6c7588;
+    --accent: #4f46e5; --accent-bright: #4338ca; --accent-soft: rgba(79, 70, 229, 0.12);
+    --cyan: #0891b2; --success: #059669; --success-soft: rgba(5, 150, 105, 0.12);
+    --danger: #dc2626; --danger-soft: rgba(220, 38, 38, 0.10); --warn: #d97706;
+  }
+  [data-theme="light"] .btn-primary:hover { background: #4338ca; border-color: #4338ca; }
+  [data-theme="light"] .meta-badge { color: #047857; }
+  [data-theme="light"] .pane-header, [data-theme="light"] .canvas-pill { background: rgba(255, 255, 255, 0.92); }
+  [data-theme="light"] input[type="range"]::-webkit-slider-thumb { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }
+  [data-theme="light"] .frame-sel-btn.active { box-shadow: 0 0 0 2px #eab308, 0 0 0 3px #1e3a8a; }
+  [data-theme="light"] .toast { background: #ffffff; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.15); }
+  [data-theme="light"] .stage-wrap { background: repeating-conic-gradient(#dcdfe4 0 25%, #eceef1 0 50%) 0 0 / 20px 20px; }
+  [data-theme="light"] .btn-danger:hover, [data-theme="light"] .layer-act.del:hover, [data-theme="light"] .tp-danger:hover { color: #b91c1c; }
+  [data-theme="light"] .tool-btn.active { background: rgba(8, 145, 178, 0.12); color: #0e7490; }
+  [data-theme="light"] .layer-swatch { border-color: rgba(0, 0, 0, 0.18); background-color: #f0f0f0; }
+  [data-theme="light"] .layer-act:hover { background: rgba(0, 0, 0, 0.06); }
+  [data-theme="light"] .studio-add-k { color: #7a4f12; border-color: rgba(154, 106, 31, 0.45);
+    background: linear-gradient(135deg, rgba(232, 199, 150, 0.45), rgba(217, 180, 107, 0.25)); }
+  [data-theme="light"] .studio-add-k:hover:not(:disabled) { color: #5c3a0a; border-color: #9a6a1f;
+    background: linear-gradient(135deg, rgba(232, 199, 150, 0.65), rgba(217, 180, 107, 0.4)); }
 </style>
 </head>
 <body>
@@ -1915,12 +1940,14 @@
     if (state.showGuide || state.moveFrameMode) {
       const sw = 1.8 / z;
       const cl = 8 / z;
-      const strokeCol = state.moveFrameMode ? '#facc15' : '#818cf8';
+      const light = document.documentElement.dataset.theme === 'light';
+      const strokeCol = state.moveFrameMode ? '#facc15' : (light ? '#4f46e5' : '#818cf8');
+      const crossCol = light ? 'rgba(0,0,0,0.4)' : 'rgba(255,255,255,0.35)';
       scene += `<g transform="translate(${fmt(fx)} ${fmt(fy)}) rotate(${fmt(fr)})">`;
-      scene += `<g pointer-events="none" opacity="${state.moveFrameMode ? 1 : 0.55}">`;
-      scene += `<line x1="${fmt(-cl)}" y1="0" x2="${fmt(cl)}" y2="0" stroke="rgba(255,255,255,0.35)" stroke-width="${fmt(1 / z)}"/>`;
-      scene += `<line x1="0" y1="${fmt(-cl)}" x2="0" y2="${fmt(cl)}" stroke="rgba(255,255,255,0.35)" stroke-width="${fmt(1 / z)}"/>`;
-      scene += `<path d="${frameD}" fill="none" stroke="#0f1116" stroke-width="${fmt(sw + 1.4 / z)}" opacity="0.7"/>`;
+      scene += `<g pointer-events="none" opacity="${state.moveFrameMode ? 1 : (light ? 0.8 : 0.55)}">`;
+      scene += `<line x1="${fmt(-cl)}" y1="0" x2="${fmt(cl)}" y2="0" stroke="${crossCol}" stroke-width="${fmt(1 / z)}"/>`;
+      scene += `<line x1="0" y1="${fmt(-cl)}" x2="0" y2="${fmt(cl)}" stroke="${crossCol}" stroke-width="${fmt(1 / z)}"/>`;
+      scene += `<path d="${frameD}" fill="none" stroke="${light ? '#ffffff' : '#0f1116'}" stroke-width="${fmt(sw + 1.4 / z)}" opacity="0.7"/>`;
       scene += `<path d="${frameD}" fill="none" stroke="${strokeCol}" stroke-width="${fmt(sw)}" stroke-dasharray="${fmt(6 / z)} ${fmt(3 / z)}"/>`;
       scene += `</g>`;
       // Size handles, as in raster seamless
@@ -3476,7 +3503,7 @@
     const d = w.document;
     d.open();
     d.write(`<!doctype html><html lang="${document.documentElement.lang}"><head><meta charset="utf-8"><title>${t('toolPanel')}</title></head><body class="tp-window"></body></html>`);
-    d.close();
+    d.close(); Studio.themeDoc(d);
     document.querySelectorAll('style').forEach((s) => d.head.appendChild(s.cloneNode(true)));
     d.body.appendChild(d.adoptNode(toolPanel));
     toolDock.classList.add('empty');
@@ -4069,6 +4096,7 @@
     Studio.onLang(setLang);
     setTimeout(() => setLang(Studio.lang), 0);
   }
+  Studio.onTheme(() => renderAll()); // frame guide colours follow the theme
 
   // Language & view mode
   document.querySelectorAll('#langSeg button').forEach((b) => b.addEventListener('click', () => {

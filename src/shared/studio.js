@@ -10,15 +10,17 @@
   function createHub() {
     const read = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
     const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
-    const listeners = { lang: new Set(), cmyk: new Set(), library: new Set() };
+    const listeners = { lang: new Set(), cmyk: new Set(), theme: new Set(), library: new Set() };
     const emit = (ev, v) => listeners[ev].forEach((fn) => { try { fn(v); } catch (e) { console.error(e); } });
     const hub = {
       lang: read('studio.lang', /^zh/i.test(navigator.language) ? 'zh' : 'en'),
       cmyk: read('studio.cmyk', false),
+      theme: read('studio.theme', 'dark') === 'light' ? 'light' : 'dark',
       library: read('studio.library', []),
       on(ev, fn) { listeners[ev].add(fn); return () => listeners[ev].delete(fn); },
       setLang(l) { hub.lang = l; write('studio.lang', l); emit('lang', l); },
       setCmyk(on) { hub.cmyk = !!on; write('studio.cmyk', hub.cmyk); emit('cmyk', hub.cmyk); },
+      setTheme(t) { hub.theme = t === 'light' ? 'light' : 'dark'; write('studio.theme', hub.theme); emit('theme', hub.theme); },
       /** Returns false (and keeps the old library) when storage is full. */
       addElement(el) {
         const next = [...hub.library, { id: 'el' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ...el }];
@@ -36,6 +38,17 @@
     return hub;
   }
   const hub = isModule ? window.parent.StudioHub : (window.StudioHub = createHub());
+
+  // ---------------- Theme ----------------
+  /** Marks a document (this page or a pop-out window) with the current theme and keeps it in step.
+   *  Pages style the light theme with :root[data-theme="light"] rules. */
+  function themeDoc(doc) {
+    const apply = (t) => { const r = doc.documentElement; if (r) { r.dataset.theme = t; r.style.colorScheme = t; } };
+    apply(hub.theme);
+    const off = hub.on('theme', (t) => { const w = doc.defaultView; if (!w || w.closed) off(); else apply(t); });
+    return off;
+  }
+  themeDoc(document);
 
   // ---------------- Strings ----------------
   const TX = {
@@ -88,6 +101,16 @@
       .studio-cmyk-pop .st{display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:6px}
       .studio-cmyk-pop .st.warn span{color:#f0a35e}
       .studio-cmyk-pop button{all:unset;cursor:pointer;padding:2px 8px;border:1px solid #4a4c53;border-radius:5px}
+      [data-theme=light] .studio-cmyk-pop{background:#fff;color:#1c1d20;border-color:#d4d2cc;box-shadow:0 12px 36px rgba(0,0,0,.18)}
+      [data-theme=light] .studio-cmyk-pop .r b.c{color:#0284c7}[data-theme=light] .studio-cmyk-pop .r b.m{color:#db2777}[data-theme=light] .studio-cmyk-pop .r b.y{color:#a16207}[data-theme=light] .studio-cmyk-pop .r b.k{color:#334155}[data-theme=light] .studio-cmyk-pop .r b.a{color:#8a5a14}
+      [data-theme=light] .studio-cmyk-pop input[type=range]{border-color:rgba(0,0,0,.18)}
+      [data-theme=light] .studio-cmyk-pop input[type=range]::-webkit-slider-thumb{border-color:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.45)}
+      [data-theme=light] .studio-cmyk-pop input[type=number]{background:#f6f5f2;color:#1c1d20;border-color:#d4d2cc}
+      [data-theme=light] .studio-cmyk-pop .sw{border-color:#d4d2cc;background:repeating-conic-gradient(#d8d8d8 0 25%,#fff 0 50%) 0 0/10px 10px}
+      [data-theme=light] .studio-cmyk-pop .st.warn span{color:#b45309}
+      [data-theme=light] .studio-cmyk-pop button{border-color:#c4c2bb}
+      [data-theme=light] .studio-cmyk-pop [data-hex]{color:#6b6963!important}
+      [data-theme=light] .studio-toast{background:#1c1d20;color:#f4f3f0}
       .studio-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:99999;background:#e9e7e2;color:#151618;padding:7px 14px;border-radius:7px;font:13px "Segoe UI","Microsoft YaHei",sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.35)}
     `;
     doc.head.appendChild(s);
@@ -239,11 +262,13 @@
     canPopOut,
     get lang() { return hub.lang; },
     get cmyk() { return hub.cmyk; },
+    get theme() { return hub.theme; },
     get library() { return hub.library; },
     onLang: (fn) => hub.on('lang', fn),
     onCmyk: (fn) => hub.on('cmyk', fn),
+    onTheme: (fn) => hub.on('theme', fn),
     onLibrary: (fn) => hub.on('library', fn),
-    setLang: hub.setLang, setCmyk: hub.setCmyk,
+    setLang: hub.setLang, setCmyk: hub.setCmyk, setTheme: hub.setTheme, themeDoc,
     addElement: hub.addElement, removeElement: hub.removeElement,
     send, exportImage, openCmykPicker, download, blobToDataUrl, toast, attachCmykChips, tx
   };

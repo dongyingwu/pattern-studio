@@ -14,7 +14,7 @@
 
   const TX = {
     zh: {
-      appName: '纹样工坊', appSub: 'Pattern Studio', cmykMode: 'CMYK 印刷色', cmykTip: '打开后：取色框旁出现 CMYK 滑块，导出默认转为印刷安全色',
+      appName: '纹样工坊', appSub: 'Pattern Studio', cmykMode: 'CMYK 印刷色', themeDark: '深色', themeLight: '浅色', cmykTip: '打开后：取色框旁出现 CMYK 滑块，导出默认转为印刷安全色',
       navHome: '开始', grpCreate: '① 素材', grpPattern: '② 图案',
       navKaleido: '万花筒', navMarble: '浮水染纸', navSeamless: '位图无缝纹理', navVectorPat: '矢量无缝纹理', navTrace: '位图转矢量', navRasterize: '矢量转位图',
       homeTitle: '从一张图到一块无缝纹样', homeLead: '导入图片或新建一张，再把它做成可以无限平铺的图案，导出 PNG 或 SVG。',
@@ -29,7 +29,7 @@
       toSeamlessSvg: '当位图做无缝纹理', badFile: '只支持 JPG、PNG、SVG', sentTo: '已送到：', sendFail: '发送失败，请重试'
     },
     en: {
-      appName: 'Pattern Studio', appSub: '纹样工坊', cmykMode: 'CMYK print colours', cmykTip: 'When on: CMYK sliders appear next to colour pickers and exports convert to print-safe colours by default',
+      appName: 'Pattern Studio', appSub: '纹样工坊', cmykMode: 'CMYK print colours', themeDark: 'Dark', themeLight: 'Light', cmykTip: 'When on: CMYK sliders appear next to colour pickers and exports convert to print-safe colours by default',
       navHome: 'Start', grpCreate: '1 Source', grpPattern: '2 Pattern',
       navKaleido: 'Kaleidoscope', navMarble: 'Marbling', navSeamless: 'Raster seamless', navVectorPat: 'Vector seamless', navTrace: 'Trace to vector', navRasterize: 'Vector to raster',
       homeTitle: 'From one image to a seamless pattern', homeLead: 'Import an image or make a new one, turn it into a pattern that tiles without seams, and export PNG or SVG.',
@@ -111,6 +111,10 @@
   }
   document.querySelectorAll('#langSeg button').forEach((b) => b.addEventListener('click', () => hub.setLang(b.dataset.lang)));
   hub.on('lang', applyLang);
+  const applyTheme = () => document.querySelectorAll('#themeSeg button').forEach((b) => b.classList.toggle('on', b.dataset.themeSet === hub.theme));
+  document.querySelectorAll('#themeSeg button').forEach((b) => b.addEventListener('click', () => hub.setTheme(b.dataset.themeSet)));
+  hub.on('theme', applyTheme);
+  applyTheme();
   $('cmykToggle').checked = hub.cmyk;
   $('cmykToggle').addEventListener('change', (e) => hub.setCmyk(e.target.checked));
 
@@ -159,6 +163,7 @@
     d.open();
     d.write(`<!doctype html><html lang="${document.documentElement.lang}"><head><meta charset="utf-8"><title>${t('libTitle')}</title></head><body class="lib-window"></body></html>`);
     d.close();
+    Studio.themeDoc(d);
     const st = d.createElement('style');
     for (const sheet of document.styleSheets) {
       try { for (const rule of sheet.cssRules) st.textContent += rule.cssText + '\n'; } catch { /* ignore */ }
