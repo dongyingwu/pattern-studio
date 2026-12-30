@@ -222,6 +222,23 @@ pattern-studio/
 └── test/                    # Node unit tests & full Electron E2E verification suite
 ```
 
+## License
+
+Pattern Studio is free and open-source software, licensed under the
+[GNU Affero General Public License v3.0 or later](LICENSE) (AGPL-3.0-or-later).
+
+- You may use, study, change and share it, also for commercial work.
+- If you distribute it or a changed version, you must release the full source
+  code under the same license.
+- If you let people use a changed version over a network, for example as a
+  website, you must offer them its source code too.
+
+The patterns and images you make with Pattern Studio belong to you. The license
+covers the software, not your artwork.
+
+Bundled third-party code keeps its own license: Electron, Tailwind CSS and
+polygon-clipping (MIT), and the Go runtime in the trace engine (BSD-3-Clause).
+
 ---
 
 ## 纹样工坊（中文简介）
@@ -232,3 +249,7 @@ pattern-studio/
 2. **万花魔镜（Kaleidoscope）**：内置三镜 60°、双镜 V 型、四镜正方等 **8 种光学镜腔** 及敦煌宝花、唐三彩、青花瓷、仿玉等传统色系；支持将你自己的原创矢量图形加入共享元素库参与光学碰撞，并直接导出可无限平铺的六边形/方块重复单元 SVG。
 3. **位图转矢量 & 矢量转位图**：内置本地 WebAssembly 矢量化引擎（支持彩色分层、线稿中线描边追踪、黑白剪影），以及最高 `8192 px` 透明背景印刷安全色 PNG 渲染。
 4. **位图无缝纹理 & 矢量无缝纹理**：涵盖正方形、长方形、菱形、斜方形、正六边形、三角形 **6 大几何选框**；支持图形跨边界实时镜像预览、贝塞尔节点编辑、多色标渐变、布尔运算、实时 CMYK 总墨量（`TIC ≤ 300%`）检测，以及与 **Inkscape / Affinity Designer** 直接 `Ctrl+C / Ctrl+V` 无损复制粘贴 SVG 矢量图形。
+
+### 许可协议
+
+纹样工坊是自由开源软件，采用 [GNU Affero 通用公共许可证 第 3 版或更高版本](LICENSE)（AGPL-3.0-or-later）：可自由使用、研究、修改和分享（包括商业用途）；分发本软件或其修改版时，必须以同一许可证公开全部源代码；通过网络（如网站）向他人提供修改版时，也必须向其提供源代码。你用纹样工坊创作的纹样和图片归你所有，许可证只约束软件本身。
