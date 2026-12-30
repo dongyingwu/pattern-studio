@@ -3,30 +3,30 @@ plugins {
 }
 
 android {
-    namespace 'org.patternstudio.app'
-    compileSdk 35
+    namespace = 'org.patternstudio.app'
+    compileSdk = 35
 
     defaultConfig {
-        applicationId "org.patternstudio.app"
-        minSdk 24
-        targetSdk 35
-        versionCode 1
-        versionName "1.0.0"
+        applicationId = "org.patternstudio.app"
+        minSdk = 24
+        targetSdk = 35
+        versionCode = 1
+        versionName = "1.0.0"
     }
 
     buildTypes {
         debug {
-            debuggable true
+            debuggable = true
         }
         release {
-            minifyEnabled false
+            minifyEnabled = false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
 
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_17
-        targetCompatibility JavaVersion.VERSION_17
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
 }
 
