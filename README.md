@@ -196,6 +196,9 @@ HarmonyOS 2 to 4 can install the Android APK. HarmonyOS NEXT (5 and later) needs
 native project in `harmony/`, which shows the web app in ArkWeb. It is not built by CI:
 the HarmonyOS SDK and signing need a Huawei developer account.
 
+> **Untested.** The `harmony/` project has not yet been built or run on a HarmonyOS device.
+> Treat it as a starting point and expect to fix build or runtime problems.
+
 1. Install [DevEco Studio](https://developer.huawei.com/consumer/en/deveco-studio/).
 2. Copy the web app into the project: `npm run harmony:web`. Run it again after each change to `src/`.
 3. Open the `harmony/` folder in DevEco Studio and let it sync.
