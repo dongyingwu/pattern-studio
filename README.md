@@ -254,6 +254,10 @@ Pattern Studio is free and open-source software, licensed under the
 The patterns and images you make with Pattern Studio belong to you. The license
 covers the software, not your artwork.
 
+**Name and logo.** The code is AGPL-3.0, so you may publish changed versions. Please give
+your version its own name, app ID and icon, and do not call it "Pattern Studio" or "纹样工坊",
+so users can tell it apart from this project.
+
 Bundled third-party code keeps its own license: Electron, Tailwind CSS and
 polygon-clipping (MIT), and the Go runtime in the trace engine (BSD-3-Clause).
 
@@ -271,3 +275,5 @@ polygon-clipping (MIT), and the Go runtime in the trace engine (BSD-3-Clause).
 ### 许可协议
 
 纹样工坊是自由开源软件，采用 [GNU Affero 通用公共许可证 第 3 版或更高版本](LICENSE)（AGPL-3.0-or-later）：可自由使用、研究、修改和分享（包括商业用途）；分发本软件或其修改版时，必须以同一许可证公开全部源代码；通过网络（如网站）向他人提供修改版时，也必须向其提供源代码。你用纹样工坊创作的纹样和图片归你所有，许可证只约束软件本身。
+
+**名称与图标：** 代码采用 AGPL-3.0，你可以发布修改版，但请为你的版本使用自己的名称、应用 ID 和图标，不要称为“纹样工坊”或“Pattern Studio”，以便用户区分。
