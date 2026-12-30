@@ -51,6 +51,7 @@
     },
     "nsis": {
       "oneClick": false,
+      "license": "LICENSE",
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
