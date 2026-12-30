@@ -179,7 +179,7 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        webView.addJavascriptInterface(new AndroidBridge(), "AndroidBridge");
+        webView.addJavascriptInterface(new NativeBridge(), "NativeBridge");
     }
 
     private void saveExport(@NonNull String dataUrl, @NonNull String rawFilename) {
@@ -321,14 +321,14 @@ public class MainActivity extends AppCompatActivity {
     protected void onDestroy() {
         ioExecutor.shutdown();
         if (webView != null) {
-            webView.removeJavascriptInterface("AndroidBridge");
+            webView.removeJavascriptInterface("NativeBridge");
             webView.destroy();
             webView = null;
         }
         super.onDestroy();
     }
 
-    private final class AndroidBridge {
+    private final class NativeBridge {
         @JavascriptInterface
         public void saveFile(String dataUrl, String filename) {
             if (dataUrl == null || dataUrl.isEmpty()) {

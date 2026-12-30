@@ -190,6 +190,23 @@ npm run dist:linux    # Linux x64 AppImage & DEB
 npm run dist:android  # Android APK via Gradle
 ```
 
+### HarmonyOS
+
+HarmonyOS 2 to 4 can install the Android APK. HarmonyOS NEXT (5 and later) needs the
+native project in `harmony/`, which shows the web app in ArkWeb. It is not built by CI:
+the HarmonyOS SDK and signing need a Huawei developer account.
+
+1. Install [DevEco Studio](https://developer.huawei.com/consumer/en/deveco-studio/).
+2. Copy the web app into the project: `npm run harmony:web`. Run it again after each change to `src/`.
+3. Open the `harmony/` folder in DevEco Studio and let it sync.
+4. For a test build, sign in under **File > Project Structure > Signing Configs** and turn on
+   automatic signing. Then run the app on a device or the emulator.
+5. For AppGallery, request a release certificate and profile in AppGallery Connect, add them
+   to the signing config, and build the `.app` with **Build > Build Hap(s)/APP(s) > Build APP(s)**.
+
+The wrapper serves the files from `https://app.patternstudio.local/` and saves exports
+through the system save dialog (`NativeBridge.saveFile`, the same bridge the Android app uses).
+
 ---
 
 ## Keyboard & Canvas Shortcuts
@@ -219,6 +236,7 @@ pattern-studio/
 │   ├── shared/              # Studio bridge, CMYK gamut math, gradient editor, Bézier geometry, SVG sanitizer
 │   └── modules/             # kaleidoscope, marbling, trace (WASM), rasterize, seamless, vector
 ├── android/                 # Native Android WebView wrapper & file-export bridge
+├── harmony/                 # HarmonyOS NEXT (ArkTS + ArkWeb) wrapper, built with DevEco Studio
 └── test/                    # Node unit tests & full Electron E2E verification suite
 ```
 

@@ -61,16 +61,17 @@
   const blobToDataUrl = (blob) => new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(blob); });
   const canvasToBlob = (c, type, q) => new Promise((res) => c.toBlob(res, type, q));
 
-  function getAndroidBridge() {
-    try { return window.AndroidBridge || (window.parent && window.parent.AndroidBridge) || null; } catch { return null; }
+  // Set by the Android and HarmonyOS wrappers: NativeBridge.saveFile(dataUrl, filename).
+  function getNativeBridge() {
+    try { return window.NativeBridge || (window.parent && window.parent.NativeBridge) || null; } catch { return null; }
   }
-  const canPopOut = !getAndroidBridge();
+  const canPopOut = !getNativeBridge();
   if (!window.__onStudioSaveResult) {
     window.__onStudioSaveResult = (_ok, msg) => { if (msg) toast(msg); };
   }
 
   function download(blob, filename) {
-    const bridge = getAndroidBridge();
+    const bridge = getNativeBridge();
     if (bridge && typeof bridge.saveFile === 'function') {
       blobToDataUrl(blob).then((dataUrl) => bridge.saveFile(dataUrl, filename));
       return;

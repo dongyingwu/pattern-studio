@@ -1,0 +1,17 @@
+# Build output and local tool state
+/.hvigor/
+/oh_modules/
+/build/
+/entry/build/
+/entry/oh_modules/
+/local.properties
+/.idea/
+*.hap
+*.app
+# Copied from ../src by sync-web.mjs before each build
+/entry/src/main/resources/rawfile/www/
+# Signing material stays on your machine
+*.p12
+*.p7b
+*.cer
+*.csr

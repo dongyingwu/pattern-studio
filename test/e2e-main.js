@@ -470,6 +470,14 @@ async function run(win) {
   const after = await inFrame(win, 'vector', `window.__studio.toolDoc().querySelectorAll('#layerList > *').length`);
   check('trace → vector adds a layer', after > before, `${before} -> ${after}`);
 
+  // Native app wrappers (Android, HarmonyOS) receive exports through window.NativeBridge
+  await shell(win, `window.__saved = null; window.NativeBridge = { saveFile: (d, f) => { window.__saved = [f, d.slice(0, 22)]; } }; 0`);
+  await inFrame(win, 'vector', `Studio.download(new Blob(['<svg/>'], { type: 'image/svg+xml' }), 'bridge-test.svg'); 0`);
+  await sleep(500);
+  const bridged = await shell(win, `window.__saved`);
+  await shell(win, `delete window.NativeBridge`);
+  check('exports go to window.NativeBridge when present', bridged && bridged[0] === 'bridge-test.svg' && bridged[1].startsWith('data:image/svg+xml'), JSON.stringify(bridged));
+
   // Theme: Dark / Light switch reaches the shell, every module and the pop-out windows
   const LUM = `const lum = (c) => { const m = c.match(/[\\d.]+/g).map(Number); return (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255; };`;
   const probe = (sel) => `(() => { ${LUM} const el = document.querySelector('${sel}') || document.body; return { theme: document.documentElement.dataset.theme, bg: lum(getComputedStyle(el).backgroundColor), ink: lum(getComputedStyle(el).color) }; })()`;

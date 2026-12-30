@@ -13,7 +13,8 @@
     "dist": "tools/build-win.sh",
     "dist:linux": "electron-builder --linux",
     "dist:mac": "electron-builder --mac",
-    "dist:android": "gradle -p android assembleDebug"
+    "dist:android": "gradle -p android assembleDebug",
+    "harmony:web": "node harmony/sync-web.mjs"
   },
   "devDependencies": {
     "electron": "45.8.2",
