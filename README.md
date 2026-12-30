@@ -246,23 +246,27 @@ pattern-studio/
 ## License
 
 Pattern Studio is free and open-source software, licensed under the
-[GNU Affero General Public License v3.0 or later](LICENSE) (AGPL-3.0-or-later).
+**GNU Affero General Public License v3.0 or later** (`AGPL-3.0-or-later`).
+See [LICENSE](LICENSE) for the full text.
 
-- You may use, study, change and share it, also for commercial work.
-- If you distribute it or a changed version, you must release the full source
-  code under the same license.
-- If you let people use a changed version over a network, for example as a
-  website, you must offer them its source code too.
+- You may use, study, change and share this software, including for commercial purposes.
+- If you distribute the software or a changed version, you must release the full
+  corresponding source code under the same license.
+- If you make a changed version available to users over a network (for example as a
+  web service), you must also offer them the corresponding source code.
+- **Your artwork belongs to you.** The license covers the software only, not the
+  patterns, images or SVGs you create with Pattern Studio.
 
-The patterns and images you make with Pattern Studio belong to you. The license
-covers the software, not your artwork.
+**Names and logo.** Under Section 7(e) of the AGPL-3.0, this license does not grant
+permission to use the names **"Pattern Studio"** or **"纹样工坊"**, or the project logo,
+to brand or endorse changed versions. If you publish a fork, please also give it its own
+app ID (not `org.patternstudio.app`), so users can tell it apart from this project.
 
-**Name and logo.** The code is AGPL-3.0, so you may publish changed versions. Please give
-your version its own name, app ID and icon, and do not call it "Pattern Studio" or "纹样工坊",
-so users can tell it apart from this project.
-
-Bundled third-party code keeps its own license: Electron, Tailwind CSS and
-polygon-clipping (MIT), and the Go runtime in the trace engine (BSD-3-Clause).
+**Third-party notices.** Bundled third-party components keep their own licenses:
+polygon-clipping, splaytree, Tailwind CSS and Electron (MIT), tslib helpers inside
+polygon-clipping (Apache-2.0), and the Go runtime in the trace engine (BSD-3-Clause).
+Their copyright notices and license texts are in
+[`src/THIRD_PARTY_NOTICES.txt`](src/THIRD_PARTY_NOTICES.txt), which ships with every build.
 
 ---
 
@@ -277,6 +281,13 @@ polygon-clipping (MIT), and the Go runtime in the trace engine (BSD-3-Clause).
 
 ### 许可协议
 
-纹样工坊是自由开源软件，采用 [GNU Affero 通用公共许可证 第 3 版或更高版本](LICENSE)（AGPL-3.0-or-later）：可自由使用、研究、修改和分享（包括商业用途）；分发本软件或其修改版时，必须以同一许可证公开全部源代码；通过网络（如网站）向他人提供修改版时，也必须向其提供源代码。你用纹样工坊创作的纹样和图片归你所有，许可证只约束软件本身。
+纹样工坊（Pattern Studio）是自由开源软件，采用 **GNU Affero 通用公共许可证第 3 版或更高版本（AGPL-3.0-or-later）**。完整协议文本见 [LICENSE](LICENSE)。
 
-**名称与图标：** 代码采用 AGPL-3.0，你可以发布修改版，但请为你的版本使用自己的名称、应用 ID 和图标，不要称为“纹样工坊”或“Pattern Studio”，以便用户区分。
+- 你可以自由使用、研究、修改和分享本软件（包括商业用途）。
+- 分发本软件或其修改版时，必须以同一许可证公开全部对应的源代码。
+- 通过网络（如网站或在线服务）向他人提供修改版时，也必须向其提供对应的源代码。
+- **作品归你所有。** 本许可协议只约束软件本身，不约束你用纹样工坊创作的纹样、图片或 SVG。
+
+**名称与图标：** 根据 AGPL-3.0 第 7(e) 条，本许可证不授予将 **“纹样工坊”**、**“Pattern Studio”** 名称或项目图标用于修改版品牌标识或背书的权利。如果你发布修改版，也请使用自己的应用 ID（不要用 `org.patternstudio.app`），以便用户区分。
+
+**第三方组件：** 内置的第三方组件保留各自的许可证：polygon-clipping、splaytree、Tailwind CSS 和 Electron（MIT），polygon-clipping 内的 tslib 辅助代码（Apache-2.0），以及矢量化引擎中的 Go 运行时（BSD-3-Clause）。版权声明和协议全文见 [`src/THIRD_PARTY_NOTICES.txt`](src/THIRD_PARTY_NOTICES.txt)，该文件随所有安装包一同分发。
