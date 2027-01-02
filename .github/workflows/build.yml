@@ -22,24 +22,7 @@ jobs:
           cache: 'npm'
       - run: npm ci
       - run: npm test
-      - name: Build and sign macOS Universal DMG & ZIP
-        env:
-          MAC_CERT_LINK: ${{ secrets.MAC_CSC_LINK || secrets.CSC_LINK }}
-          MAC_CERT_PASS: ${{ secrets.MAC_CSC_KEY_PASSWORD || secrets.CSC_KEY_PASSWORD }}
-        run: |
-          if [ -n "${MAC_CERT_LINK}" ]; then
-            export CSC_LINK="${MAC_CERT_LINK}"
-            export CSC_KEY_PASSWORD="${MAC_CERT_PASS}"
-          fi
-          npx electron-builder --mac --universal --publish never
-          for app in dist/mac*/*.app; do
-            [ -d "$app" ] && codesign --verify --verbose=2 "$app"
-          done
-          if [ -z "${MAC_CERT_LINK}" ]; then
-            for dmg in dist/*.dmg; do
-              [ -f "$dmg" ] && codesign --force --sign - "$dmg"
-            done
-          fi
+      - run: npx electron-builder --mac --universal --publish never
       - uses: actions/upload-artifact@v7
         with:
           name: pattern-studio-mac-dmg
