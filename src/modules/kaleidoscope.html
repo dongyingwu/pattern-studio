@@ -6,17 +6,17 @@
   <title>万花魔镜 · 花草叶万花镜</title>
   <style>
     :root {
-      --bg-0: #120e0b;
-      --bg-1: #1e1712;
-      --panel-bg: rgba(24, 18, 14, 0.90);
-      --panel-border: rgba(214, 178, 108, 0.22);
-      --text-main: #f5ebd6;
-      --text-muted: rgba(245, 235, 214, 0.62);
-      --gold: #d9b46b;
-      --gold-soft: rgba(217, 180, 107, 0.20);
-      --gold-border: rgba(217, 180, 107, 0.56);
-      --cinnabar: #b83b32;
-      --cinnabar-soft: rgba(184, 59, 50, 0.28);
+      --bg-0: #0c1117;
+      --bg-1: #141c25;
+      --panel-bg: #141c25;
+      --panel-border: #2b3e52;
+      --text-main: #e6edf5;
+      --text-muted: #8397aa;
+      --gold: #7eb2dc;
+      --gold-soft: #1c2e3f;
+      --gold-border: #7eb2dc;
+      --cinnabar: #3e6a8d;
+      --cinnabar-soft: rgba(62, 106, 141, 0.28);
     }
 
     * {
@@ -32,7 +32,7 @@
       height: 100%;
       overflow: hidden;
       background:
-        radial-gradient(circle at 38% 50%, #2a2018 0%, #15100c 56%, #090705 100%);
+        radial-gradient(circle at 38% 50%, #192432 0%, #0f161f 56%, #090d12 100%);
       color: var(--text-main);
       font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "SimSun", Georgia, serif;
     }
@@ -43,10 +43,10 @@
       position: fixed;
       inset: 0;
       pointer-events: none;
-      opacity: 0.045;
+      opacity: 0.04;
       background-image:
-        repeating-linear-gradient(45deg, rgba(217, 180, 107, 0.4) 0, rgba(217, 180, 107, 0.4) 1px, transparent 1px, transparent 28px),
-        repeating-linear-gradient(-45deg, rgba(217, 180, 107, 0.4) 0, rgba(217, 180, 107, 0.4) 1px, transparent 1px, transparent 28px);
+        repeating-linear-gradient(45deg, rgba(126, 178, 220, 0.35) 0, rgba(126, 178, 220, 0.35) 1px, transparent 1px, transparent 28px),
+        repeating-linear-gradient(-45deg, rgba(126, 178, 220, 0.35) 0, rgba(126, 178, 220, 0.35) 1px, transparent 1px, transparent 28px);
       z-index: 0;
     }
 
@@ -190,26 +190,192 @@
       background: #0d0a08;
     }
 
-    /* Right: Lacquerware Control Sidebar */
+    /* Right: Lacquerware Control Sidebar (Tabbed + Pinned Footer) */
     .sidebar {
       height: 100%;
       background: var(--panel-bg);
       border-left: 1px solid var(--panel-border);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      padding: 44px 16px 24px;
-      overflow-y: auto;
+      padding: 12px 14px 14px;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
-      gap: 11px;
+      gap: 10px;
       z-index: 20;
+    }
+
+    .k-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 4px;
+      border-radius: 10px;
+      background: #1e2936;
+      border: 1px solid var(--panel-border);
+      flex-shrink: 0;
+    }
+
+    .k-tab {
+      appearance: none;
+      border: 1px solid transparent;
+      background: none;
+      color: var(--text-muted);
+      font: 600 11.5px/1.2 inherit;
+      padding: 6px 3px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+
+    .k-tab:hover {
+      color: var(--text-main);
+      background: rgba(126, 178, 220, 0.12);
+    }
+
+    .k-tab.active {
+      background: var(--gold-soft);
+      border-color: var(--gold-border);
+      color: var(--text-main);
+    }
+
+    .k-tab-badge {
+      font-size: 10px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: rgba(126, 178, 220, 0.18);
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .k-tab-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      scrollbar-width: thin;
+      scrollbar-color: #3e6a8d transparent;
+    }
+
+    .k-pane {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .k-pane.active {
+      display: flex;
+    }
+
+    .sidebar-footer {
+      flex-shrink: 0;
+      padding-top: 8px;
+      border-top: 1px solid var(--panel-border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .k-lib-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+
+    .rail-lib-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 8px;
+      border: 1px solid var(--panel-border);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .rail-lib-item img {
+      width: 26px;
+      height: 26px;
+      object-fit: contain;
+      flex-shrink: 0;
+      border-radius: 4px;
+      background: repeating-conic-gradient(#1d1e21 0 25%, #18191b 0 50%) 0 0 / 8px 8px;
+    }
+
+    .rail-lib-item .name {
+      flex: 1;
+      min-width: 0;
+      font-size: 12px;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rail-lib-item .del {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      border: 0;
+      border-radius: 5px;
+      padding: 0;
+      cursor: pointer;
+      background: none;
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 22px;
+    }
+
+    .rail-lib-item .del:hover {
+      background: #9e3128;
+      color: #fff;
+    }
+
+    .rail-lib-empty {
+      color: var(--text-muted);
+      font-size: 11.5px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+
+    .spread-mode-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .spread-seg {
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3px;
+      padding: 2px;
+      border-radius: 7px;
+      border: 1px solid var(--panel-border);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .spread-seg .chip-btn {
+      padding: 4px 10px;
+      border: 0;
+      border-radius: 5px;
+      font-size: 11px;
     }
 
     .sidebar-section {
       padding: 11px 12px;
       border-radius: 12px;
-      background: rgba(255, 240, 210, 0.03);
-      border: 1px solid rgba(217, 180, 107, 0.14);
+      background: #1e2936;
+      border: 1px solid var(--panel-border);
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -231,14 +397,14 @@
       gap: 6px;
     }
 
-    /* Tiny cinnabar seal dot */
+    /* Accent bar dot */
     .seal-dot {
       display: inline-block;
       width: 5px;
       height: 12px;
       border-radius: 1px;
       background: var(--cinnabar);
-      box-shadow: 0 0 6px rgba(184, 59, 50, 0.45);
+      box-shadow: 0 0 6px rgba(62, 106, 141, 0.45);
     }
 
     .sec-val {
@@ -257,21 +423,24 @@
 
     .mirror-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 5px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
     }
 
     .mirror-grid .chip-btn {
-      padding: 6px 2px;
-      font-size: 11px;
+      padding: 7px 6px;
+      font-size: 11.5px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .btn {
       flex: 1;
       min-width: 0;
       appearance: none;
-      border: 1px solid rgba(217, 180, 107, 0.22);
-      background: rgba(255, 244, 220, 0.05);
+      border: 1px solid var(--panel-border);
+      background: #141c25;
       color: var(--text-main);
       font-size: 12px;
       font-weight: 500;
@@ -289,7 +458,8 @@
     }
 
     .btn:hover {
-      background: rgba(217, 180, 107, 0.14);
+      background: #253242;
+      border-color: var(--gold-border);
     }
 
     .btn:active {
@@ -299,17 +469,17 @@
     .btn.active {
       background: var(--gold-soft);
       border-color: var(--gold-border);
-      color: #fce5ad;
+      color: var(--text-main);
     }
 
     .btn-primary {
-      background: linear-gradient(135deg, rgba(184, 59, 50, 0.42), rgba(145, 42, 34, 0.30));
-      border-color: rgba(224, 128, 104, 0.56);
-      color: #ffebd6;
+      background: #3e6a8d;
+      border-color: #7eb2dc;
+      color: #f4f1ec;
     }
 
     .btn-primary:hover {
-      background: linear-gradient(135deg, rgba(184, 59, 50, 0.56), rgba(145, 42, 34, 0.42));
+      background: #4b7ca3;
     }
 
     .chip-btn {
@@ -319,8 +489,8 @@
       font-size: 11px;
       font-weight: 600;
       border-radius: 7px;
-      border: 1px solid rgba(217, 180, 107, 0.2);
-      background: rgba(255, 244, 220, 0.045);
+      border: 1px solid var(--panel-border);
+      background: #141c25;
       color: var(--text-muted);
       cursor: pointer;
       white-space: nowrap;
@@ -330,13 +500,13 @@
 
     .chip-btn:hover {
       color: var(--text-main);
-      background: rgba(217, 180, 107, 0.14);
+      background: #253242;
     }
 
     .chip-btn.active {
       background: var(--gold-soft);
       border-color: var(--gold-border);
-      color: #fce5ad;
+      color: var(--text-main);
     }
 
     .two-mirror-sub {
@@ -368,7 +538,7 @@
       align-items: center;
       justify-content: space-between;
       font-size: 12px;
-      color: rgba(245, 235, 214, 0.88);
+      color: #b6c4d1;
     }
 
     .control-val {
@@ -383,7 +553,7 @@
       width: 100%;
       height: 5px;
       border-radius: 999px;
-      background: rgba(217, 180, 107, 0.22);
+      background: rgba(126, 178, 220, 0.22);
       outline: none;
       cursor: pointer;
     }
@@ -394,9 +564,9 @@
       width: 15px;
       height: 15px;
       border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #f4faf4 0%, #9ac6ae 60%, #4d7866 100%);
-      border: 2px solid #e6c67e;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+      background: #3e6a8d;
+      border: 2px solid #e6edf5;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
     }
 
     .theme-grid {
@@ -405,7 +575,7 @@
       gap: 6px;
     }
 
-    .theme-chip[data-theme="original"] {
+    .theme-chip[data-theme="default"] {
       color: #2f2a22;
       text-shadow: 0 1px 2px rgba(255, 255, 255, 0.85);
     }
@@ -418,15 +588,136 @@
     .custom-theme-panel {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
       padding: 9px 10px;
       border-radius: 9px;
-      background: rgba(255, 240, 210, 0.04);
-      border: 1px dashed rgba(217, 180, 107, 0.34);
+      background: #141c25;
+      border: 1px dashed #3e5b78;
     }
 
     .custom-theme-panel.hidden {
       display: none;
+    }
+
+    .pal-lib-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .pal-lib-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 196px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-right: 2px;
+    }
+
+    .pal-lib-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+      padding: 5px 6px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--panel-border);
+    }
+
+    .pal-lib-row.active {
+      border-color: var(--gold-border);
+      background: var(--gold-soft);
+    }
+
+    .pal-lib-bar {
+      grid-column: 1 / -1;
+      width: 100%;
+      height: 14px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      cursor: pointer;
+    }
+
+    .pal-mini-btn {
+      appearance: none;
+      width: 100%;
+      min-width: 0;
+      text-align: center;
+      border: 1px solid var(--panel-border);
+      background: #18222e;
+      color: var(--text-main);
+      font: 500 10.5px/1.2 -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      padding: 4px 2px;
+      border-radius: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pal-mini-btn:hover {
+      border-color: var(--gold-border);
+      background: #253242;
+    }
+
+    .pal-mini-btn.active {
+      border-color: var(--gold-border);
+      background: var(--gold-soft);
+    }
+
+    .pal-mini-btn.del:hover {
+      background: #8c2f39;
+      border-color: #b84a56;
+      color: #fff;
+    }
+
+    .pal-editor-box {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-top: 7px;
+      border-top: 1px solid var(--panel-border);
+    }
+
+    .pal-editor-box.hidden {
+      display: none;
+    }
+
+    [data-theme="light"] .custom-theme-panel {
+      background: #ded7c6;
+      border-color: #9e7870;
+    }
+
+    [data-theme="light"] .pal-lib-row {
+      background: rgba(255, 255, 255, 0.45);
+      border-color: #b59890;
+    }
+
+    [data-theme="light"] .pal-lib-row.active {
+      background: #dfcbc4;
+      border-color: #560505;
+    }
+
+    [data-theme="light"] .pal-lib-bar {
+      border-color: rgba(64, 12, 12, 0.25);
+    }
+
+    [data-theme="light"] .pal-mini-btn {
+      background: #f4f1ec;
+      border-color: #9e7870;
+      color: #400c0c;
+    }
+
+    [data-theme="light"] .pal-mini-btn:hover {
+      background: #e6dad4;
+      border-color: #560505;
+    }
+
+    [data-theme="light"] .pal-mini-btn.active {
+      background: #dfcbc4;
+      border-color: #560505;
     }
 
     .grad-preview-bar {
@@ -553,19 +844,23 @@
     }
 
     .theme-chip {
-      height: 36px;
+      height: 34px;
       border-radius: 8px;
       border: 1.5px solid rgba(217, 180, 107, 0.28);
       cursor: pointer;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
       font-family: inherit;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.02em;
+      padding: 0 2px;
       color: #fff6e6;
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.72);
       display: flex;
       align-items: center;
       justify-content: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
     }
 
@@ -577,6 +872,11 @@
     .theme-chip[data-theme="jade"] {
       color: #164030;
       text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
+    }
+
+    .theme-chip[data-theme="ruyao"] {
+      color: #1a3540;
+      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.85);
     }
 
     .theme-chip:hover {
@@ -734,45 +1034,59 @@
       }
     }
   
-    /* ---- Light theme: cream paper instead of lacquer ---- */
+    /* ---- Light theme: SeeTone Parchment & Oxblood Dark Red ---- */
     :root[data-theme="light"] {
-      --bg-0: #f6f0e4;
-      --bg-1: #efe5d2;
-      --panel-bg: rgba(255, 252, 245, 0.92);
-      --panel-border: rgba(150, 110, 40, 0.28);
-      --text-main: #2b2118;
-      --text-muted: rgba(43, 33, 24, 0.62);
-      --gold: #8a6420;
-      --gold-soft: rgba(154, 112, 40, 0.16);
-      --gold-border: rgba(138, 100, 32, 0.5);
-      --cinnabar: #a8322a;
-      --cinnabar-soft: rgba(168, 50, 42, 0.16);
+      --bg-0: #e2dbc8;
+      --bg-1: #d9d1bc;
+      --panel-bg: #eae7df;
+      --panel-border: #9e7870;
+      --text-main: #400c0c;
+      --text-muted: #7d534b;
+      --gold: #560505;
+      --gold-soft: #dfcbc4;
+      --gold-border: #560505;
+      --cinnabar: #560505;
+      --cinnabar-soft: rgba(86, 5, 5, 0.16);
     }
     [data-theme="light"], [data-theme="light"] body {
-      background: radial-gradient(circle at 38% 50%, #fbf6ec 0%, #f1e7d4 56%, #e6d8bf 100%);
+      background: radial-gradient(circle at 38% 50%, #ece6d6 0%, #dfd7c4 56%, #d2c9b4 100%);
+      color: #400c0c;
+    }
+    [data-theme="light"] body::before {
+      background-image:
+        repeating-linear-gradient(45deg, rgba(86, 5, 5, 0.22) 0, rgba(86, 5, 5, 0.22) 1px, transparent 1px, transparent 28px),
+        repeating-linear-gradient(-45deg, rgba(86, 5, 5, 0.22) 0, rgba(86, 5, 5, 0.22) 1px, transparent 1px, transparent 28px);
     }
     [data-theme="light"] .eyepiece-rim {
-      box-shadow: 0 22px 54px rgba(60, 40, 15, 0.35), 0 0 42px rgba(217, 180, 107, 0.08),
+      box-shadow: 0 22px 54px rgba(64, 12, 12, 0.28), 0 0 42px rgba(86, 5, 5, 0.08),
         inset 0 2px 5px rgba(255, 240, 200, 0.4), inset 0 -3px 8px rgba(0, 0, 0, 0.82);
     }
-    [data-theme="light"] .sidebar-section, [data-theme="light"] .custom-theme-panel { background: rgba(120, 90, 40, 0.04); border-color: rgba(138, 100, 32, 0.18); }
-    [data-theme="light"] .btn, [data-theme="light"] .chip-btn { border-color: rgba(138, 100, 32, 0.3); background: rgba(255, 255, 255, 0.7); }
-    [data-theme="light"] .btn:hover, [data-theme="light"] .chip-btn:hover { background: rgba(154, 112, 40, 0.14); }
-    [data-theme="light"] .btn.active, [data-theme="light"] .chip-btn.active { background: var(--gold-soft); border-color: var(--gold-border); color: #5e400d; }
-    [data-theme="light"] .btn-primary { background: linear-gradient(135deg, #b83b32, #912a22); border-color: #8f2a22; color: #fff; }
-    [data-theme="light"] .btn-primary:hover { background: linear-gradient(135deg, #c4443a, #9e3128); }
-    [data-theme="light"] .control-label { color: rgba(43, 33, 24, 0.85); }
-    [data-theme="light"] input[type="range"] { background: rgba(154, 106, 31, 0.25); }
-    [data-theme="light"] .theme-chip.active { border-color: #8a6420; }
-    [data-theme="light"] .grad-stop-swatch-btn.open { border-color: #8a6420; }
-    [data-theme="light"] .grad-swatch-grid { background: rgba(255, 252, 245, 0.98); }
-    [data-theme="light"] .grad-swatch-opt:hover { border-color: #2b2118; }
-    [data-theme="light"] .grad-stop-select { background: #ffffff; }
-    [data-theme="light"] .grad-stop-del { background: rgba(120, 90, 40, 0.08); }
-    [data-theme="light"] .snap-modal { background: rgba(60, 45, 30, 0.45); }
-    [data-theme="light"] .snap-card { background: rgba(255, 252, 245, 0.98); }
-    [data-theme="light"] .snap-close { background: rgba(120, 90, 40, 0.1); }
-    [data-theme="light"] .snap-status { color: #8a6420; }
+    [data-theme="light"] .k-tabs { background: #ded7c6; border-color: #9e7870; }
+    [data-theme="light"] .k-tab:hover { background: #d6c9bf; color: #400c0c; }
+    [data-theme="light"] .k-tab-badge { background: #dfcbc4; color: #560505; }
+    [data-theme="light"] .k-tab-body { scrollbar-color: #9e7870 transparent; }
+    [data-theme="light"] .sidebar-section, [data-theme="light"] .custom-theme-panel { background: #ded7c6; border-color: #9e7870; }
+    [data-theme="light"] .spread-seg { background: #eae7df; border-color: #9e7870; }
+    [data-theme="light"] .btn, [data-theme="light"] .chip-btn { border-color: #9e7870; background: #eae7df; color: #560505; }
+    [data-theme="light"] .btn:hover, [data-theme="light"] .chip-btn:hover { background: #d6c9bf; color: #400c0c; }
+    [data-theme="light"] .btn.active, [data-theme="light"] .chip-btn.active, [data-theme="light"] .k-tab.active { background: #dfcbc4; border-color: #560505; color: #400c0c; }
+    [data-theme="light"] .rail-lib-item { background: #eae7df; border-color: #9e7870; }
+    [data-theme="light"] .rail-lib-item img { background: repeating-conic-gradient(#d8d2c5 0 25%, #f5f2eb 0 50%) 0 0 / 8px 8px; }
+    [data-theme="light"] .btn-primary { background: #560505; border-color: #560505; color: #f4f1ec; }
+    [data-theme="light"] .btn-primary:hover { background: #6e0d0d; }
+    [data-theme="light"] .control-label { color: #560505; }
+    [data-theme="light"] input[type="range"] { background: rgba(86, 5, 5, 0.20); }
+    [data-theme="light"] input[type="range"]::-webkit-slider-thumb { background: #560505; border-color: #f4f1ec; }
+    [data-theme="light"] .theme-chip.active { border-color: #560505; box-shadow: 0 0 0 2px rgba(86, 5, 5, 0.35); }
+    [data-theme="light"] .grad-stop-swatch-btn.open { border-color: #560505; }
+    [data-theme="light"] .grad-swatch-grid { background: #f4f1ec; border-color: #9e7870; }
+    [data-theme="light"] .grad-swatch-opt:hover { border-color: #400c0c; }
+    [data-theme="light"] .grad-stop-select { background: #f4f1ec; }
+    [data-theme="light"] .grad-stop-del { background: #dfcbc4; color: #560505; }
+    [data-theme="light"] .snap-modal { background: rgba(64, 12, 12, 0.45); }
+    [data-theme="light"] .snap-card { background: #eae7df; border-color: #9e7870; }
+    [data-theme="light"] .snap-close { background: #dfcbc4; }
+    [data-theme="light"] .snap-status { color: #560505; }
 </style>
 </head>
 <body>
@@ -788,158 +1102,214 @@
       </div>
     </div>
 
-    <!-- Right Lacquerware Control Panel -->
+    <!-- Right Lacquerware Control Panel (4 Tabs + Pinned Export) -->
     <aside class="sidebar" aria-label="万花魔镜参数控制">
-      <!-- Real Optical Mirror Layout (User-Chosen) -->
-      <div class="sidebar-section">
-        <div class="sec-title">
-          <span class="sec-title-left"><span class="seal-dot"></span>镜面布局</span>
-          <span class="sec-val" id="mirrorVal">三镜等边 60°</span>
-        </div>
-        <div class="mirror-grid" id="mirrorSystemBtns">
-          <button class="chip-btn active" data-system="three">三镜等边</button>
-          <button class="chip-btn" data-system="two">双镜V型</button>
-          <button class="chip-btn" data-system="four">四镜正方</button>
-          <button class="chip-btn" data-system="iso45">直角45°</button>
-          <button class="chip-btn" data-system="tri3060">星花30°</button>
-          <button class="chip-btn" data-system="sphere">球形等腰</button>
-          <button class="chip-btn" data-system="rect">长方四镜</button>
-          <button class="chip-btn" data-system="taper">锥形纵深</button>
-        </div>
-
-        <div class="two-mirror-sub hidden" id="twoMirrorSub">
-          <div class="control-label">
-            <span>对称份数（360° ÷ 夹角）</span>
-            <span class="control-val" id="petalVal">6 份（60°）</span>
-          </div>
-          <div class="row-btns" id="petalBtns">
-            <button class="chip-btn" data-petals="3">3</button>
-            <button class="chip-btn" data-petals="4">4</button>
-            <button class="chip-btn" data-petals="5">5</button>
-            <button class="chip-btn active" data-petals="6">6</button>
-            <button class="chip-btn" data-petals="8">8</button>
-            <button class="chip-btn" data-petals="10">10</button>
-            <button class="chip-btn" data-petals="12">12</button>
-          </div>
-        </div>
-
+      <div class="k-tabs" id="kaleidoTabs" role="tablist">
+        <button type="button" class="k-tab active" data-ktab="mode" role="tab">形态</button>
+        <button type="button" class="k-tab" data-ktab="color" role="tab">色彩</button>
+        <button type="button" class="k-tab" data-ktab="motion" role="tab">动态</button>
+        <button type="button" class="k-tab" data-ktab="elements" role="tab"><span>元素库</span><span class="k-tab-badge" id="libCount">0</span></button>
       </div>
 
-      <!-- Traditional Glass & Jade Pieces + Random Mix -->
-      <div class="sidebar-section">
-        <div class="sec-title">
-          <span class="sec-title-left"><span class="seal-dot"></span>内容与色系</span>
-          <span class="sec-val" id="themeNameVal">原色</span>
-        </div>
+      <div class="k-tab-body">
+        <!-- Tab 1: Mirror Layout & Content -->
+        <div class="k-pane active" data-kpane="mode">
+          <div class="sidebar-section">
+            <div class="sec-title">
+              <span class="sec-title-left"><span class="seal-dot"></span>镜面布局</span>
+              <span class="sec-val" id="mirrorVal">三镜等边 60°</span>
+            </div>
+            <div class="mirror-grid" id="mirrorSystemBtns">
+              <button class="chip-btn active" data-system="three">三镜等边</button>
+              <button class="chip-btn" data-system="two">双镜V型</button>
+              <button class="chip-btn" data-system="four">四镜正方</button>
+              <button class="chip-btn" data-system="iso45">直角45°</button>
+              <button class="chip-btn" data-system="tri3060">星花30°</button>
+              <button class="chip-btn" data-system="sphere">球形等腰</button>
+              <button class="chip-btn" data-system="rect">长方四镜</button>
+              <button class="chip-btn" data-system="taper">锥形纵深</button>
+            </div>
 
-        <div class="row-btns" id="contentModeBtns" style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;">
-          <button type="button" class="chip-btn active" data-content="botanical" style="padding:6px 2px;font-size:11px;">花草</button>
-          <button type="button" class="chip-btn" data-content="glass" style="padding:6px 2px;font-size:11px;">碎玻璃</button>
-          <button type="button" class="chip-btn" data-content="oil" style="padding:6px 2px;font-size:11px;">彩油</button>
-          <button type="button" class="chip-btn" data-content="papercut" style="padding:6px 2px;font-size:11px;">剪纸窗花</button>
-          <button type="button" class="chip-btn" data-content="snowflake" style="padding:6px 2px;font-size:11px;">雪花冰晶</button>
-          <button type="button" class="chip-btn" data-content="zaojing" style="padding:6px 2px;font-size:11px;">几何藻井</button>
-          <button type="button" class="chip-btn" data-content="lace" style="padding:6px 2px;font-size:11px;">蕾丝边</button>
-          <button type="button" class="chip-btn" data-content="user" data-elem="user" style="padding:6px 2px;font-size:11px;">我的矢量</button>
-        </div>
-        <div class="control-label" style="margin-top:6px;">
-          <span class="sec-val" id="libCountVal">元素库：0 个</span>
-        </div>
-        <div class="sub-caption" id="libEmptyHint" style="display:none">元素库为空：在“矢量绘图”中选中对象，点“加入万花筒”。</div>
-
-        <div class="theme-grid" id="themeGrid"></div>
-
-        <div class="custom-theme-panel hidden" id="customGradBox">
-          <div class="grad-preview-bar" id="gradPreviewBar"></div>
-          <div class="grad-stops-list" id="gradStopsList"></div>
-          <div class="row-btns" style="align-items:center;">
-            <button class="btn" id="addGradStopBtn" type="button">+ 增中间色</button>
-            <button class="btn" id="subGradStopBtn" type="button">− 减中间色</button>
+            <div class="two-mirror-sub hidden" id="twoMirrorSub">
+              <div class="control-label">
+                <span>对称份数（360° ÷ 夹角）</span>
+                <span class="control-val" id="petalVal">6 份（60°）</span>
+              </div>
+              <div class="row-btns" id="petalBtns">
+                <button class="chip-btn" data-petals="3">3</button>
+                <button class="chip-btn" data-petals="4">4</button>
+                <button class="chip-btn" data-petals="5">5</button>
+                <button class="chip-btn active" data-petals="6">6</button>
+                <button class="chip-btn" data-petals="8">8</button>
+                <button class="chip-btn" data-petals="10">10</button>
+                <button class="chip-btn" data-petals="12">12</button>
+              </div>
+            </div>
           </div>
-          <div class="cmyk-note">起点/终点不可移除，中间色标 0–3 个（CMYK 安全色）</div>
-        </div>
 
-        <div class="control-item">
-          <div class="control-label">
-            <span>背景光</span>
-            <span class="control-val" id="bgLightVal">暖光灯</span>
-          </div>
-          <div class="row-btns" id="bgLightBtns" style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;">
-            <button type="button" class="chip-btn" data-bglight="dark" style="padding:6px 2px;font-size:11px;">黑暗</button>
-            <button type="button" class="chip-btn active" data-bglight="warm" style="padding:6px 2px;font-size:11px;">暖光灯</button>
-            <button type="button" class="chip-btn" data-bglight="cool" style="padding:6px 2px;font-size:11px;">冷光灯</button>
-            <button type="button" class="chip-btn" data-bglight="candle" style="padding:6px 2px;font-size:11px;">烛光</button>
-            <button type="button" class="chip-btn" data-bglight="sun" style="padding:6px 2px;font-size:11px;">阳光</button>
-          </div>
-        </div>
+          <div class="sidebar-section">
+            <div class="sec-title">
+              <span class="sec-title-left"><span class="seal-dot"></span>景物内容</span>
+              <span class="sec-val" id="libCountVal">元素库：0 个</span>
+            </div>
+            <div class="row-btns" id="contentModeBtns" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;">
+              <button type="button" class="chip-btn active" data-content="botanical" style="padding:7px 6px;font-size:11.5px;min-width:0;">花草</button>
+              <button type="button" class="chip-btn" data-content="glass" style="padding:7px 6px;font-size:11.5px;min-width:0;">碎玻璃</button>
+              <button type="button" class="chip-btn" data-content="oil" style="padding:7px 6px;font-size:11.5px;min-width:0;">彩油</button>
+              <button type="button" class="chip-btn" data-content="papercut" style="padding:7px 6px;font-size:11.5px;min-width:0;">剪纸窗花</button>
+              <button type="button" class="chip-btn" data-content="snowflake" style="padding:7px 6px;font-size:11.5px;min-width:0;">雪花冰晶</button>
+              <button type="button" class="chip-btn" data-content="zaojing" style="padding:7px 6px;font-size:11.5px;min-width:0;">几何藻井</button>
+              <button type="button" class="chip-btn" data-content="lace" style="padding:7px 6px;font-size:11.5px;min-width:0;">蕾丝边</button>
+              <button type="button" class="chip-btn" data-content="user" data-elem="user" style="padding:7px 6px;font-size:11.5px;min-width:0;">我的矢量</button>
+            </div>
+            <div class="sub-caption" id="libEmptyHint" style="display:none">元素库为空：点上方「元素库」或「矢量无缝纹理」导入对象。</div>
 
-        <div class="control-item">
-          <div class="control-label">
-            <span id="countLabelText">花草数量</span>
-            <span class="control-val" id="countVal">14 片</span>
-          </div>
-          <input type="range" id="countRange" min="3" max="50" step="1" value="14" />
-        </div>
+            <div class="control-item">
+              <div class="control-label">
+                <span id="countLabelText">花草数量</span>
+                <span class="control-val" id="countVal">14 片</span>
+              </div>
+              <input type="range" id="countRange" min="3" max="50" step="1" value="14" />
+            </div>
 
-        <div class="control-item">
-          <div class="control-label">
-            <span id="sizeLabelText">花叶大小</span>
-            <span class="control-val" id="sizeVal">1.00×</span>
-          </div>
-          <input type="range" id="sizeRange" min="0.5" max="1.7" step="0.05" value="1.0" />
-        </div>
+            <div class="control-item">
+              <div class="control-label">
+                <span id="sizeLabelText">花叶大小</span>
+                <span class="control-val" id="sizeVal">1.00×</span>
+              </div>
+              <input type="range" id="sizeRange" min="0.5" max="1.7" step="0.05" value="1.0" />
+            </div>
 
-        <div class="control-item">
-          <div class="control-label">
-            <span>大小差异</span>
-            <span class="control-val" id="sizeSpreadVal">35%（适中）</span>
-          </div>
-          <input type="range" id="sizeSpreadRange" min="0" max="100" step="5" value="35" />
-        </div>
+            <div class="control-item">
+              <div class="control-label">
+                <span>大小差异</span>
+                <span class="control-val" id="sizeSpreadVal">35%（适中）</span>
+              </div>
+              <input type="range" id="sizeSpreadRange" min="0" max="100" step="5" value="35" />
+            </div>
 
-        <div class="row-btns">
-          <button class="btn btn-primary" id="refillBtn">重撒景物</button>
-        </div>
-      </div>
-
-      <!-- Gravity & Medium -->
-      <div class="sidebar-section">
-        <div class="sec-title">
-          <span class="sec-title-left"><span class="seal-dot"></span>重力与聚散</span>
-          <span class="sec-val" id="mediumVal">油浸慢落</span>
-        </div>
-        <div class="row-btns">
-          <button class="chip-btn" data-medium="dry">干式清脆</button>
-          <button class="chip-btn active" data-medium="oil">油浸慢落</button>
-          <button class="chip-btn" data-medium="zero">微重力</button>
-        </div>
-        <div class="control-item">
-          <div class="control-label">
-            <span>随转涡流</span>
-            <span class="control-val" id="turbulenceVal">中等</span>
-          </div>
-          <input type="range" id="turbulenceRange" min="0" max="100" step="5" value="45" />
-        </div>
-        <button class="btn" id="shakeBtn">轻摇散花</button>
-      </div>
-
-      <!-- Front Object Cell Peek -->
-      <div class="sidebar-section">
-        <div class="sec-title">
-          <span class="sec-title-left"><span class="seal-dot"></span>景物盒透视</span>
-          <span class="sec-val" id="clusterLabel">落定中</span>
-        </div>
-        <div class="pip-row">
-          <canvas id="pipCanvas" width="192" height="192"></canvas>
-          <div class="pip-info">
-            <div>金框为镜筒紧贴前端景物盒的开口，转动玉扣后静置定格。</div>
             <div class="row-btns">
-              <button class="btn" id="soundBtn">玉音关</button>
+              <button class="btn btn-primary" id="refillBtn">重撒景物</button>
             </div>
           </div>
         </div>
-        <button class="btn btn-primary" id="unitSvgBtn" style="width:100%;margin-top:10px">保存重复单元（SVG）</button>
-        <button class="btn" id="toRasterSeamlessBtn" style="width:100%;margin-top:6px">位图无缝纹理 →</button>
+
+        <!-- Tab 2: Palette, Blend/Spot Mode & 4-Button Backlight -->
+        <div class="k-pane" data-kpane="color">
+          <div class="sidebar-section">
+            <div class="sec-title">
+              <span class="sec-title-left"><span class="seal-dot"></span>色系与渐变</span>
+              <span class="sec-val" id="themeNameVal">默认</span>
+            </div>
+
+            <div class="theme-grid" id="themeGrid"></div>
+
+            <div class="spread-mode-row">
+              <span class="sub-caption">取色方式</span>
+              <div class="spread-seg" id="colorSpreadSeg">
+                <button type="button" class="chip-btn active" data-spread="blend">渐变</button>
+                <button type="button" class="chip-btn" data-spread="spot">分色</button>
+              </div>
+            </div>
+
+            <div class="custom-theme-panel hidden" id="customGradBox">
+              <div class="pal-lib-head">
+                <span class="sub-caption">自定义色库</span>
+                <span class="sec-val" id="palSlotCount">1 / 24</span>
+              </div>
+              <button class="btn btn-primary" id="btnNewFromCurrent" type="button" style="width:100%;">+ 从当前配色新建</button>
+              <div class="row-btns">
+                <button class="btn" id="btnSavePalLib" type="button">保存色库</button>
+                <button class="btn" id="btnLoadPalLib" type="button">读取色库</button>
+                <input type="file" id="palLibFileInput" accept=".json,application/json" hidden />
+              </div>
+              <div class="pal-lib-list" id="customPalList"></div>
+              <div class="pal-editor-box hidden" id="customStopEditorBox">
+                <div class="grad-preview-bar" id="gradPreviewBar"></div>
+                <div class="grad-stops-list" id="gradStopsList"></div>
+                <div class="row-btns" style="align-items:center;">
+                  <button class="btn" id="addGradStopBtn" type="button">+ 增中间色</button>
+                  <button class="btn" id="subGradStopBtn" type="button">− 减中间色</button>
+                </div>
+                <div class="cmyk-note">起点/终点不可移除，共 2–5 色（全部 CMYK 安全色）</div>
+              </div>
+            </div>
+
+            <div class="control-item">
+              <div class="control-label">
+                <span>背景光</span>
+                <span class="control-val" id="bgLightVal">暖光灯</span>
+              </div>
+              <div class="row-btns" id="bgLightBtns" style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;">
+                <button type="button" class="chip-btn" data-bglight="dark" style="padding:6px 2px;font-size:11px;">黑暗</button>
+                <button type="button" class="chip-btn active" data-bglight="warm" style="padding:6px 2px;font-size:11px;">暖光灯</button>
+                <button type="button" class="chip-btn" data-bglight="cool" style="padding:6px 2px;font-size:11px;">冷光灯</button>
+                <button type="button" class="chip-btn" data-bglight="sun" style="padding:6px 2px;font-size:11px;">阳光</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Gravity & Object-Cell Peek -->
+        <div class="k-pane" data-kpane="motion">
+          <div class="sidebar-section">
+            <div class="sec-title">
+              <span class="sec-title-left"><span class="seal-dot"></span>重力与聚散</span>
+              <span class="sec-val" id="mediumVal">油浸慢落</span>
+            </div>
+            <div class="row-btns">
+              <button class="chip-btn" data-medium="dry">干式清脆</button>
+              <button class="chip-btn active" data-medium="oil">油浸慢落</button>
+              <button class="chip-btn" data-medium="zero">微重力</button>
+            </div>
+            <div class="control-item">
+              <div class="control-label">
+                <span>随转涡流</span>
+                <span class="control-val" id="turbulenceVal">中等</span>
+              </div>
+              <input type="range" id="turbulenceRange" min="0" max="100" step="5" value="45" />
+            </div>
+            <button class="btn" id="shakeBtn">轻摇散花</button>
+          </div>
+
+          <div class="sidebar-section">
+            <div class="sec-title">
+              <span class="sec-title-left"><span class="seal-dot"></span>景物盒透视</span>
+              <span class="sec-val" id="clusterLabel">落定中</span>
+            </div>
+            <div class="pip-row">
+              <canvas id="pipCanvas" width="192" height="192"></canvas>
+              <div class="pip-info">
+                <div>金框为镜筒紧贴前端景物盒的开口，转动玉扣后静置定格。</div>
+                <div class="row-btns">
+                  <button class="btn" id="soundBtn">玉音关</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 4: Kaleidoscope Vector Elements Library (24-slot cap + Save/Load JSON packs) -->
+        <div class="k-pane" data-kpane="elements">
+          <div class="sidebar-section">
+            <div class="sec-title">
+              <span class="sec-title-left"><span class="seal-dot"></span>万花筒元素</span>
+              <span class="sec-val" id="libPanelCount">0 / 24</span>
+            </div>
+            <div class="k-lib-list" id="libGrid"></div>
+            <button class="btn btn-primary" type="button" id="addToKaleido" style="width:100%;">+ 从 SVG 导入图案</button>
+            <div class="row-btns">
+              <button class="btn" type="button" id="btnSaveElemLib">保存元素库</button>
+              <button class="btn" type="button" id="btnLoadElemLib">读取元素库</button>
+              <input type="file" id="elemLibFileInput" accept=".json,application/json" hidden />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="btn btn-primary" id="unitSvgBtn" style="width:100%;">保存重复单元（SVG）</button>
+        <button class="btn" id="toRasterSeamlessBtn" style="width:100%;">位图无缝纹理 →</button>
       </div>
     </aside>
   </div>
@@ -978,11 +1348,23 @@
   <script src="../shared/svgsafe.js"></script>
   <script>
     (() => {
-      // 4 Authentic Chinese Heritage Styles: 敦煌宝花, 唐三彩, 青花瓷, 仿玉
+      // Curated 100% CMYK-safe Default preset per content mode (strictly from CMYK_SAFE_COLORS + optimal backlight)
+      const MODE_DEFAULTS = {
+        botanical: { bgLight: 'warm', stops: ['#b83244', '#e2b632', '#d4829a', '#8a6494', '#ede6d6'], leaves: ['#2e644a', '#548c5e', '#76a468', '#88aa54'] },
+        glass:     { bgLight: 'sun',  stops: ['#b83244', '#2e5c94', '#de9628', '#388e8e', '#6a4478'], leaves: ['#2e644a', '#548c5e'] },
+        oil:       { bgLight: 'warm', stops: ['#de9628', '#c84b36', '#388e8e', '#a2547c', '#e2b632'], leaves: ['#548c5e', '#88aa54'] },
+        papercut:  { bgLight: 'warm', stops: ['#b83244', '#8c2432', '#c84b36', '#e2b632'], leaves: ['#b83244', '#de9628'] },
+        snowflake: { bgLight: 'cool', stops: ['#ede6d6', '#7ca0bc', '#5ca4a0', '#4e7ca8'], leaves: ['#5ca4a0', '#7ca0bc'] },
+        zaojing:   { bgLight: 'dark', stops: ['#c84b36', '#388e8e', '#de9628', '#2e5c94'], leaves: ['#246468', '#388e8e'] },
+        lace:      { bgLight: 'dark', stops: ['#ede6d6', '#ead982', '#e29e8f'], leaves: ['#a8b868', '#ede6d6'] },
+        user:      { bgLight: 'warm', stops: ['#b83244', '#e2b632', '#2e5c94'], leaves: ['#548c5e', '#76a468'] }
+      };
+
+      // 9-Button Palette Grid (Default + 6 Chinese Heritage + Random + Custom, 2–5 CMYK-safe stops each)
       const THEMES = {
-        original: {
-          name: '原色',
-          preview: '#efe8da',
+        default: {
+          name: '默认',
+          preview: 'linear-gradient(135deg, #efe8da, #e2b632, #d4829a)',
           bgCenter: '#fbf8f1',
           bgMid: '#f1ebe0',
           bgOuter: '#dfd7c8',
@@ -995,13 +1377,13 @@
           exportBg: '#e4ddd0',
           blend: 'source-over',
           isLight: true,
+          stops: ['#b83244', '#e2b632', '#d4829a', '#8a6494', '#ede6d6'],
           colors: [
-            { r: 218, g: 88, b: 102, a: 0.92 },   // 自然绯粉/玫瑰红
-            { r: 242, g: 184, b: 64, a: 0.92 },   // 菊花暖黄
-            { r: 236, g: 148, b: 162, a: 0.90 },  // 荷花淡粉
-            { r: 148, g: 112, b: 182, a: 0.88 },  // 兰花浅紫
-            { r: 244, g: 232, b: 212, a: 0.92 },  // 玉兰乳白
-            { r: 212, g: 72, b: 58, a: 0.92 }     // 山茶正红
+            { r: 184, g: 50, b: 68, a: 0.92 },
+            { r: 226, g: 182, b: 50, a: 0.92 },
+            { r: 212, g: 130, b: 154, a: 0.90 },
+            { r: 138, g: 100, b: 148, a: 0.88 },
+            { r: 237, g: 230, b: 214, a: 0.92 }
           ]
         },
         dunhuang: {
@@ -1017,14 +1399,13 @@
           centerInner: 'rgba(184, 59, 50, 0.88)',
           blend: 'screen',
           isLight: false,
+          stops: ['#c84b36', '#de9628', '#388e8e', '#2e5c94', '#ede6d6'],
           colors: [
-            { r: 196, g: 64, b: 52, a: 0.86 },   // 朱砂
-            { r: 42, g: 122, b: 118, a: 0.82 },  // 石绿
-            { r: 48, g: 92, b: 158, a: 0.84 },   // 石青
-            { r: 224, g: 162, b: 68, a: 0.88 },  // 赭金
-            { r: 184, g: 108, b: 66, a: 0.80 },  // 赭石
-            { r: 245, g: 226, b: 186, a: 0.74 }, // 宣白
-            { r: 232, g: 194, b: 104, a: 0.92 }  // 赤金
+            { r: 200, g: 75, b: 54, a: 0.88 },
+            { r: 222, g: 150, b: 40, a: 0.88 },
+            { r: 56, g: 142, b: 142, a: 0.84 },
+            { r: 46, g: 92, b: 148, a: 0.86 },
+            { r: 237, g: 230, b: 214, a: 0.82 }
           ]
         },
         sancai: {
@@ -1040,35 +1421,34 @@
           centerInner: 'rgba(154, 72, 24, 0.92)',
           blend: 'screen',
           isLight: false,
+          stops: ['#de9628', '#548c5e', '#ede6d6', '#a45a34'],
           colors: [
-            { r: 226, g: 146, b: 36, a: 0.88 },  // 琥珀黄/蜜蜡
-            { r: 34, g: 152, b: 96, a: 0.86 },   // 翡翠绿/孔雀绿
-            { r: 246, g: 224, b: 170, a: 0.82 }, // 奶油白釉
-            { r: 168, g: 76, b: 32, a: 0.86 },   // 赭褐釉
-            { r: 204, g: 112, b: 42, a: 0.84 },   // 蜜蜡褐/焦糖釉
-            { r: 62, g: 176, b: 132, a: 0.80 }   // 翠青釉
+            { r: 222, g: 150, b: 40, a: 0.88 },
+            { r: 84, g: 140, b: 94, a: 0.86 },
+            { r: 237, g: 230, b: 214, a: 0.84 },
+            { r: 164, g: 90, b: 52, a: 0.86 }
           ]
         },
         qinghua: {
           name: '青花瓷',
-          preview: 'linear-gradient(135deg, #f3efe6, #7da2d1, #1e468a)',
-          bgCenter: '#f6f3ec',
-          bgMid: '#ebe6dc',
-          bgOuter: '#d5cfc3',
-          canvasBase: '#eeeae2',
-          vigEdge: 'rgba(168, 162, 150, 0.58)',
-          strokeColor: 'rgba(24, 58, 122, 0.65)',
-          centerDot: 'rgba(24, 58, 122, 0.92)',
-          centerInner: 'rgba(236, 232, 222, 0.96)',
+          preview: 'linear-gradient(135deg, #eff4fa, #7483be, #1f2967)',
+          bgCenter: '#f5f8fc',
+          bgMid: '#e8eff7',
+          bgOuter: '#cfdae8',
+          canvasBase: '#ecf2f8',
+          vigEdge: 'rgba(130, 148, 178, 0.56)',
+          strokeColor: 'rgba(31, 41, 103, 0.68)',
+          centerDot: 'rgba(31, 41, 103, 0.94)',
+          centerInner: 'rgba(239, 244, 250, 0.96)',
           blend: 'source-over',
           isLight: true,
+          stops: ['#1f2967', '#364994', '#7483be', '#b2bee0', '#eff4fa'],
           colors: [
-            { r: 22, g: 58, b: 128, a: 0.92 },   // 苏麻离青 / 霁蓝
-            { r: 44, g: 92, b: 168, a: 0.86 },   // 经典青花蓝
-            { r: 88, g: 136, b: 198, a: 0.78 },  // 淡青花
-            { r: 136, g: 174, b: 214, a: 0.72 }, // 影青
-            { r: 16, g: 42, b: 96, a: 0.94 },    // 铁锈斑深青
-            { r: 198, g: 214, b: 230, a: 0.68 }  // 月白青瓷
+            { r: 31, g: 41, b: 103, a: 0.94 },
+            { r: 54, g: 73, b: 148, a: 0.90 },
+            { r: 116, g: 131, b: 190, a: 0.84 },
+            { r: 178, g: 190, b: 224, a: 0.80 },
+            { r: 239, g: 244, b: 250, a: 0.88 }
           ]
         },
         jade: {
@@ -1086,14 +1466,83 @@
           exportBg: '#d4e0d5',
           blend: 'source-over',
           isLight: true,
+          stops: ['#2e644a', '#5ca4a0', '#76a468', '#ede6d6'],
           colors: [
-            { r: 46, g: 132, b: 96, a: 0.78 },    // 翡翠阳绿
-            { r: 92, g: 164, b: 128, a: 0.72 },   // 豆青 / 冰种绿
-            { r: 138, g: 192, b: 162, a: 0.66 },  // 晴水玉
-            { r: 228, g: 236, b: 222, a: 0.74 },  // 和田羊脂白
-            { r: 28, g: 94, b: 72, a: 0.84 },     // 菠菜碧玉
-            { r: 178, g: 196, b: 172, a: 0.68 },  // 岫岩青玉
-            { r: 198, g: 172, b: 126, a: 0.62 }   // 沁色糖玉
+            { r: 46, g: 100, b: 74, a: 0.86 },
+            { r: 92, g: 164, b: 160, a: 0.80 },
+            { r: 118, g: 164, b: 104, a: 0.78 },
+            { r: 237, g: 230, b: 214, a: 0.82 }
+          ]
+        },
+        ruyao: {
+          name: '雨过天青',
+          preview: 'linear-gradient(135deg, #6d96a6, #cadbe0, #8b857c, #b88a7d)',
+          bgCenter: '#f0f4f5',
+          bgMid: '#dfe8ea',
+          bgOuter: '#c4d2d6',
+          canvasBase: '#e4ecef',
+          vigEdge: 'rgba(104, 124, 132, 0.52)',
+          strokeColor: 'rgba(62, 92, 104, 0.56)',
+          centerDot: 'rgba(86, 128, 144, 0.92)',
+          centerInner: 'rgba(232, 240, 242, 0.96)',
+          pipStroke: '#568090',
+          exportBg: '#d2dde0',
+          blend: 'source-over',
+          isLight: true,
+          stops: ['#246468', '#5ca4a0', '#7ca0bc', '#6c6862', '#e29e8f'],
+          colors: [
+            { r: 36, g: 100, b: 104, a: 0.88 },
+            { r: 92, g: 164, b: 160, a: 0.84 },
+            { r: 124, g: 160, b: 188, a: 0.80 },
+            { r: 108, g: 104, b: 98, a: 0.82 },
+            { r: 226, g: 158, b: 143, a: 0.80 }
+          ]
+        },
+        crimson: {
+          name: '漆金丹霞',
+          preview: 'linear-gradient(135deg, #8c2432, #de9628, #ead982)',
+          bgCenter: '#261412',
+          bgMid: '#180c0a',
+          bgOuter: '#090504',
+          canvasBase: '#100908',
+          vigEdge: 'rgba(12, 5, 4, 0.72)',
+          strokeColor: 'rgba(246, 220, 155, 0.74)',
+          centerDot: 'rgba(234, 217, 130, 0.96)',
+          centerInner: 'rgba(140, 36, 50, 0.92)',
+          pipStroke: '#de9628',
+          exportBg: '#100908',
+          blend: 'screen',
+          isLight: false,
+          stops: ['#8c2432', '#b83244', '#c47838', '#de9628', '#ead982'],
+          colors: [
+            { r: 140, g: 36, b: 50, a: 0.90 },
+            { r: 184, g: 50, b: 68, a: 0.88 },
+            { r: 196, g: 120, b: 56, a: 0.86 },
+            { r: 222, g: 150, b: 40, a: 0.88 },
+            { r: 234, g: 217, b: 130, a: 0.84 }
+          ]
+        },
+        random: {
+          name: '随机配色',
+          preview: 'linear-gradient(135deg, #c84b36, #de9628, #388e8e, #6a4478)',
+          bgCenter: '#241b14',
+          bgMid: '#16100c',
+          bgOuter: '#080604',
+          canvasBase: '#100b08',
+          vigEdge: 'rgba(12, 8, 5, 0.68)',
+          strokeColor: 'rgba(242, 224, 182, 0.68)',
+          centerDot: 'rgba(234, 206, 122, 0.94)',
+          centerInner: 'rgba(164, 72, 54, 0.90)',
+          pipStroke: '#c99b4b',
+          exportBg: '#100b08',
+          blend: 'source-over',
+          isLight: false,
+          stops: ['#c84b36', '#de9628', '#388e8e', '#6a4478'],
+          colors: [
+            { r: 200, g: 75, b: 54, a: 0.90 },
+            { r: 222, g: 150, b: 40, a: 0.90 },
+            { r: 56, g: 142, b: 142, a: 0.88 },
+            { r: 106, g: 68, b: 120, a: 0.88 }
           ]
         },
         custom: {
@@ -1111,10 +1560,11 @@
           exportBg: '#dfd7c8',
           blend: 'source-over',
           isLight: true,
+          stops: ['#b83244', '#e2b632', '#2e5c94'],
           colors: [
-            { r: 217, g: 91, b: 106, a: 0.92 },
-            { r: 240, g: 182, b: 74, a: 0.92 },
-            { r: 123, g: 104, b: 184, a: 0.90 }
+            { r: 184, g: 50, b: 68, a: 0.92 },
+            { r: 226, g: 182, b: 50, a: 0.92 },
+            { r: 46, g: 92, b: 148, a: 0.90 }
           ]
         }
       };
@@ -1128,7 +1578,9 @@
         mirrorSystem: 'three',
         petals: 6,
         contentMode: 'botanical',
-        theme: 'original',
+        theme: 'default',
+        colorSpread: 'blend', // 'blend' | 'spot'
+        userLockedLight: false,
         mixedMode: false,
         randomSizeMode: false,
         randomFacetsMode: false,
@@ -1262,17 +1714,48 @@
         };
       }
 
+      function sampleThemeHexList(hexList, t) {
+        if (!hexList || !hexList.length) return { r: 184, g: 50, b: 68, a: 0.92 };
+        if (hexList.length === 1) return hexToRgbObj(hexList[0], 0.92);
+        const clamped = Math.max(0, Math.min(1, t));
+        if (state.colorSpread === 'spot') {
+          const idx = Math.min(hexList.length - 1, Math.floor(clamped * hexList.length));
+          return hexToRgbObj(hexList[idx], 0.92);
+        }
+        const scaled = clamped * (hexList.length - 1);
+        const i0 = Math.floor(scaled);
+        const i1 = Math.min(hexList.length - 1, i0 + 1);
+        const f = scaled - i0;
+        const a = hexToRgbObj(hexList[i0]), b = hexToRgbObj(hexList[i1]);
+        return {
+          r: Math.round(a.r + (b.r - a.r) * f),
+          g: Math.round(a.g + (b.g - a.g) * f),
+          b: Math.round(a.b + (b.b - a.b) * f),
+          a: 0.92
+        };
+      }
+
       function pickColor(randomAll = false) {
         if (randomAll) {
-          const rgb = hslToRgb(rand(0, 360), rand(0.45, 0.96), rand(0.42, 0.78));
-          return { r: rgb.r, g: rgb.g, b: rgb.b, a: rand(0.54, 0.92) };
+          const sw = CMYK_SAFE_COLORS[Math.floor(Math.random() * CMYK_SAFE_COLORS.length)].hex;
+          return hexToRgbObj(sw, rand(0.66, 0.92));
         }
-        const palette = THEMES[state.theme].colors;
+        const th = THEMES[state.theme] || THEMES.default;
+        const stops = state.theme === 'default'
+          ? (MODE_DEFAULTS[state.contentMode] || MODE_DEFAULTS.botanical).stops
+          : state.theme === 'custom'
+          ? customStops.map((s) => s.hex)
+          : th.stops;
+        if (stops && stops.length) {
+          return sampleThemeHexList(stops, Math.random());
+        }
+        const palette = th.colors;
         const c = palette[Math.floor(Math.random() * palette.length)];
+        if (state.colorSpread === 'spot') return { r: c.r, g: c.g, b: c.b, a: c.a };
         return {
-          r: Math.max(0, Math.min(255, Math.round(c.r + rand(-14, 14)))),
-          g: Math.max(0, Math.min(255, Math.round(c.g + rand(-14, 14)))),
-          b: Math.max(0, Math.min(255, Math.round(c.b + rand(-14, 14)))),
+          r: Math.max(0, Math.min(255, Math.round(c.r + rand(-10, 10)))),
+          g: Math.max(0, Math.min(255, Math.round(c.g + rand(-10, 10)))),
+          b: Math.max(0, Math.min(255, Math.round(c.b + rand(-10, 10)))),
           a: c.a
         };
       }
@@ -1319,17 +1802,29 @@
             { r: 32, g: 62, b: 108, a: 0.90 },
             { r: 96, g: 134, b: 170, a: 0.78 }
           ],
-          original: [
-            { r: 62, g: 126, b: 68, a: 0.92 },
-            { r: 88, g: 148, b: 76, a: 0.90 },
-            { r: 46, g: 102, b: 56, a: 0.94 },
-            { r: 124, g: 164, b: 92, a: 0.86 }
+          default: [
+            { r: 46, g: 100, b: 74, a: 0.92 },
+            { r: 84, g: 140, b: 94, a: 0.90 },
+            { r: 118, g: 164, b: 104, a: 0.88 },
+            { r: 136, g: 170, b: 84, a: 0.86 }
           ],
           jade: [
             { r: 46, g: 118, b: 84, a: 0.88 },
             { r: 76, g: 142, b: 106, a: 0.84 },
             { r: 34, g: 92, b: 68, a: 0.92 },
             { r: 114, g: 162, b: 128, a: 0.80 }
+          ],
+          ruyao: [
+            { r: 82, g: 122, b: 126, a: 0.88 },
+            { r: 106, g: 142, b: 144, a: 0.84 },
+            { r: 132, g: 158, b: 152, a: 0.80 },
+            { r: 124, g: 122, b: 112, a: 0.84 }
+          ],
+          crimson: [
+            { r: 138, g: 96, b: 44, a: 0.88 },
+            { r: 168, g: 122, b: 52, a: 0.86 },
+            { r: 112, g: 76, b: 38, a: 0.90 },
+            { r: 188, g: 148, b: 68, a: 0.84 }
           ],
           custom: [
             { r: 76, g: 140, b: 88, a: 0.92 },
@@ -1483,9 +1978,9 @@
           }
 
           let c;
-          if (state.theme === 'original') {
-            const rgb = hslToRgb(rand(0, 360), rand(0.65, 0.95), rand(0.44, 0.68));
-            c = { r: rgb.r, g: rgb.g, b: rgb.b, a: rand(0.62, 0.86) };
+          if (state.theme === 'default') {
+            c = sampleThemeHexList(MODE_DEFAULTS.glass.stops, Math.random());
+            c.a = rand(0.66, 0.88);
           } else if (state.theme === 'custom') {
             c = sampleCustomGradient(Math.random());
             c.a = rand(0.64, 0.88);
@@ -1532,10 +2027,10 @@
           const baseRadius = isBubble ? rand(0.036, 0.072) : rand(0.076, 0.158);
           let c;
           if (isBubble) {
-            c = { r: 240, g: 248, b: 255, a: rand(0.45, 0.72) };
-          } else if (state.theme === 'original') {
-            const rgb = hslToRgb(rand(0, 360), rand(0.68, 0.96), rand(0.48, 0.68));
-            c = { r: rgb.r, g: rgb.g, b: rgb.b, a: rand(0.56, 0.80) };
+            c = { r: 237, g: 230, b: 214, a: rand(0.45, 0.72) };
+          } else if (state.theme === 'default') {
+            c = sampleThemeHexList(MODE_DEFAULTS.oil.stops, Math.random());
+            c.a = rand(0.60, 0.84);
           } else if (state.theme === 'custom') {
             c = sampleCustomGradient(Math.random());
             c.a = rand(0.58, 0.82);
@@ -1580,11 +2075,9 @@
           const kind = pRoll < 0.30 ? 'pc_rosette' : pRoll < 0.56 ? 'pc_haitang' : pRoll < 0.80 ? 'pc_lattice' : 'pc_ruyi';
           const baseRadius = rand(0.088, 0.156);
           let c;
-          if (state.theme === 'original') {
-            // Classic auspicious paper-cut cinnabar/crimson & gold
-            c = Math.random() < 0.82
-              ? { r: Math.round(rand(176, 212)), g: Math.round(rand(28, 48)), b: Math.round(rand(32, 46)), a: 0.94 }
-              : { r: 214, g: 162, b: 56, a: 0.94 };
+          if (state.theme === 'default') {
+            c = sampleThemeHexList(MODE_DEFAULTS.papercut.stops, Math.random());
+            c.a = 0.94;
           } else if (state.theme === 'custom') {
             c = sampleCustomGradient(Math.random());
             c.a = 0.94;
@@ -1627,14 +2120,9 @@
           const kind = Math.random() < 0.62 ? 'sf_dendrite' : 'sf_plate';
           const baseRadius = rand(0.086, 0.160);
           let c;
-          if (state.theme === 'original') {
-            const frost = [
-              { r: 232, g: 246, b: 255, a: 0.92 },
-              { r: 174, g: 218, b: 244, a: 0.90 },
-              { r: 120, g: 184, b: 226, a: 0.88 },
-              { r: 255, g: 255, b: 255, a: 0.95 }
-            ];
-            c = frost[Math.floor(Math.random() * frost.length)];
+          if (state.theme === 'default') {
+            c = sampleThemeHexList(MODE_DEFAULTS.snowflake.stops, Math.random());
+            c.a = 0.92;
           } else if (state.theme === 'custom') {
             c = sampleCustomGradient(Math.random());
             c.a = 0.92;
@@ -1664,14 +2152,9 @@
           const kind = zr < 0.40 ? 'zj_octagon' : zr < 0.72 ? 'zj_key' : 'zj_cross';
           const baseRadius = rand(0.090, 0.158);
           let c;
-          if (state.theme === 'original') {
-            const zPal = [
-              { r: 186, g: 58, b: 48, a: 0.92 },
-              { r: 42, g: 112, b: 108, a: 0.92 },
-              { r: 214, g: 162, b: 56, a: 0.94 },
-              { r: 48, g: 82, b: 138, a: 0.92 }
-            ];
-            c = zPal[Math.floor(Math.random() * zPal.length)];
+          if (state.theme === 'default') {
+            c = sampleThemeHexList(MODE_DEFAULTS.zaojing.stops, Math.random());
+            c.a = 0.92;
           } else if (state.theme === 'custom') {
             c = sampleCustomGradient(Math.random());
             c.a = 0.92;
@@ -1700,13 +2183,9 @@
           const kind = Math.random() < 0.54 ? 'lc_doily' : 'lc_scallop';
           const baseRadius = rand(0.088, 0.158);
           let c;
-          if (state.theme === 'original') {
-            const lPal = [
-              { r: 252, g: 249, b: 242, a: 0.92 },
-              { r: 242, g: 232, b: 214, a: 0.90 },
-              { r: 226, g: 212, b: 190, a: 0.88 }
-            ];
-            c = lPal[Math.floor(Math.random() * lPal.length)];
+          if (state.theme === 'default') {
+            c = sampleThemeHexList(MODE_DEFAULTS.lace.stops, Math.random());
+            c.a = 0.90;
           } else if (state.theme === 'custom') {
             c = sampleCustomGradient(Math.random());
             c.a = 0.90;
@@ -1820,56 +2299,40 @@
 
       function originalColorFor(s) {
         if (s.kind === 'glass_poly' || s.kind === 'glass_shard' || s.kind === 'glass_bead') {
-          const rgb = hslToRgb(rand(0, 360), rand(0.65, 0.95), rand(0.44, 0.68));
-          return { r: rgb.r, g: rgb.g, b: rgb.b, a: rand(0.62, 0.86) };
+          const c = sampleThemeHexList(MODE_DEFAULTS.glass.stops, Math.random());
+          return { ...c, a: rand(0.66, 0.88) };
         }
-        if (s.kind === 'oil_bubble') return { r: 240, g: 248, b: 255, a: rand(0.45, 0.72) };
+        if (s.kind === 'oil_bubble') return { r: 237, g: 230, b: 214, a: rand(0.45, 0.72) };
         if (s.kind === 'oil_drop') {
-          const rgb = hslToRgb(rand(0, 360), rand(0.68, 0.96), rand(0.48, 0.68));
-          return { r: rgb.r, g: rgb.g, b: rgb.b, a: rand(0.56, 0.80) };
+          const c = sampleThemeHexList(MODE_DEFAULTS.oil.stops, Math.random());
+          return { ...c, a: rand(0.60, 0.84) };
         }
         if (s.kind === 'pc_rosette' || s.kind === 'pc_haitang' || s.kind === 'pc_lattice' || s.kind === 'pc_ruyi') {
-          return Math.random() < 0.82
-            ? { r: Math.round(rand(176, 212)), g: Math.round(rand(28, 48)), b: Math.round(rand(32, 46)), a: 0.94 }
-            : { r: 214, g: 162, b: 56, a: 0.94 };
+          const c = sampleThemeHexList(MODE_DEFAULTS.papercut.stops, Math.random());
+          return { ...c, a: 0.94 };
         }
         if (s.kind === 'sf_dendrite' || s.kind === 'sf_plate') {
-          const frost = [
-            { r: 232, g: 246, b: 255, a: 0.92 },
-            { r: 174, g: 218, b: 244, a: 0.90 },
-            { r: 120, g: 184, b: 226, a: 0.88 },
-            { r: 255, g: 255, b: 255, a: 0.95 }
-          ];
-          return frost[Math.floor(Math.random() * frost.length)];
+          const c = sampleThemeHexList(MODE_DEFAULTS.snowflake.stops, Math.random());
+          return { ...c, a: 0.92 };
         }
         if (s.kind === 'zj_octagon' || s.kind === 'zj_key' || s.kind === 'zj_cross') {
-          const zPal = [
-            { r: 186, g: 58, b: 48, a: 0.92 },
-            { r: 42, g: 112, b: 108, a: 0.92 },
-            { r: 214, g: 162, b: 56, a: 0.94 },
-            { r: 48, g: 82, b: 138, a: 0.92 }
-          ];
-          return zPal[Math.floor(Math.random() * zPal.length)];
+          const c = sampleThemeHexList(MODE_DEFAULTS.zaojing.stops, Math.random());
+          return { ...c, a: 0.92 };
         }
         if (s.kind === 'lc_doily' || s.kind === 'lc_scallop') {
-          const lPal = [
-            { r: 252, g: 249, b: 242, a: 0.92 },
-            { r: 242, g: 232, b: 214, a: 0.90 },
-            { r: 226, g: 212, b: 190, a: 0.88 }
-          ];
-          return lPal[Math.floor(Math.random() * lPal.length)];
+          const c = sampleThemeHexList(MODE_DEFAULTS.lace.stops, Math.random());
+          return { ...c, a: 0.90 };
         }
         if (s.isLeaf) {
-          const lc = pickBotanicalLeafColor('original', false);
-          return { r: lc.r, g: lc.g, b: lc.b, a: rand(0.84, 0.96) };
+          const c = sampleThemeHexList(MODE_DEFAULTS.botanical.leaves, Math.random());
+          return { ...c, a: rand(0.84, 0.96) };
         }
-        const pal = THEMES.original.colors;
-        const pc = pal[Math.floor(Math.random() * pal.length)];
-        return { r: pc.r, g: pc.g, b: pc.b, a: rand(0.86, 0.97) };
+        const c = sampleThemeHexList(MODE_DEFAULTS.botanical.stops, Math.random());
+        return { ...c, a: rand(0.86, 0.97) };
       }
       function stampOriginal(s) {
         if (!s || s.kind === 'user') return s;
-        if (state.theme === 'original' && !state.mixedMode) {
+        if (state.theme === 'default' && !state.mixedMode) {
           s.origR = s.r; s.origG = s.g; s.origB = s.b; s.origA = s.a;
         } else {
           const oc = originalColorFor(s);
@@ -1952,38 +2415,36 @@
 
       function recolorShards() {
         state.mixedMode = false;
-        if (state.theme === 'original') {
+        if (state.theme === 'default') {
           for (const s of shards) {
             if (s.kind === 'user') continue;
-            if (s.origR != null) {
-              s.r = s.origR; s.g = s.origG; s.b = s.origB; s.a = s.origA;
-            } else {
-              const oc = originalColorFor(s);
-              s.r = s.origR = oc.r; s.g = s.origG = oc.g; s.b = s.origB = oc.b; s.a = s.origA = oc.a;
-            }
+            const oc = originalColorFor(s);
+            s.r = s.origR = oc.r; s.g = s.origG = oc.g; s.b = s.origB = oc.b; s.a = s.origA = oc.a;
           }
           return;
         }
         if (state.theme === 'custom') {
           for (let i = 0; i < shards.length; i++) {
             const s = shards[i];
-            if (s.kind === 'user') {
-              const c = sampleCustomGradient(shards.length <= 1 ? 0.5 : i / (shards.length - 1));
-              s.r = c.r; s.g = c.g; s.b = c.b; s.a = 1;
-              continue;
-            }
-            const c = sampleCustomGradient(shards.length <= 1 ? 0.5 : i / (shards.length - 1));
-            s.r = c.r; s.g = c.g; s.b = c.b; s.a = s.kind === 'oil_bubble' ? s.a : 0.92;
+            const u = shards.length <= 1 ? 0.5 : i / (shards.length - 1);
+            const c = sampleCustomGradient(u);
+            s.r = c.r; s.g = c.g; s.b = c.b;
+            s.a = s.kind === 'user' ? 1 : s.kind === 'oil_bubble' ? s.a : 0.92;
           }
           return;
         }
-        for (const s of shards) {
+        for (let i = 0; i < shards.length; i++) {
+          const s = shards[i];
           if (s.kind === 'oil_bubble') continue;
-          const c = s.isLeaf ? pickBotanicalLeafColor(state.theme, false) : pickColor(false);
+          const u = shards.length <= 1 ? 0.5 : i / (shards.length - 1);
+          const th = THEMES[state.theme] || THEMES.default;
+          const c = (state.colorSpread === 'spot' && th.stops)
+            ? sampleThemeHexList(th.stops, u)
+            : (s.isLeaf ? pickBotanicalLeafColor(state.theme, false) : sampleThemeHexList(th.stops, u));
           s.r = c.r;
           s.g = c.g;
           s.b = c.b;
-          s.a = s.kind === 'foil' ? rand(0.82, 0.96) : c.a;
+          s.a = s.kind === 'foil' ? rand(0.82, 0.96) : (c.a || 0.9);
         }
       }
 
@@ -2278,7 +2739,7 @@
         if (s.kind === 'user') {
           const src = userImgs[s.imgIndex];
           if (src) {
-            const img = state.theme === 'original' ? src : tinted(s.imgIndex, s.r, s.g, s.b);
+            const img = state.theme === 'default' ? src : tinted(s.imgIndex, s.r, s.g, s.b);
             const k = (r * 2) / Math.max(src.width, src.height);
             const w = src.width * k, h = src.height * k;
             ctx.shadowColor = 'rgba(0,0,0,0.28)';
@@ -3689,25 +4150,70 @@
         });
       }
 
+      function applyBacklight(key) {
+        if (!BG_LIGHTS[key]) return;
+        state.bgLight = key;
+        document.querySelectorAll('#bgLightBtns [data-bglight]').forEach(el => {
+          el.classList.toggle('active', el.dataset.bglight === key);
+        });
+        const lbl = document.getElementById('bgLightVal');
+        if (lbl) lbl.textContent = BG_LIGHTS[key].name;
+      }
+
+      function rollRandomCmykTheme() {
+        const stopCount = 2 + Math.floor(Math.random() * 4); // 2..5 CMYK-safe stops
+        const pool = [...CMYK_SAFE_COLORS.map((c) => c.hex)];
+        const picked = [];
+        for (let i = 0; i < stopCount; i++) {
+          const idx = Math.floor(Math.random() * pool.length);
+          picked.push(pool.splice(idx, 1)[0]);
+        }
+        THEMES.random.stops = picked;
+        THEMES.random.colors = picked.map((h) => hexToRgbObj(h, 0.9));
+        THEMES.random.preview = `linear-gradient(135deg, ${picked.join(', ')})`;
+        const rndBtn = document.querySelector('.theme-chip[data-theme="random"]');
+        if (rndBtn) rndBtn.style.background = THEMES.random.preview;
+      }
+
       function buildThemeChips() {
         const grid = document.getElementById('themeGrid');
         grid.innerHTML = '';
         for (const [key, t] of Object.entries(THEMES)) {
           const btn = document.createElement('button');
+          btn.type = 'button';
           btn.className = 'theme-chip' + (!state.mixedMode && key === state.theme ? ' active' : '');
           btn.dataset.theme = key;
           btn.textContent = t.name;
-          btn.style.background = t.preview;
+          btn.style.background = key === 'custom' ? getCustomChipSmoothPreview() : t.preview;
           btn.title = t.name;
           btn.setAttribute('aria-label', t.name);
           btn.addEventListener('click', () => {
+            const cp = document.getElementById('customGradBox');
+            if (key === 'custom') {
+              // Toggle Custom Palette Library panel open / closed WITHOUT overwriting the active canvas palette!
+              if (!cp) return;
+              const willOpen = cp.classList.contains('hidden');
+              if (!willOpen) {
+                editingCustomPalId = null;
+                openStopPaletteIdx = -1;
+              }
+              cp.classList.toggle('hidden', !willOpen);
+              if (willOpen) renderCustomPalLibraryUI();
+              return;
+            }
+            if (key === 'random') {
+              rollRandomCmykTheme();
+            }
             state.theme = key;
             state.mixedMode = false;
+            if (key === 'default') {
+              state.userLockedLight = false;
+              const defLight = (MODE_DEFAULTS[state.contentMode] || MODE_DEFAULTS.botanical).bgLight;
+              applyBacklight(defLight);
+            }
             recolorShards();
-            document.querySelectorAll('.theme-chip').forEach(el => el.classList.remove('active'));
-            btn.classList.add('active');
-            const cp = document.getElementById('customGradBox');
-            if (cp) cp.classList.toggle('hidden', key !== 'custom');
+            document.querySelectorAll('.theme-chip').forEach(el => el.classList.toggle('active', el === btn));
+            if (cp) cp.classList.add('hidden');
             updateStatusText();
           });
           grid.appendChild(btn);
@@ -3803,6 +4309,10 @@
           const sMap = { botanical: '花叶大小', glass: '碎片大小', oil: '油珠大小', papercut: '窗花大小', snowflake: '冰晶大小', zaojing: '藻井大小', lace: '蕾丝大小', user: '矢量大小' };
           if (cl) cl.textContent = cMap[mode] || '景物数量';
           if (sl) sl.textContent = sMap[mode] || '景物大小';
+          // Creative studio rule: chosen palette & backlight stay locked across modes; only preview mode default when Default is active & light unlocked
+          if (state.theme === 'default' && !state.userLockedLight) {
+            applyBacklight((MODE_DEFAULTS[mode] || MODE_DEFAULTS.botanical).bgLight);
+          }
           if (mode === 'user') {
             loadUserElements(Studio.library).then(() => {
               refillShards(state.mixedMode);
@@ -4021,7 +4531,7 @@
               const k = (r * 2) / Math.max(src.width, src.height);
               const w = src.width * k, h = src.height * k;
               const inner = `<svg x="${fmt(-w / 2)}" y="${fmt(-h / 2)}" width="${fmt(w)}" height="${fmt(h)}" viewBox="${elp.vb}" preserveAspectRatio="xMidYMid meet" overflow="visible">${elp.inner}</svg>`;
-              parts.push(state.theme === 'original' ? inner : `<g filter="url(#${tintFilter(defs, usedFilters, s.r, s.g, s.b)})">${inner}</g>`);
+              parts.push(state.theme === 'default' ? inner : `<g filter="url(#${tintFilter(defs, usedFilters, s.r, s.g, s.b)})">${inner}</g>`);
             }
           } else if (s.kind === 'sf_dendrite') {
             const sw1 = fmt(Math.max(1.1, r * 0.055));
@@ -4525,12 +5035,12 @@
 
       // Direct SVG export via Studio.exportImage (#unitSvgBtn)
 
-      // 32 verified CMYK-safe print gamut colours (StudioCMYK.info().safe === true for all 32)
+      // 32 verified CMYK-safe print gamut colours (including K100 print black #141416)
       const CMYK_SAFE_COLORS = [
-        '#8c2432', '#b83244', '#c84b36', '#d66852', '#db7d6e', '#e29e8f', '#d4829a', '#a2547c',
-        '#7a385e', '#6a4478', '#8a6494', '#504076', '#24426e', '#2e5c94', '#4e7ca8', '#7ca0bc',
-        '#246468', '#388e8e', '#5ca4a0', '#2e644a', '#548c5e', '#76a468', '#88aa54', '#a8b868',
-        '#6e4228', '#a45a34', '#c47838', '#de9628', '#e2b632', '#ead982', '#ede6d6', '#6c6862'
+        '#8c2432', '#b83244', '#c84b36', '#d66852', '#e29e8f', '#d4829a', '#a2547c', '#7a385e',
+        '#6a4478', '#8a6494', '#504076', '#24426e', '#2e5c94', '#4e7ca8', '#7ca0bc', '#246468',
+        '#388e8e', '#5ca4a0', '#2e644a', '#548c5e', '#76a468', '#88aa54', '#a8b868', '#6e4228',
+        '#a45a34', '#c47838', '#de9628', '#e2b632', '#ead982', '#ede6d6', '#6c6862', '#141416'
       ].map((hex) => ({ hex }));
       let openStopPaletteIdx = -1;
 
@@ -4585,14 +5095,6 @@
           canvasBase: '#cfdde9',
           exportBg: '#adc1d3'
         },
-        candle: {
-          name: '烛光',
-          bgCenter: '#f2c57e',
-          bgMid: '#cf8e42',
-          bgOuter: '#6e421c',
-          canvasBase: '#be7d36',
-          exportBg: '#5e3716'
-        },
         sun: {
           name: '阳光',
           bgCenter: '#fffdf4',
@@ -4611,7 +5113,12 @@
         const n = customStops.length;
         if (n === 0) return hexToRgbObj('#b83244');
         if (n === 1) return hexToRgbObj(customStops[0].hex);
-        const scaled = Math.max(0, Math.min(1, t)) * (n - 1);
+        const clamped = Math.max(0, Math.min(1, t));
+        if (state.colorSpread === 'spot') {
+          const idx = Math.min(n - 1, Math.floor(clamped * n));
+          return hexToRgbObj(customStops[idx].hex, 0.92);
+        }
+        const scaled = clamped * (n - 1);
         const i0 = Math.floor(scaled);
         const i1 = Math.min(n - 1, i0 + 1);
         const f = scaled - i0;
@@ -4625,35 +5132,188 @@
         };
       }
 
-      function applyCustomGradientStops() {
-        const ct = THEMES.custom;
-        const stopCss = customStops.map((st, idx) => {
-          const pct = customStops.length === 1 ? 0 : Math.round((idx / (customStops.length - 1)) * 100);
-          return `${st.hex} ${pct}%`;
+      const CUSTOM_CHIP_FALLBACK = 'linear-gradient(135deg, #b83244, #e2b632, #2e5c94)';
+      let activeCustomPalId = (Studio.palettes && Studio.palettes[0] && Studio.palettes[0].id) || null;
+      let editingCustomPalId = null;
+
+      function stopsToHexArray(palEntry) {
+        if (!palEntry || !Array.isArray(palEntry.stops) || palEntry.stops.length < 2) {
+          return ['#b83244', '#e2b632', '#2e5c94'];
+        }
+        return palEntry.stops.map((s) => (typeof s === 'string' ? s : s.color));
+      }
+
+      // Custom button on 3x3 grid ALWAYS displays a smooth 135deg diagonal gradient consistent with the other 8 chips!
+      function getCustomChipSmoothPreview() {
+        const list = Studio.palettes || [];
+        const picked = list.find((p) => p.id === activeCustomPalId) || list[0];
+        if (!picked) return CUSTOM_CHIP_FALLBACK;
+        return `linear-gradient(135deg, ${stopsToHexArray(picked).join(', ')})`;
+      }
+
+      function buildCssBarForHexes(hexList) {
+        const arr = hexList && hexList.length >= 2 ? hexList : ['#b83244', '#e2b632', '#2e5c94'];
+        if (state.colorSpread === 'spot') {
+          const n = arr.length;
+          const segs = arr.map((hex, idx) => {
+            const p0 = ((idx / n) * 100).toFixed(1);
+            const p1 = (((idx + 1) / n) * 100).toFixed(1);
+            return `${hex} ${p0}% ${p1}%`;
+          }).join(', ');
+          return `linear-gradient(90deg, ${segs})`;
+        }
+        const stopCss = arr.map((hex, idx) => {
+          const pct = arr.length === 1 ? 0 : Math.round((idx / (arr.length - 1)) * 100);
+          return `${hex} ${pct}%`;
         }).join(', ');
-        const gradStr = `linear-gradient(90deg, ${stopCss})`;
-        ct.preview = gradStr;
+        return `linear-gradient(90deg, ${stopCss})`;
+      }
+
+      function buildCustomCssBar() {
+        return buildCssBarForHexes(customStops.map((s) => s.hex));
+      }
+
+      function getCurrentActiveHexStops() {
+        if (state.theme === 'default') {
+          return [...((MODE_DEFAULTS[state.contentMode] || MODE_DEFAULTS.botanical).stops)];
+        }
+        if (state.theme === 'custom') {
+          return customStops.map((s) => s.hex);
+        }
+        const t = THEMES[state.theme];
+        return (t && Array.isArray(t.stops) && t.stops.length >= 2) ? [...t.stops] : ['#b83244', '#e2b632', '#2e5c94'];
+      }
+
+      function applyCustomGradientStops(persistToSlot = false) {
+        if (persistToSlot && editingCustomPalId && Studio.updatePalette) {
+          Studio.updatePalette(editingCustomPalId, customStops.map((s) => s.hex));
+        }
+        const ct = THEMES.custom;
+        const gradStr = buildCustomCssBar();
+        ct.preview = getCustomChipSmoothPreview();
+        ct.stops = customStops.map((s) => s.hex);
 
         const bar = document.getElementById('gradPreviewBar');
         if (bar) bar.style.background = gradStr;
 
         const chipBtn = document.querySelector('.theme-chip[data-theme="custom"]');
-        if (chipBtn) chipBtn.style.background = gradStr;
+        if (chipBtn) chipBtn.style.background = ct.preview;
 
-        // Sample 7 evenly spaced colors along the user's CMYK-safe gradient
-        ct.colors = [];
-        for (let i = 0; i < 7; i++) {
-          ct.colors.push(sampleCustomGradient(i / 6));
-        }
+        ct.colors = customStops.map((s) => hexToRgbObj(s.hex, 0.92));
 
         if (state.theme === 'custom') {
-          for (let i = 0; i < shards.length; i++) {
-            const s = shards[i];
-            const c = sampleCustomGradient(shards.length <= 1 ? 0.5 : i / (shards.length - 1));
-            s.r = c.r; s.g = c.g; s.b = c.b; s.a = 0.92;
-          }
+          recolorShards();
           updateStatusText();
         }
+      }
+
+      function activateCustomPaletteSlot(pal) {
+        if (!pal) return;
+        activeCustomPalId = pal.id;
+        customStops = stopsToHexArray(pal).map((hex) => ({ hex }));
+        state.theme = 'custom';
+        state.mixedMode = false;
+        applyCustomGradientStops(false);
+        recolorShards();
+        document.querySelectorAll('.theme-chip').forEach((el) => {
+          el.classList.toggle('active', el.dataset.theme === 'custom');
+        });
+        updateStatusText();
+        renderCustomPalLibraryUI();
+      }
+
+      function renderCustomPalLibraryUI() {
+        const list = Studio.palettes || [];
+        const maxSlots = Studio.maxPalettes || 24;
+        const cntEl = document.getElementById('palSlotCount');
+        if (cntEl) cntEl.textContent = `${list.length} / ${maxSlots}`;
+
+        const newBtn = document.getElementById('btnNewFromCurrent');
+        if (newBtn) {
+          const isFull = list.length >= maxSlots;
+          newBtn.disabled = isFull;
+          newBtn.textContent = isFull ? `色库已满 (${maxSlots}/${maxSlots})` : '+ 从当前配色新建';
+        }
+
+        const chipBtn = document.querySelector('.theme-chip[data-theme="custom"]');
+        if (chipBtn) chipBtn.style.background = getCustomChipSmoothPreview();
+
+        const listEl = document.getElementById('customPalList');
+        const edBox = document.getElementById('customStopEditorBox');
+        if (!listEl) return;
+        listEl.innerHTML = '';
+
+        if (!list.some((p) => p.id === editingCustomPalId)) {
+          editingCustomPalId = null;
+        }
+        if (edBox) edBox.classList.toggle('hidden', !editingCustomPalId);
+        if (editingCustomPalId) renderGradStopsUI();
+
+        if (!list.length) {
+          const empty = document.createElement('div');
+          empty.className = 'cmyk-note';
+          empty.textContent = '暂无已存配色，点击上方按钮从当前配色新建';
+          listEl.appendChild(empty);
+          return;
+        }
+
+        list.forEach((pal) => {
+          const isApplied = state.theme === 'custom' && activeCustomPalId === pal.id;
+          const isEditing = editingCustomPalId === pal.id;
+          // At most ONE button ("Apply" OR "Edit") may be highlighted at a time!
+          const isApplyHighlighted = isApplied && !isEditing;
+          const row = document.createElement('div');
+          row.className = 'pal-lib-row' + (isApplied ? ' active' : '');
+          row.dataset.palId = pal.id;
+
+          const bar = document.createElement('div');
+          bar.className = 'pal-lib-bar';
+          bar.style.background = buildCssBarForHexes(stopsToHexArray(pal));
+          bar.title = stopsToHexArray(pal).map((h) => h.toUpperCase()).join(' → ');
+          bar.addEventListener('click', () => {
+            editingCustomPalId = null;
+            activateCustomPaletteSlot(pal);
+          });
+
+          const btnApply = document.createElement('button');
+          btnApply.type = 'button';
+          btnApply.className = 'pal-mini-btn' + (isApplyHighlighted ? ' active' : '');
+          btnApply.dataset.palApply = pal.id;
+          btnApply.textContent = '应用';
+          btnApply.addEventListener('click', () => {
+            editingCustomPalId = null;
+            activateCustomPaletteSlot(pal);
+          });
+
+          const btnEdit = document.createElement('button');
+          btnEdit.type = 'button';
+          btnEdit.className = 'pal-mini-btn' + (isEditing ? ' active' : '');
+          btnEdit.dataset.palEdit = pal.id;
+          btnEdit.textContent = '编辑';
+          btnEdit.addEventListener('click', () => {
+            if (editingCustomPalId === pal.id) {
+              editingCustomPalId = null;
+              renderCustomPalLibraryUI();
+            } else {
+              editingCustomPalId = pal.id;
+              openStopPaletteIdx = -1;
+              activateCustomPaletteSlot(pal);
+            }
+          });
+
+          const btnDel = document.createElement('button');
+          btnDel.type = 'button';
+          btnDel.className = 'pal-mini-btn del';
+          btnDel.dataset.palDel = pal.id;
+          btnDel.textContent = '删除';
+          btnDel.addEventListener('click', () => {
+            if (editingCustomPalId === pal.id) editingCustomPalId = null;
+            Studio.removePalette(pal.id);
+          });
+
+          row.append(bar, btnApply, btnEdit, btnDel);
+          listEl.appendChild(row);
+        });
       }
 
       function renderGradStopsUI() {
@@ -4706,7 +5366,8 @@
             customStops.splice(idx, 1);
             openStopPaletteIdx = -1;
             renderGradStopsUI();
-            applyCustomGradientStops();
+            applyCustomGradientStops(true);
+            renderCustomPalLibraryUI();
           });
 
           row.appendChild(role);
@@ -4728,10 +5389,12 @@
               opt.title = `${optC.hex.toUpperCase()} · C${info.c} M${info.m} Y${info.y} K${info.k}`;
               opt.setAttribute('aria-label', opt.title);
               opt.addEventListener('click', () => {
+                state._customizedOnce = true;
                 customStops[idx].hex = optC.hex;
                 openStopPaletteIdx = -1;
                 renderGradStopsUI();
-                applyCustomGradientStops();
+                applyCustomGradientStops(true);
+                renderCustomPalLibraryUI();
               });
               grid.appendChild(opt);
             }
@@ -4749,11 +5412,12 @@
       if (addStopBtn) {
         addStopBtn.addEventListener('click', () => {
           if (customStops.length >= 5) return;
+          state._customizedOnce = true;
           const nextC = CMYK_SAFE_COLORS[(customStops.length * 3 + 2) % CMYK_SAFE_COLORS.length].hex;
-          // Insert right before the fixed end stop
           customStops.splice(customStops.length - 1, 0, { hex: nextC });
           renderGradStopsUI();
-          applyCustomGradientStops();
+          applyCustomGradientStops(true);
+          renderCustomPalLibraryUI();
         });
       }
 
@@ -4761,35 +5425,213 @@
       if (subStopBtn) {
         subStopBtn.addEventListener('click', () => {
           if (customStops.length <= 2) return;
-          // Remove the last middle stop (keep start & end untouched)
+          state._customizedOnce = true;
           customStops.splice(customStops.length - 2, 1);
           renderGradStopsUI();
-          applyCustomGradientStops();
+          applyCustomGradientStops(true);
+          renderCustomPalLibraryUI();
         });
       }
+
+      document.getElementById('btnNewFromCurrent').addEventListener('click', () => {
+        const curHexes = getCurrentActiveHexStops();
+        const created = Studio.addPalette(curHexes);
+        if (!created) return;
+        editingCustomPalId = created.id;
+        openStopPaletteIdx = -1;
+        activateCustomPaletteSlot(created);
+      });
+
+      document.getElementById('btnSavePalLib').addEventListener('click', () => {
+        const payload = {
+          kind: 'pattern-studio-palettes',
+          version: 1,
+          palettes: (Studio.palettes || []).map((p) => ({ stops: p.stops }))
+        };
+        Studio.download(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }), `pattern-studio-palettes-${Date.now()}.json`);
+      });
+
+      const palLibFileInput = document.getElementById('palLibFileInput');
+      document.getElementById('btnLoadPalLib').addEventListener('click', () => palLibFileInput.click());
+      palLibFileInput.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+        try {
+          const data = JSON.parse(await file.text());
+          if (data && data.kind === 'pattern-studio-elements') {
+            Studio.toast(Studio.lang === 'en' ? 'This is a Kaleidoscope element pack' : '该文件是万花筒元素库文件，请在元素库读取');
+            return;
+          }
+          if (!data || data.kind !== 'pattern-studio-palettes' || !Array.isArray(data.palettes)) {
+            Studio.toast(Studio.lang === 'en' ? 'Invalid palette library file' : '无效的色库文件格式');
+            return;
+          }
+          editingCustomPalId = null;
+          Studio.replacePalettes(data.palettes);
+          if (Studio.palettes.length > 0) activateCustomPaletteSlot(Studio.palettes[0]);
+          Studio.toast(Studio.lang === 'en' ? `Loaded ${Studio.palettes.length} palettes` : `已读取 ${Studio.palettes.length} 组配色`);
+        } catch {
+          Studio.toast(Studio.lang === 'en' ? 'Could not read palette library file' : '读取色库文件失败');
+        }
+      });
+
+      document.querySelectorAll('#kaleidoTabs [data-ktab]').forEach(tabBtn => {
+        tabBtn.addEventListener('click', () => {
+          const target = tabBtn.dataset.ktab;
+          document.querySelectorAll('#kaleidoTabs [data-ktab]').forEach(b => b.classList.toggle('active', b === tabBtn));
+          document.querySelectorAll('.k-pane[data-kpane]').forEach(p => p.classList.toggle('active', p.dataset.kpane === target));
+        });
+      });
+
+      document.querySelectorAll('#colorSpreadSeg [data-spread]').forEach(spBtn => {
+        spBtn.addEventListener('click', () => {
+          state.colorSpread = spBtn.dataset.spread;
+          document.querySelectorAll('#colorSpreadSeg [data-spread]').forEach(b => b.classList.toggle('active', b === spBtn));
+          applyCustomGradientStops(false);
+          renderCustomPalLibraryUI();
+          recolorShards();
+        });
+      });
 
       document.querySelectorAll('#bgLightBtns [data-bglight]').forEach(btn => {
         btn.addEventListener('click', () => {
           const key = btn.dataset.bglight;
           if (!BG_LIGHTS[key]) return;
-          state.bgLight = key;
-          document.querySelectorAll('#bgLightBtns [data-bglight]').forEach(el => {
-            el.classList.toggle('active', el === btn);
-          });
-          const lbl = document.getElementById('bgLightVal');
-          if (lbl) lbl.textContent = BG_LIGHTS[key].name;
+          state.userLockedLight = true;
+          applyBacklight(key);
         });
       });
 
-      renderGradStopsUI();
-      applyCustomGradientStops();
+      function renderKaleidoLibrary(list) {
+        const items = list || Studio.library || [];
+        const maxLib = Studio.maxLibrary || 24;
+        const isFull = items.length >= maxLib;
+        const cntEl = document.getElementById('libCount');
+        const panelCnt = document.getElementById('libPanelCount');
+        const cntVal = document.getElementById('libCountVal');
+        const addBtn = document.getElementById('addToKaleido');
+        if (cntEl) cntEl.textContent = String(items.length);
+        if (panelCnt) panelCnt.textContent = `${items.length} / ${maxLib}`;
+        if (cntVal) cntVal.textContent = `元素库：${items.length} 个`;
+        if (addBtn) {
+          addBtn.disabled = isFull;
+          addBtn.textContent = isFull ? '万花筒元素库已满' : '+ 从 SVG 导入图案';
+        }
 
-      window.__studio = { shardCount: () => shards.length };
-      Studio.onLibrary((list) => loadUserElements(list).then(() => { if (state.contentMode === 'user') refillShards(state.mixedMode); }));
+        const grid = document.getElementById('libGrid');
+        if (!grid) return;
+        grid.innerHTML = '';
+        if (!items.length) {
+          const empty = document.createElement('div');
+          empty.className = 'rail-lib-empty';
+          empty.textContent = '还没有元素';
+          grid.appendChild(empty);
+          return;
+        }
+        for (const el of items) {
+          const row = document.createElement('div');
+          row.className = 'rail-lib-item';
+          const img = document.createElement('img');
+          img.alt = '';
+          img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(el.svg);
+          const name = document.createElement('span');
+          name.className = 'name';
+          name.textContent = el.name;
+          name.title = el.name;
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'del';
+          del.textContent = '×';
+          del.title = '删除';
+          del.setAttribute('aria-label', `删除 ${el.name}`);
+          del.addEventListener('click', () => Studio.removeElement(el.id));
+          row.append(img, name, del);
+          grid.appendChild(row);
+        }
+      }
+
+      document.getElementById('addToKaleido').addEventListener('click', () => {
+        if ((Studio.library || []).length >= (Studio.maxLibrary || 24)) return;
+        if (Studio.open) Studio.open('vector', { pickVectorsHint: true });
+      });
+
+      document.getElementById('btnSaveElemLib').addEventListener('click', () => {
+        const payload = {
+          kind: 'pattern-studio-elements',
+          version: 1,
+          elements: (Studio.library || []).map((e) => ({ name: e.name, svg: e.svg }))
+        };
+        Studio.download(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }), `pattern-studio-elements-${Date.now()}.json`);
+      });
+
+      const elemLibFileInput = document.getElementById('elemLibFileInput');
+      document.getElementById('btnLoadElemLib').addEventListener('click', () => elemLibFileInput.click());
+      elemLibFileInput.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+        try {
+          const data = JSON.parse(await file.text());
+          if (data && data.kind === 'pattern-studio-palettes') {
+            Studio.toast(Studio.lang === 'en' ? 'This is a Custom Palette pack' : '该文件是配色库文件，请在自定义色库读取');
+            return;
+          }
+          if (!data || data.kind !== 'pattern-studio-elements' || !Array.isArray(data.elements)) {
+            Studio.toast(Studio.lang === 'en' ? 'Invalid element library file' : '无效的元素库文件格式');
+            return;
+          }
+          const maxLib = Studio.maxLibrary || 24;
+          const cleaned = [];
+          for (const rawEl of data.elements) {
+            if (cleaned.length >= maxLib) break;
+            if (!rawEl || typeof rawEl.svg !== 'string') continue;
+            let safeSvg = rawEl.svg;
+            if (window.StudioSvgSafe && typeof StudioSvgSafe.sanitizeSvg === 'function') {
+              const doc = new DOMParser().parseFromString(rawEl.svg, 'image/svg+xml');
+              const rootSvg = doc && doc.documentElement && doc.documentElement.tagName.toLowerCase() === 'svg' ? doc.documentElement : null;
+              if (!rootSvg || doc.querySelector('parsererror')) continue;
+              StudioSvgSafe.sanitizeSvg(rootSvg, `kl${cleaned.length}_`);
+              safeSvg = new XMLSerializer().serializeToString(rootSvg);
+            }
+            if (safeSvg && /<svg[\s>]/i.test(safeSvg)) {
+              cleaned.push({ name: String(rawEl.name || `Element ${cleaned.length + 1}`).slice(0, 80), svg: safeSvg });
+            }
+          }
+          Studio.replaceLibrary(cleaned);
+          Studio.toast(Studio.lang === 'en' ? `Loaded ${Studio.library.length} elements` : `已读取 ${Studio.library.length} 个万花筒元素`);
+        } catch {
+          Studio.toast(Studio.lang === 'en' ? 'Could not read element library file' : '读取元素库文件失败');
+        }
+      });
+
+      if (Studio.palettes && Studio.palettes[0]) {
+        customStops = stopsToHexArray(Studio.palettes[0]).map((hex) => ({ hex }));
+      }
+      renderGradStopsUI();
+      applyCustomGradientStops(false);
+      renderCustomPalLibraryUI();
+      renderKaleidoLibrary(Studio.library);
+
+      window.__studio = {
+        shardCount: () => shards.length,
+        openTab: (t) => document.querySelector(`#kaleidoTabs [data-ktab="${t}"]`)?.click()
+      };
+      Studio.onPalettes((list) => {
+        if (!list.some((p) => p.id === activeCustomPalId)) {
+          activeCustomPalId = list[0] ? list[0].id : null;
+        }
+        renderCustomPalLibraryUI();
+      });
+      Studio.onLibrary((list) => {
+        renderKaleidoLibrary(list);
+        loadUserElements(list).then(() => { if (state.contentMode === 'user') refillShards(state.mixedMode); });
+      });
 
       window.addEventListener('resize', resizeCanvas);
 
       window.addEventListener('load', () => {
+        renderKaleidoLibrary(Studio.library);
         loadUserElements(Studio.library);
         buildThemeChips();
         updateStatusText();
@@ -4814,15 +5656,24 @@
         '球形等腰': 'Sphere', '球形等腰 30°': 'Sphere 30°',
         '长方四镜': 'Rect', '锥形纵深': 'Taper',
         '对称份数（360° ÷ 夹角）': 'Symmetry folds (360° ÷ angle)',
-        '内容与色系': 'Content & colour', '花草': 'Floral', '碎玻璃': 'Glass',
+        '内容与色系': 'Content & colour', '景物内容': 'Content', '色系与渐变': 'Palette & stops',
+        '形态': 'Mode', '色彩': 'Colour', '动态': 'Motion', '元素库': 'Elements',
+        '万花筒元素': 'Kaleidoscope elements', '还没有元素': 'No elements yet', '+ 从 SVG 导入图案': '+ Retrieve image from SVG', '万花筒元素库已满': 'Kaleidoscope library full',
+        '保存元素库': 'Save library', '读取元素库': 'Load library',
+        '自定义色库': 'Custom palettes', '+ 从当前配色新建': '+ New from current palette', '色库已满 (24/24)': 'Palette slots full (24/24)',
+        '保存色库': 'Save', '读取色库': 'Load', '应用': 'Apply', '编辑': 'Edit', '删除': 'Remove',
+        '暂无已存配色，点击上方按钮从当前配色新建': 'No saved palettes yet — click above to save current palette',
+        '取色方式': 'Coloring', '渐变': 'Blend', '分色': 'Spot',
+        '花草': 'Floral', '碎玻璃': 'Glass',
         '彩油': 'Oil', '剪纸窗花': 'Cutout', '雪花冰晶': 'Snow',
         '几何藻井': 'Geo', '蕾丝边': 'Lace', '我的矢量': 'Vectors',
-        '元素库为空：在“矢量绘图”中选中对象，点“加入万花筒”。': 'The library is empty. In Vector drawing, select an object and click “Add to kaleidoscope”.',
-        '背景光': 'Backlight', '黑暗': 'Dark', '暖光灯': 'Warm', '冷光灯': 'Cool', '烛光': 'Candle', '阳光': 'Sun',
+        '元素库为空：点上方「元素库」或「矢量无缝纹理」导入对象。': 'Library empty: open Elements tab or Vector seamless to add shapes.',
+        '背景光': 'Backlight', '黑暗': 'Dark', '暖光灯': 'Warm', '冷光灯': 'Cool', '阳光': 'Sun',
         '敦煌宝花': 'Dunhuang', '唐三彩': 'Tang sancai', '青花瓷': 'Blue & white', '仿玉': 'Jade',
-        '原色': 'Original', '自定义': 'Custom', '自定义渐变': 'Custom',
+        '雨过天青': 'Ru celadon', '漆金丹霞': 'Lacquer gold',
+        '默认': 'Default', '随机配色': 'Random', '自定义': 'Custom', '自定义渐变': 'Custom',
         '+ 增中间色': '+ Add stop', '− 减中间色': '− Remove stop',
-        '起点/终点不可移除，中间色标 0–3 个（CMYK 安全色）': 'Start/end fixed; 0–3 middle stops (CMYK-safe)',
+        '起点/终点不可移除，共 2–5 色（全部 CMYK 安全色）': 'Start/end fixed; 2–5 CMYK-safe colours',
         '起点': 'Start', '终点': 'End', '随机全色混合': 'Random mix',
         '花草数量': 'Floral count', '碎片数量': 'Shard count', '油珠数量': 'Oil count',
         '窗花数量': 'Cutout count', '冰晶数量': 'Snowflake count', '藻井数量': 'Geo count',
@@ -4849,6 +5700,7 @@
       },
       patterns: [
         [/^元素库：(\d+) 个$/, (m, n) => `Library: ${n} elements`],
+        [/^(\d+) 个$/, (m, n) => `${n} items`],
         [/^(\d+) 片$/, (m, n) => `${n}`],
         [/^(\d+) 份（([\d.]+)°）$/, (m, n, d) => `${n} folds (${d}°)`],
         [/^双镜V型 ([\d.]+)°$/, (m, d) => `V mirrors ${d}°`],

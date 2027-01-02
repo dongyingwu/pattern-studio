@@ -7,7 +7,7 @@
 **From a single drop of ink, a sketch, or a simple shape to infinitely tiling, print-ready patterns.**
 
 [![Build](https://github.com/dongyingwu/pattern-studio/actions/workflows/build.yml/badge.svg)](https://github.com/dongyingwu/pattern-studio/actions/workflows/build.yml)
-![Platforms](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-2a9d8f)
+![Platforms](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-2a9d8f)
 ![Offline](https://img.shields.io/badge/100%25-Offline%20%26%20Local-e8c796)
 ![Print](https://img.shields.io/badge/colour-CMYK%20Print--Safe-6366f1)
 ![Languages](https://img.shields.io/badge/UI-English%20%7C%20%E4%B8%AD%E6%96%87-475569)
@@ -24,7 +24,7 @@
 
 ## Why Pattern Studio?
 
-**Pattern Studio** (`纹样工坊`) is an all-in-one, **100% offline** desktop and mobile creative suite for textile designers, illustrators, surface pattern artists, bookbinders, and 3D/game artists. It bridges generative art, format conversion, and mathematical tessellation inside one cohesive workspace:
+**Pattern Studio** (`纹样工坊`) is an all-in-one, **100% offline** desktop creative suite for textile designers, illustrators, surface pattern artists, bookbinders, and 3D/game artists. It bridges generative art, format conversion, and mathematical tessellation inside one cohesive workspace:
 
 - **Pure-Vector Ebru Fluid Marbling** — Drop classical mineral pigments onto a virtual water bath and rake them with stylus, comb, and vortex tools. Every fluid ripple is recorded as **adaptive, infinitely scalable SVG polygons**—not flat pixels.
 - **6 Mathematical Tiling Frames + Live Edge-Wrap Ghosts** — Design inside **Square**, **Rectangle**, **Rhombus**, **Rhomboid**, **Hexagon**, and **Triangle** lattices (`Grid`, `Brick`, `Half-Drop`, `Mirror`, `6-Fold`, `180° Pair`, `Mirror Pair`). Drag any shape across a border and watch its twin appear on the opposite edge in real time.
@@ -158,14 +158,13 @@ Download ready-to-run installers from [**GitHub Releases**](https://github.com/d
 
 | Platform | Package |
 | :--- | :--- |
-| **Windows (x64)** | `PatternStudio-Setup-1.0.0.exe` (Bilingual NSIS installer) |
-| **macOS (Universal)** | `PatternStudio-1.0.0-mac-universal.dmg` / `.zip` (Apple Silicon & Intel) |
-| **Linux (x64)** | `PatternStudio-1.0.0-linux-x64.AppImage` / `.deb` |
-| **Android** | `PatternStudio-1.0.0.apk` |
+| **Windows (x64)** | `PatternStudio-Setup-1.0.1.exe` (Bilingual NSIS installer) |
+| **macOS (Universal)** | `PatternStudio-1.0.1-mac-universal.dmg` / `.zip` (Apple Silicon & Intel) |
+| **Linux (x64)** | `PatternStudio-1.0.1-linux-x86_64.AppImage` / `PatternStudio-1.0.1-linux-amd64.deb` |
 
 ### Run & Build Locally
 
-**Prerequisites:** Node.js `22+` (plus JDK `17` & Android SDK `35` only if building the Android APK).
+**Prerequisites:** Node.js `22+`.
 
 ```bash
 # 1. Install dependencies
@@ -181,34 +180,13 @@ npm test
 npx electron test/e2e-main.js
 ```
 
-**Package Desktop & Mobile Installers:**
+**Package Desktop Installers:**
 
 ```bash
 npm run dist          # Windows x64 NSIS installer (supports native Windows & WSL)
 npm run dist:mac      # macOS Universal DMG & ZIP
 npm run dist:linux    # Linux x64 AppImage & DEB
-npm run dist:android  # Android APK via Gradle
 ```
-
-### HarmonyOS
-
-HarmonyOS 2 to 4 can install the Android APK. HarmonyOS NEXT (5 and later) needs the
-native project in `harmony/`, which shows the web app in ArkWeb. It is not built by CI:
-the HarmonyOS SDK and signing need a Huawei developer account.
-
-> **Untested.** The `harmony/` project has not yet been built or run on a HarmonyOS device.
-> Treat it as a starting point and expect to fix build or runtime problems.
-
-1. Install [DevEco Studio](https://developer.huawei.com/consumer/en/deveco-studio/).
-2. Copy the web app into the project: `npm run harmony:web`. Run it again after each change to `src/`.
-3. Open the `harmony/` folder in DevEco Studio and let it sync.
-4. For a test build, sign in under **File > Project Structure > Signing Configs** and turn on
-   automatic signing. Then run the app on a device or the emulator.
-5. For AppGallery, request a release certificate and profile in AppGallery Connect, add them
-   to the signing config, and build the `.app` with **Build > Build Hap(s)/APP(s) > Build APP(s)**.
-
-The wrapper serves the files from `https://app.patternstudio.local/` and saves exports
-through the system save dialog (`NativeBridge.saveFile`, the same bridge the Android app uses).
 
 ---
 
@@ -237,9 +215,7 @@ pattern-studio/
 │   ├── index.html           # Studio shell, top global bar, left navigation rail & element library
 │   ├── shell.js / shell.css # Module router, file drop dispatcher, theme/language/CMYK hub
 │   ├── shared/              # Studio bridge, CMYK gamut math, gradient editor, Bézier geometry, SVG sanitizer
-│   └── modules/             # kaleidoscope, marbling, trace (WASM), rasterize, seamless, vector
-├── android/                 # Native Android WebView wrapper & file-export bridge
-├── harmony/                 # HarmonyOS NEXT (ArkTS + ArkWeb) wrapper, built with DevEco Studio
+│   └── modules/             # kaleidoscope, music-motion, marbling, crumple, trace (WASM), rasterize, seamless, vector
 └── test/                    # Node unit tests & full Electron E2E verification suite
 ```
 
@@ -272,7 +248,7 @@ Their copyright notices and license texts are in
 
 ## 纹样工坊（中文简介）
 
-**纹样工坊（Pattern Studio）** 是一款 **100% 本地离线运行** 的跨平台纹样设计与无缝拼贴工具套件（支持 Windows、macOS、Linux 与 Android），内置中英双语界面、深浅双色主题与印刷级 CMYK 安全色校样：
+**纹样工坊（Pattern Studio）** 是一款 **100% 本地离线运行** 的跨平台桌面纹样设计与无缝拼贴工具套件（支持 Windows、macOS 与 Linux），内置中英双语界面、深浅双色主题与印刷级 CMYK 安全色校样：
 
 1. **浮水染纸工坊（Marbling）**：实时模拟水面滴墨、针挑、排梳往返拉花与漩涡流体物理，所有水波纹均记录为**纯矢量 SVG 多边形路径**，支持一键镜像送入无缝工坊。
 2. **万花魔镜（Kaleidoscope）**：内置三镜 60°、双镜 V 型、四镜正方等 **8 种光学镜腔** 及敦煌宝花、唐三彩、青花瓷、仿玉等传统色系；支持将你自己的原创矢量图形加入共享元素库参与光学碰撞，并直接导出可无限平铺的六边形/方块重复单元 SVG。

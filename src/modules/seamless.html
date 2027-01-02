@@ -6,22 +6,22 @@
 <title>无缝纹理工坊 · Seamless Studio</title>
 <style>
   :root {
-    --bg-app: #0f1116;
-    --bg-panel: #171a22;
-    --bg-elev: #1f232d;
-    --bg-hover: #272c38;
-    --bg-input: #12151c;
-    --border: #2a2f3c;
-    --border-strong: #3a4152;
-    --text: #eef1f7;
-    --text-dim: #9aa3b5;
-    --text-muted: #697387;
-    --accent: #6366f1;
-    --accent-bright: #818cf8;
-    --accent-soft: rgba(99, 102, 241, 0.16);
-    --success: #10b981;
-    --success-soft: rgba(16, 185, 129, 0.14);
-    --warn: #f59e0b;
+    --bg-app: #0c1117;
+    --bg-panel: #141c25;
+    --bg-elev: #1e2936;
+    --bg-hover: #253242;
+    --bg-input: #101720;
+    --border: #2b3e52;
+    --border-strong: #3e6a8d;
+    --text: #e6edf5;
+    --text-dim: #b6c4d1;
+    --text-muted: #8397aa;
+    --accent: #3e6a8d;
+    --accent-bright: #7eb2dc;
+    --accent-soft: #1c2e3f;
+    --success: #5ea894;
+    --success-soft: rgba(94, 168, 148, 0.15);
+    --warn: #d9a752;
     --radius: 10px;
     --radius-sm: 7px;
     --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", Roboto, Helvetica, Arial, sans-serif;
@@ -77,12 +77,11 @@
   .brand-logo {
     width: 30px;
     height: 30px;
-    border-radius: 8px;
-    background: linear-gradient(135deg, #6366f1, #22d3ee);
+    border-radius: 7px;
+    background: none;
     display: grid;
     place-items: center;
     flex-shrink: 0;
-    box-shadow: 0 2px 10px rgba(99, 102, 241, 0.35);
   }
 
   .brand-title {
@@ -142,12 +141,12 @@
 
   .btn-primary {
     background: var(--accent);
-    border-color: var(--accent);
-    color: #fff;
+    border-color: var(--accent-bright);
+    color: #f4f1ec;
     font-weight: 600;
     padding: 6px 13px;
   }
-  .btn-primary:hover { background: #5558e6; border-color: #5558e6; }
+  .btn-primary:hover { background: #4b7ca3; border-color: var(--accent-bright); }
 
   .btn-ghost {
     background: transparent;
@@ -489,13 +488,14 @@
     flex-shrink: 0;
   }
 
-  /* Workspace Panes */
+  /* Framed Studio Workspace Panes */
   .workspace {
     flex: 1;
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 1px;
-    background: var(--border);
+    padding: 12px 14px;
+    gap: 12px;
+    background: var(--bg-app);
     min-width: 0;
     min-height: 0;
   }
@@ -506,7 +506,10 @@
 
   .pane {
     position: relative;
-    background: var(--bg-app);
+    background: var(--bg-panel);
+    border-radius: 14px;
+    border: 1.5px solid var(--border-strong);
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.05);
     display: flex;
     flex-direction: column;
     min-width: 0;
@@ -517,7 +520,7 @@
   .pane-header {
     height: 36px;
     flex-shrink: 0;
-    background: rgba(23, 26, 34, 0.9);
+    background: var(--bg-panel);
     border-bottom: 1px solid var(--border);
     display: flex;
     align-items: center;
@@ -657,30 +660,118 @@
     .workspace.mode-source, .workspace.mode-preview { grid-template-rows: 1fr; }
     .topbar-center { display: none; }
   }
-  .frame-sel-btn { display: block; width: 100%; margin-top: 7px; padding: 6px 10px; border-radius: 7px; border: 1px solid #1e3a8a; background: #1e3a8a; color: #fff;
+  .frame-sel-btn { display: block; width: 100%; margin-top: 7px; padding: 6px 10px; border-radius: 7px; border: 1px solid var(--accent-bright); background: var(--accent); color: #f4f1ec;
     font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
-  .frame-sel-btn:hover { background: #22439e; }
+  .frame-sel-btn:hover { background: #4b7ca3; }
   .frame-sel-btn.active { box-shadow: 0 0 0 2px #facc15; }
 
-  /* ---- Light theme ---- */
+  /* ---- Light theme (SeeTone Parchment & Oxblood Dark Red) ---- */
   :root[data-theme="light"] {
-    --bg-app: #eef0f4; --bg-panel: #ffffff; --bg-elev: #f3f5f8; --bg-hover: #e7eaf0; --bg-input: #ffffff;
-    --border: #d7dbe3; --border-strong: #bcc3cf;
-    --text: #1b1f29; --text-dim: #4a5366; --text-muted: #6c7588;
-    --accent: #4f46e5; --accent-bright: #4338ca; --accent-soft: rgba(79, 70, 229, 0.12);
-    --cyan: #0891b2; --success: #059669; --success-soft: rgba(5, 150, 105, 0.12);
-    --danger: #dc2626; --danger-soft: rgba(220, 38, 38, 0.10); --warn: #d97706;
+    --bg-app: #e2dbc8; --bg-panel: #eae7df; --bg-elev: #ded7c6; --bg-hover: #d6c9bf; --bg-input: #f4f1ec;
+    --border: #9e7870; --border-strong: #7d534b;
+    --text: #400c0c; --text-dim: #560505; --text-muted: #7d534b;
+    --accent: #560505; --accent-bright: #560505; --accent-soft: #dfcbc4;
+    --success: #3b634e; --success-soft: rgba(59, 99, 78, 0.14); --warn: #9a5812;
   }
-  [data-theme="light"] .btn-primary:hover { background: #4338ca; border-color: #4338ca; }
-  [data-theme="light"] .meta-badge { color: #047857; }
-  [data-theme="light"] .pane-header, [data-theme="light"] .canvas-pill { background: rgba(255, 255, 255, 0.92); }
-  [data-theme="light"] input[type="range"]::-webkit-slider-thumb { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }
-  [data-theme="light"] .frame-sel-btn.active { box-shadow: 0 0 0 2px #eab308, 0 0 0 3px #1e3a8a; }
-  [data-theme="light"] .toast { background: #ffffff; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.15); }
+  [data-theme="light"] .brand-logo { background: none; box-shadow: none; }
+  [data-theme="light"] .btn-primary { background: #560505; border-color: #560505; color: #f4f1ec; }
+  [data-theme="light"] .btn-primary:hover { background: #6e0d0d; border-color: #6e0d0d; }
+  [data-theme="light"] .frame-sel-btn { background: #560505; border-color: #560505; color: #f4f1ec; }
+  [data-theme="light"] .frame-sel-btn:hover { background: #6e0d0d; }
+  [data-theme="light"] .pane { border-color: #9e7870; box-shadow: 0 14px 36px rgba(64, 12, 12, 0.16), 0 2px 8px rgba(64, 12, 12, 0.08); }
+  [data-theme="light"] .meta-badge { color: #2d5440; }
+  [data-theme="light"] .pane-header, [data-theme="light"] .canvas-pill { background: rgba(234, 231, 223, 0.94); }
+  [data-theme="light"] input[type="range"]::-webkit-slider-thumb { box-shadow: 0 1px 3px rgba(64, 12, 12, 0.28); }
+  [data-theme="light"] .frame-sel-btn.active { box-shadow: 0 0 0 2px #eab308, 0 0 0 3px #560505; }
+  [data-theme="light"] .toast { background: #eae7df; border-color: #9e7870; box-shadow: 0 8px 28px rgba(64, 12, 12, 0.18); }
   [data-theme="light"] .canvas-wrap { background: repeating-conic-gradient(#dcdfe4 0 25%, #eceef1 0 50%) 0 0 / 20px 20px; }
-  [data-theme="light"] .segmented button.active { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12); }
-  [data-theme="light"] .meta-badge.warn { color: #b45309; }
-  [data-theme="light"] .drop-overlay { background: rgba(238, 240, 244, 0.86); }
+  [data-theme="light"] .segmented button.active { box-shadow: 0 1px 2px rgba(64, 12, 12, 0.14); }
+  [data-theme="light"] .meta-badge.warn { color: #9a5812; }
+  [data-theme="light"] .drop-overlay { background: rgba(234, 231, 223, 0.88); }
+
+  /* Export PNG Resolution Modal */
+  .exp-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: rgba(8, 12, 18, 0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+  .exp-modal-backdrop.hidden { display: none !important; }
+  .exp-modal-card {
+    width: 100%;
+    max-width: 376px;
+    background: var(--bg-panel);
+    border: 1.5px solid var(--border-strong);
+    border-radius: 14px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.56);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .exp-modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 15px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13.5px;
+    font-weight: 650;
+    color: var(--text);
+  }
+  .exp-modal-body {
+    padding: 14px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .exp-num-input {
+    width: 100%;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font: 600 13px/1.3 var(--font);
+    font-variant-numeric: tabular-nums;
+    padding: 7px 10px;
+    outline: none;
+  }
+  .exp-num-input:focus { border-color: var(--accent-bright); }
+  .exp-preset-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .exp-preset-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    color: var(--text-dim);
+    border-radius: 6px;
+    padding: 5px 3px;
+    font: 500 11px/1.2 var(--font);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .exp-preset-btn:hover { background: var(--bg-hover); color: var(--text); border-color: var(--border-strong); }
+  .exp-preset-btn.active { background: var(--accent-soft); border-color: var(--accent-bright); color: var(--text); font-weight: 600; }
+  .exp-modal-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 11px 15px;
+    border-top: 1px solid var(--border);
+    background: var(--bg-elev);
+  }
+  [data-theme="light"] .exp-modal-backdrop { background: rgba(64, 12, 12, 0.34); }
+  [data-theme="light"] .exp-modal-card { border-color: #9e7870; box-shadow: 0 20px 48px rgba(64, 12, 12, 0.22); }
 </style>
 </head>
 <body>
@@ -689,11 +780,12 @@
   <header class="topbar">
     <div class="brand">
       <div class="brand-logo" aria-hidden="true">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round">
-          <polygon points="12 2 20 7 20 17 12 22 4 17 4 7"/>
-          <line x1="12" y1="22" x2="12" y2="12"/>
-          <line x1="20" y1="7" x2="12" y2="12"/>
-          <line x1="4" y1="7" x2="12" y2="12"/>
+        <svg width="28" height="28" viewBox="-50 -50 100 100">
+          <rect x="-48" y="-48" width="96" height="96" rx="22" fill="#EEF3F9" stroke="#B4C5D6" stroke-width="2.5" />
+          <path fill="#14A8C4" d="M2-2V-28.5A12.25 12.25 0 1 1 26.3-26.3ZM-2-2V-28.5A12.25 12.25 0 1 0-26.3-26.3Z" />
+          <path fill="#D82374" transform="rotate(90)" d="M2-2V-28.5A12.25 12.25 0 1 1 26.3-26.3ZM-2-2V-28.5A12.25 12.25 0 1 0-26.3-26.3Z" />
+          <path fill="#EEB812" transform="rotate(180)" d="M2-2V-28.5A12.25 12.25 0 1 1 26.3-26.3ZM-2-2V-28.5A12.25 12.25 0 1 0-26.3-26.3Z" />
+          <path fill="#141C25" transform="rotate(270)" d="M2-2V-28.5A12.25 12.25 0 1 1 26.3-26.3ZM-2-2V-28.5A12.25 12.25 0 1 0-26.3-26.3Z" />
         </svg>
       </div>
       <div class="brand-title" data-i18n="appTitle">无缝纹理工坊</div>
@@ -911,14 +1003,18 @@
             </select>
           </div>
           <div class="ctrl">
-            <label class="ctrl-label" for="exportScaleSel" data-i18n="exportRes">输出分辨率</label>
-            <select id="exportScaleSel">
-              <option value="native" data-i18n="resNative">原始采样尺寸 (1×)</option>
-              <option value="512">512 px</option>
-              <option value="1024" selected>1024 px</option>
-              <option value="2048">2048 px</option>
-              <option value="4096">4096 px</option>
-            </select>
+            <div class="ctrl-row">
+              <label class="ctrl-label" for="sidebarWidthInput" data-i18n="exportWidthLbl">输出宽度 (px)</label>
+              <span class="ctrl-val" id="sidebarOutDims">—</span>
+            </div>
+            <input id="sidebarWidthInput" type="number" min="32" max="8192" step="1" value="1024" class="exp-num-input" />
+            <div class="exp-preset-grid" id="sidebarResPresets" style="margin-top:4px;">
+              <button type="button" class="exp-preset-btn" data-ew="native" data-i18n="resNativeShort">1×</button>
+              <button type="button" class="exp-preset-btn" data-ew="512">512</button>
+              <button type="button" class="exp-preset-btn active" data-ew="1024">1024</button>
+              <button type="button" class="exp-preset-btn" data-ew="2048">2048</button>
+              <button type="button" class="exp-preset-btn" data-ew="4096">4096</button>
+            </div>
           </div>
           <div class="meta-badge" id="tileMetaBadge">
             <span style="display:flex;align-items:center;gap:6px;"><span class="dot"></span><span id="tileDimText">—</span></span>
@@ -989,6 +1085,45 @@
         </div>
       </section>
     </main>
+  </div>
+</div>
+
+<div class="exp-modal-backdrop hidden" id="exportPngModal" role="dialog" aria-modal="true">
+  <div class="exp-modal-card">
+    <div class="exp-modal-head">
+      <span data-i18n="exportModalTitle">导出 PNG 分辨率</span>
+      <button class="btn btn-ghost btn-icon" id="exportModalCloseBtn" type="button" aria-label="Close">&times;</button>
+    </div>
+    <div class="exp-modal-body">
+      <div class="ctrl">
+        <label class="ctrl-label" for="modalExportTypeSel" data-i18n="exportType">导出内容</label>
+        <select id="modalExportTypeSel">
+          <option value="tile" data-i18n="expTile">单个无缝周期瓦片（推荐）</option>
+          <option value="sheet2" data-i18n="expSheet2">2 × 2 平铺大图</option>
+          <option value="sheet3" data-i18n="expSheet3">3 × 3 平铺大图</option>
+          <option value="motif" data-i18n="expMotif">单个形状镂空图（透明背景）</option>
+        </select>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-row">
+          <label class="ctrl-label" for="exportWidthInput" data-i18n="exportWidthLbl">输出宽度 (px)</label>
+          <span class="ctrl-val" id="modalOutDimsVal" style="min-width:96px;">1024 × 1024 px</span>
+        </div>
+        <input id="exportWidthInput" type="number" min="32" max="8192" step="1" value="1024" class="exp-num-input" />
+        <div class="exp-preset-grid" id="modalResPresets">
+          <button type="button" class="exp-preset-btn" data-ew="native" data-i18n="resNativeShort">1×</button>
+          <button type="button" class="exp-preset-btn" data-ew="512">512</button>
+          <button type="button" class="exp-preset-btn active" data-ew="1024">1024</button>
+          <button type="button" class="exp-preset-btn" data-ew="2048">2048</button>
+          <button type="button" class="exp-preset-btn" data-ew="4096">4096</button>
+        </div>
+        <div id="modalDefaultResNote" style="font-size:11px;color:var(--text-muted);font-variant-numeric:tabular-nums;"></div>
+      </div>
+    </div>
+    <div class="exp-modal-foot">
+      <button class="btn" id="exportModalCancelBtn" type="button" data-i18n="cancelBtn">取消</button>
+      <button class="btn btn-primary" id="exportConfirmBtn" type="button" data-i18n="confirmExportBtn">保存 PNG</button>
+    </div>
   </div>
 </div>
 
@@ -1066,7 +1201,13 @@
       expSheet3: '3 × 3 平铺大图',
       expMotif: '单个形状镂空图（透明背景）',
       exportRes: '输出分辨率',
+      exportWidthLbl: '输出宽度 (px)',
+      exportModalTitle: '导出 PNG 分辨率',
       resNative: '原始采样尺寸 (1×)',
+      resNativeShort: '原始 1×',
+      defaultNativePrefix: '默认采样尺寸：',
+      cancelBtn: '取消',
+      confirmExportBtn: '保存 PNG',
       exactSeamless: '精确无缝',
       rectifiedSeamless: '微调无缝',
       paneSource: '原图与选框',
@@ -1157,7 +1298,13 @@
       expSheet3: '3 × 3 Tiled Sheet',
       expMotif: 'Single Shape Motif (Transparent)',
       exportRes: 'Resolution',
+      exportWidthLbl: 'Output width (px)',
+      exportModalTitle: 'Export PNG Resolution',
       resNative: 'Native Sample Size (1×)',
+      resNativeShort: 'Native 1×',
+      defaultNativePrefix: 'Default native size: ',
+      cancelBtn: 'Cancel',
+      confirmExportBtn: 'Save PNG',
       exactSeamless: 'Exact Seamless',
       rectifiedSeamless: 'Auto-Rectified',
       paneSource: 'Source & Selection',
@@ -2065,21 +2212,43 @@
       baseH = geom.periodH;
     }
     const mult = type === 'sheet2' ? 2 : type === 'sheet3' ? 3 : 1;
+    const nativeTotalW = Math.max(32, Math.round(baseW * mult));
+    const nativeTotalH = Math.max(32, Math.round(baseH * mult));
     let tileW = Math.max(16, Math.round(baseW));
     let tileH = Math.max(16, Math.round(baseH));
     if (res !== 'native') {
-      const target = parseInt(res, 10);
-      const scale = target / (Math.max(baseW, baseH) * mult);
+      const targetW = Math.max(32, Math.min(8192, parseInt(res, 10) || 1024));
+      const scale = targetW / Math.max(1e-4, baseW * mult);
       tileW = Math.max(16, Math.round(baseW * scale));
       tileH = Math.max(16, Math.round(baseH * scale));
     }
-    return { tileW, tileH, totalW: tileW * mult, totalH: tileH * mult, mult };
+    return { tileW, tileH, totalW: tileW * mult, totalH: tileH * mult, mult, nativeTotalW, nativeTotalH };
+  }
+
+  function syncExportInputsUI(geom, updateNumericValue = true) {
+    const g = geom || getShapeGeom();
+    const { totalW, totalH, nativeTotalW, nativeTotalH } = computeExportDims(g);
+    if ($('sidebarOutDims')) $('sidebarOutDims').textContent = `${totalW} × ${totalH}`;
+    if ($('modalOutDimsVal')) $('modalOutDimsVal').textContent = `${totalW} × ${totalH} px`;
+    if ($('modalDefaultResNote')) $('modalDefaultResNote').textContent = `${t('defaultNativePrefix')}${nativeTotalW} × ${nativeTotalH} px (默认 1024 px / Default 1024 px)`;
+    if (updateNumericValue) {
+      if ($('sidebarWidthInput')) $('sidebarWidthInput').value = String(totalW);
+      if ($('exportWidthInput')) $('exportWidthInput').value = String(totalW);
+    }
+    if ($('exportTypeSel')) $('exportTypeSel').value = state.exportType;
+    if ($('modalExportTypeSel')) $('modalExportTypeSel').value = state.exportType;
+    document.querySelectorAll('#sidebarResPresets [data-ew], #modalResPresets [data-ew]').forEach((b) => {
+      const ew = b.dataset.ew;
+      const isOn = ew === 'native' ? state.exportScale === 'native' : (state.exportScale !== 'native' && Number(ew) === totalW);
+      b.classList.toggle('active', isOn);
+    });
   }
 
   function updateExportBadge(geom) {
     const g = geom || getShapeGeom();
     const { totalW, totalH } = computeExportDims(g);
     $('tileDimText').textContent = `${totalW} × ${totalH} px`;
+    syncExportInputsUI(g, document.activeElement !== $('sidebarWidthInput') && document.activeElement !== $('exportWidthInput'));
     const badge = $('tileMetaBadge');
     const exactEl = $('tileExactText');
     if (state.exportType === 'motif') {
@@ -2866,14 +3035,32 @@
   }
 
   // ==================== Export PNG ====================
-  function exportPNG() {
+  function openExportModal() {
     if (!srcImageData) return;
+    syncExportInputsUI(getShapeGeom(), true);
+    $('exportPngModal').classList.remove('hidden');
+    $('exportWidthInput').focus();
+    $('exportWidthInput').select();
+  }
+  function closeExportModal() {
+    $('exportPngModal').classList.add('hidden');
+  }
+
+  function performExportPNG() {
+    if (!srcImageData) return;
+    closeExportModal();
     const geom = getShapeGeom();
     const { tileW, tileH, totalW, totalH, mult } = computeExportDims(geom);
 
     const out = document.createElement('canvas');
     if (state.exportType === 'motif') {
-      renderSingleMotif(out, geom, state.exportScale === 'native' ? 0 : parseInt(state.exportScale, 10));
+      let minX = Infinity, maxX = -Infinity;
+      for (const [x] of geom.poly) { if (x < minX) minX = x; if (x > maxX) maxX = x; }
+      const bw = Math.max(1, maxX - minX);
+      const scale = state.exportScale === 'native' ? 1 : (totalW / bw);
+      let minY = Infinity, maxY = -Infinity;
+      for (const [, y] of geom.poly) { if (y < minY) minY = y; if (y > maxY) maxY = y; }
+      renderSingleMotif(out, geom, state.exportScale === 'native' ? 0 : Math.max(totalW, Math.round((maxY - minY) * scale)));
     } else if (mult === 1) {
       renderSeamlessTile(out, tileW, tileH, geom);
     } else {
@@ -3111,7 +3298,15 @@
     e.target.value = '';
   });
   $('sampleBtn').addEventListener('click', generateSampleBitmap);
-  $('exportBtn').addEventListener('click', exportPNG);
+  $('exportBtn').addEventListener('click', openExportModal);
+  $('exportModalCloseBtn').addEventListener('click', closeExportModal);
+  $('exportModalCancelBtn').addEventListener('click', closeExportModal);
+  $('exportConfirmBtn').addEventListener('click', performExportPNG);
+  $('exportPngModal').addEventListener('click', (e) => { if (e.target === $('exportPngModal')) closeExportModal(); });
+  $('exportWidthInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); performExportPNG(); }
+    else if (e.key === 'Escape') { e.preventDefault(); closeExportModal(); }
+  });
   {
     const setLang = (l) => { const b = document.querySelector(`#langSeg button[data-lang="${l}"]`); if (b) b.click(); };
     if (Studio.isModule) {
@@ -3280,14 +3475,44 @@
     scheduleRender(true);
   });
 
-  // Export options
+  // Export options (synced between sidebar and Export PNG modal)
+  const applyCustomWidthStr = (rawVal) => {
+    const n = Math.max(32, Math.min(8192, Math.round(Number(rawVal) || 1024)));
+    state.exportScale = String(n);
+    updateExportBadge();
+  };
   $('exportTypeSel').addEventListener('change', (e) => {
     state.exportType = e.target.value;
     updateExportBadge();
   });
-  $('exportScaleSel').addEventListener('change', (e) => {
-    state.exportScale = e.target.value;
+  $('modalExportTypeSel').addEventListener('change', (e) => {
+    state.exportType = e.target.value;
     updateExportBadge();
+  });
+  $('sidebarWidthInput').addEventListener('input', (e) => {
+    const v = parseInt(e.target.value, 10);
+    if (v >= 32) {
+      state.exportScale = String(Math.min(8192, v));
+      $('exportWidthInput').value = state.exportScale;
+      updateExportBadge();
+    }
+  });
+  $('sidebarWidthInput').addEventListener('change', (e) => applyCustomWidthStr(e.target.value));
+  $('exportWidthInput').addEventListener('input', (e) => {
+    const v = parseInt(e.target.value, 10);
+    if (v >= 32) {
+      state.exportScale = String(Math.min(8192, v));
+      $('sidebarWidthInput').value = state.exportScale;
+      updateExportBadge();
+    }
+  });
+  $('exportWidthInput').addEventListener('change', (e) => applyCustomWidthStr(e.target.value));
+  document.querySelectorAll('#sidebarResPresets [data-ew], #modalResPresets [data-ew]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.exportScale = btn.dataset.ew;
+      syncExportInputsUI(getShapeGeom(), true);
+      updateExportBadge();
+    });
   });
 
   // Pane toolbar buttons

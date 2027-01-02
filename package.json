@@ -1,7 +1,7 @@
 {
   "name": "pattern-studio",
   "productName": "Pattern Studio",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "纹样工坊 Pattern Studio: kaleidoscope, marbling, vector drawing and seamless patterns",
   "main": "main.js",
   "homepage": "https://github.com/dongyingwu/pattern-studio",
@@ -12,9 +12,7 @@
     "test": "node --test test/*.test.js",
     "dist": "tools/build-win.sh",
     "dist:linux": "electron-builder --linux",
-    "dist:mac": "electron-builder --mac",
-    "dist:android": "gradle -p android assembleDebug",
-    "harmony:web": "node harmony/sync-web.mjs"
+    "dist:mac": "electron-builder --mac"
   },
   "devDependencies": {
     "electron": "45.8.2",
@@ -47,15 +45,14 @@
         }
       ],
       "icon": "build/icon.png",
-      "signAndEditExecutable": true,
-      "signExecutable": false
+      "signAndEditExecutable": true
     },
     "nsis": {
       "oneClick": false,
       "license": "LICENSE",
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
+      "createDesktopShortcut": "always",
       "createStartMenuShortcut": true,
       "shortcutName": "Pattern Studio 纹样工坊",
       "installerLanguages": [

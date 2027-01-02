@@ -9,17 +9,46 @@
 <body>
   <header class="bar">
     <div class="brand">
-      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
-        <g transform="translate(16 16)" fill="none" stroke="currentColor" stroke-width="1.6">
-          <circle r="13.5" />
-          <path d="M0-11 L9.5 5.5 L-9.5 5.5Z" />
-          <path d="M0 11 L-9.5-5.5 L9.5-5.5Z" />
-          <circle r="3" fill="currentColor" stroke="none" />
-        </g>
+      <svg class="logo" viewBox="-50 -50 100 100" aria-hidden="true">
+        <rect x="-48" y="-48" width="96" height="96" rx="22" fill="#EEF3F9" stroke="#B4C5D6" stroke-width="2.5" />
+        <path fill="#14A8C4" d="M2-2V-28.5A12.25 12.25 0 1 1 26.3-26.3ZM-2-2V-28.5A12.25 12.25 0 1 0-26.3-26.3Z" />
+        <path fill="#D82374" transform="rotate(90)" d="M2-2V-28.5A12.25 12.25 0 1 1 26.3-26.3ZM-2-2V-28.5A12.25 12.25 0 1 0-26.3-26.3Z" />
+        <path fill="#EEB812" transform="rotate(180)" d="M2-2V-28.5A12.25 12.25 0 1 1 26.3-26.3ZM-2-2V-28.5A12.25 12.25 0 1 0-26.3-26.3Z" />
+        <path fill="#141C25" transform="rotate(270)" d="M2-2V-28.5A12.25 12.25 0 1 1 26.3-26.3ZM-2-2V-28.5A12.25 12.25 0 1 0-26.3-26.3Z" />
       </svg>
       <span class="name" data-t="appName">纹样工坊</span>
       <span class="sub" data-t="appSub">Pattern Studio</span>
     </div>
+
+    <nav class="top-nav" aria-label="Modules">
+      <div class="src-menu-wrap" id="srcMenuWrap" data-group="source">
+        <button type="button" class="src-menu-btn on" id="srcMenuBtn" aria-haspopup="menu" aria-expanded="false">
+          <span class="top-grp-lbl" data-t="grpCreate">① 素材</span>
+          <span class="src-active-pill" id="srcActivePill">
+            <span class="ic" id="srcActiveIc">❋</span>
+            <span id="srcActiveName">万花筒</span>
+          </span>
+          <span class="src-caret" aria-hidden="true">▾</span>
+        </button>
+        <div class="src-dropdown" id="srcDropdown" role="menu" hidden>
+          <button type="button" class="nav src-item" role="menuitem" data-view="kaleidoscope"><span class="ic">❋</span><span data-t="navKaleido">万花筒</span></button>
+          <button type="button" class="nav src-item" role="menuitem" data-view="music-motion"><span class="ic">♫</span><span data-t="navMusic">音乐动纹</span></button>
+          <button type="button" class="nav src-item" role="menuitem" data-view="marbling"><span class="ic">≋</span><span data-t="navMarble">浮水染纸</span></button>
+          <button type="button" class="nav src-item" role="menuitem" data-view="crumple"><span class="ic">❖</span><span data-t="navCrumple">纸团拓印</span></button>
+          <div class="src-menu-sep" role="separator"></div>
+          <button type="button" class="nav src-item" role="menuitem" data-view="trace"><span class="ic">⌁</span><span data-t="navTrace">位图转矢量</span></button>
+          <button type="button" class="nav src-item" role="menuitem" data-view="rasterize"><span class="ic">▤</span><span data-t="navRasterize">矢量转位图</span></button>
+        </div>
+      </div>
+      <button type="button" class="nav-audio-ctl" id="navMusicCtl" hidden></button>
+      <span class="top-sep" aria-hidden="true"></span>
+      <div class="top-group" data-group="pattern">
+        <span class="top-grp-lbl" data-t="grpPattern">② 图案</span>
+        <button type="button" class="nav" data-view="seamless"><span class="ic">▦</span><span data-t="navSeamless">位图无缝纹理</span></button>
+        <button type="button" class="nav" data-view="vector"><span class="ic">◇</span><span data-t="navVectorPat">矢量无缝纹理</span></button>
+      </div>
+    </nav>
+
     <div class="spacer"></div>
     <label class="cmyk-toggle" data-tt="cmykTip">
       <input type="checkbox" id="cmykToggle" />
@@ -36,78 +65,7 @@
     </div>
   </header>
 
-  <nav class="rail" aria-label="Modules">
-    <button class="nav" data-view="home"><span class="ic">⌂</span><span data-t="navHome">开始</span></button>
-    <div class="group" data-t="grpCreate">① 素材</div>
-    <button class="nav" data-view="kaleidoscope"><span class="ic">❋</span><span data-t="navKaleido">万花筒</span></button>
-    <button class="nav" data-view="marbling"><span class="ic">≋</span><span data-t="navMarble">浮水染纸</span></button>
-    <button class="nav" data-view="trace"><span class="ic">⌁</span><span data-t="navTrace">位图转矢量</span></button>
-    <button class="nav" data-view="rasterize"><span class="ic">▤</span><span data-t="navRasterize">矢量转位图</span></button>
-    <div class="group" data-t="grpPattern">② 图案</div>
-    <button class="nav" data-view="seamless"><span class="ic">▦</span><span data-t="navSeamless">位图无缝纹理</span></button>
-    <button class="nav" data-view="vector"><span class="ic">◇</span><span data-t="navVectorPat">矢量无缝纹理</span></button>
-
-    <!-- Kaleidoscope element library, shared by every view -->
-    <div class="rail-lib" id="railLib">
-      <div class="rail-lib-h">
-        <span data-t="libTitle">万花筒元素</span>
-        <span class="count" id="libCount">0</span>
-        <button class="lib-pop" type="button" id="libPopBtn" data-tt="libPopTip" aria-label="Pop out / dock">
-          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
-        </button>
-      </div>
-      <div class="rail-lib-list" id="libGrid"></div>
-      <button class="add-k" type="button" id="addToKaleido"><span class="plus">+</span><span data-t="addToKaleido">从 SVG 导入图案</span></button>
-    </div>
-  </nav>
-
-  <main id="stage">
-    <section class="view home" data-view="home">
-      <div class="home-inner">
-        <h1 data-t="homeTitle">从一张图到一块无缝纹样</h1>
-        <p class="lead" data-t="homeLead">导入图片或新建一张，再把它做成可以无限平铺的图案，导出 PNG 或 SVG。</p>
-
-        <div class="cards">
-          <div class="card" id="dropZone">
-            <div class="step">1</div>
-            <h2 data-t="cardImport">导入图片</h2>
-            <p data-t="cardImportText">JPG、PNG 或 SVG。也可以把文件拖到这里。</p>
-            <label class="btn main">
-              <input type="file" id="importFile" accept=".jpg,.jpeg,.png,.svg,image/jpeg,image/png,image/svg+xml" hidden />
-              <span data-t="chooseFile">选择文件…</span>
-            </label>
-            <div class="route" id="routeBox" hidden>
-              <div class="route-name" id="routeName"></div>
-              <div class="route-btns" id="routeBtns"></div>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="step">1</div>
-            <h2 data-t="cardCreate">或者新建</h2>
-            <p data-t="cardCreateText">用下面的工具画一张素材。</p>
-            <div class="create-list">
-              <button class="btn" data-go="kaleidoscope"><span class="ic">❋</span><span><b data-t="navKaleido">万花筒</b><small data-t="kaleidoHint">矢量镜面花纹，可用你自己的矢量做元素</small></span></button>
-              <button class="btn" data-go="marbling"><span class="ic">≋</span><span><b data-t="navMarble">浮水染纸</b><small data-t="marbleHint">矢量流体纹理：滴墨、针挑、梳拉</small></span></button>
-              <button class="btn" data-go="vector"><span class="ic">✎</span><span><b data-t="navVectorPat">矢量无缝纹理</b><small data-t="vectorHint">形状、画笔、渐变填充</small></span></button>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="step">2–3</div>
-            <h2 data-t="cardPattern">做图案并导出</h2>
-            <ul class="steps">
-              <li data-t="flow1">PNG / JPG → 位图无缝纹理（导出 PNG），或先转成矢量。</li>
-              <li data-t="flow2">浮水染纸和 SVG → 矢量无缝纹理（导出 SVG）。</li>
-              <li data-t="flow3">万花筒直接保存重复单元（六边形、方块或花环）为 SVG，可无缝铺满。</li>
-              <li data-t="flow4">打开右上角“CMYK 印刷色”后，取色框旁出现 CMYK 滑块，导出默认转为印刷安全色。</li>
-            </ul>
-          </div>
-        </div>
-
-      </div>
-    </section>
-  </main>
+  <main id="stage"></main>
 
   <div class="toast" id="toast" hidden></div>
 

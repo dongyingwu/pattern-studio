@@ -23,34 +23,29 @@
       height: 100%;
       overflow: hidden;
       color-scheme: dark;
-      background-color: #121315;
-      color: #ecebe7;
+      background-color: #0c1117;
+      color: #e6edf5;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
     }
 
     /* 滴墨颜色: 16 drop-shaped colour slots */
     .drop-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
     .drop-slot { position: relative; }
-    .drop-btn { all: unset; box-sizing: border-box; display: grid; place-items: center; width: 100%; aspect-ratio: 3 / 4; padding: 2px; border-radius: 7px; cursor: pointer; color: #6b7079; }
+    .drop-btn { all: unset; box-sizing: border-box; display: grid; place-items: center; width: 100%; aspect-ratio: 3 / 4; padding: 2px; border-radius: 7px; cursor: pointer; color: #8397aa; }
     .drop-btn svg { width: 100%; height: 100%; display: block; }
-    .drop-btn:hover { background: #24272c; color: #c8cbd0; }
-    .drop-btn:focus-visible { outline: 2px solid #e8c796; outline-offset: 1px; }
-    .drop-slot.on .drop-btn { background: #2b261f; box-shadow: 0 0 0 1.5px #e8c796; }
+    .drop-btn:hover { background: #253242; color: #e6edf5; }
+    .drop-btn:focus-visible { outline: 2px solid #7eb2dc; outline-offset: 1px; }
+    .drop-slot.on .drop-btn { background: #1c2e3f; box-shadow: 0 0 0 1.5px #7eb2dc; }
     .drop-del { position: absolute; top: -5px; right: -5px; width: 15px; height: 15px; border-radius: 8px; border: 0; padding: 0; font-size: 10px; line-height: 15px;
       background: #9e3128; color: #fff; cursor: pointer; opacity: 0; transition: opacity .12s; }
     .drop-slot:hover .drop-del, .drop-del:focus-visible { opacity: 1; }
     .paper-custom { display: flex; align-items: center; gap: 7px; margin-top: 8px; }
-    .paper-lbl { font-size: 11px; color: #9ca0a8; margin-right: 2px; }
+    .paper-lbl { font-size: 11px; color: #8397aa; margin-right: 2px; }
     .paper-cell { position: relative; display: inline-flex; }
-    .paper-slot { width: 24px; height: 24px; border-radius: 50%; border: 1px solid rgba(255,255,255,.22); padding: 0; cursor: pointer; background: none; color: #8d9199; font-size: 14px; line-height: 22px; }
+    .paper-slot { width: 24px; height: 24px; border-radius: 50%; border: 1px solid rgba(230,237,245,.25); padding: 0; cursor: pointer; background: none; color: #8397aa; font-size: 14px; line-height: 22px; }
     .paper-slot.empty { border-style: dashed; }
-    .paper-slot.on { box-shadow: 0 0 0 2px #e8c796; }
+    .paper-slot.on { box-shadow: 0 0 0 2px #7eb2dc; }
     .paper-cell:hover .drop-del, .paper-cell .drop-del:focus-visible { opacity: 1; }
-    #btnPop.popped { border-color: #e8c796; background: #2b261f; }
-    /* The tool panel in its own window */
-    body.tp-window { margin: 0; height: 100vh; overflow: hidden; color-scheme: dark; background: #1a1b1e; }
-    body.tp-window #marblePanel { width: 100% !important; height: 100vh !important; max-height: none !important; border: 0 !important; }
-    body.tp-window #marblePanel > div:first-child { display: flex !important; }
 
     .font-serif-sc {
       font-family: 'Noto Serif SC', Georgia, serif;
@@ -63,7 +58,7 @@
       width: 100%;
       height: 5px;
       border-radius: 999px;
-      background: rgba(217, 180, 107, 0.22);
+      background: rgba(126, 178, 220, 0.22);
       outline: none;
       cursor: pointer;
     }
@@ -74,20 +69,20 @@
       width: 15px;
       height: 15px;
       border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #f4faf4 0%, #9ac6ae 60%, #4d7866 100%);
-      border: 2px solid #e6c67e;
+      background: #3e6a8d;
+      border: 2px solid #e6edf5;
       cursor: pointer;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
     }
 
     input[type="range"]::-moz-range-thumb {
       width: 15px;
       height: 15px;
       border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #f4faf4 0%, #9ac6ae 60%, #4d7866 100%);
-      border: 2px solid #e6c67e;
+      background: #3e6a8d;
+      border: 2px solid #e6edf5;
       cursor: pointer;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
     }
 
     /* 画布柔和纸张阴影 */
@@ -106,13 +101,13 @@
       background: transparent;
     }
     .custom-scroll::-webkit-scrollbar-thumb {
-      background: #2e3035;
+      background: #2b3e52;
       border-radius: 999px;
     }
 
     /* 色块选中外环 */
     .swatch-active {
-      box-shadow: 0 0 0 2px #1a1b1e, 0 0 0 4px #e8c796;
+      box-shadow: 0 0 0 2px #141c25, 0 0 0 4px #7eb2dc;
       transform: scale(1.08);
     }
 
@@ -122,66 +117,74 @@
       display: block;
     }
 
-    /* ---- Light theme ---- */
-    [data-theme="light"], [data-theme="light"] body { background-color: #f3f2ef; color: #1d1e21; }
-    [data-theme="light"] body.tp-window { background: #ffffff; }
-    [data-theme="light"] main { background: radial-gradient(circle at center, #eceef1 0%, #d9dce1 100%); }
-    [data-theme="light"] .drop-btn:hover { background: #ecebe6; color: #3d4046; }
-    [data-theme="light"] .drop-btn:focus-visible { outline-color: #9a6a1f; }
-    [data-theme="light"] .drop-slot.on .drop-btn { background: #f5ead8; box-shadow: 0 0 0 1.5px #9a6a1f; }
-    [data-theme="light"] .paper-lbl { color: #5f636b; }
-    [data-theme="light"] .paper-slot { border-color: rgba(0, 0, 0, .22); color: #6b6f77; }
-    [data-theme="light"] .paper-slot.on { box-shadow: 0 0 0 2px #9a6a1f; }
-    [data-theme="light"] #btnPop.popped { border-color: #9a6a1f; background: #f5ead8; }
-    [data-theme="light"] input[type="range"] { background: rgba(154, 106, 31, 0.25); }
-    [data-theme="light"] .paper-frame { box-shadow: 0 18px 44px rgba(0, 0, 0, 0.18), 0 3px 10px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.08); }
-    [data-theme="light"] .bg-\[\#1a1b1e\]\/90 { background-color: rgba(255, 255, 255, 0.9); }
-    [data-theme="light"] .custom-scroll::-webkit-scrollbar-thumb { background: #c9c6be; }
-    [data-theme="light"] .swatch-active { box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #9a6a1f; }
-    [data-theme="light"] .bg-\[\#121315\] { background-color: #f3f2ef; }
-    [data-theme="light"] .bg-\[\#1a1b1e\] { background-color: #ffffff; }
-    [data-theme="light"] .bg-\[\#222327\] { background-color: #ecebe6; }
-    [data-theme="light"] .bg-\[\#16171a\] { background-color: #f6f5f2; }
-    [data-theme="light"] .bg-\[\#2b261f\] { background-color: #f5ead8; }
-    [data-theme="light"] .bg-\[\#e8c796\] { background-color: #9a6a1f; }
-    [data-theme="light"] .hover\:bg-\[\#f2d6ab\]:hover { background-color: #845a17; }
-    [data-theme="light"] .hover\:bg-\[\#2a2b30\]:hover { background-color: #e2e0da; }
-    [data-theme="light"] .hover\:bg-\[\#3a2526\]:hover { background-color: #fbe4e4; }
-    [data-theme="light"] .border-\[\#2e3035\] { border-color: #dad8d1; }
-    [data-theme="light"] .border-\[\#e8c796\] { border-color: #9a6a1f; }
-    [data-theme="light"] .border-\[\#3e3b34\] { border-color: #d3cdbf; }
-    [data-theme="light"] .border-\[\#3a3630\] { border-color: #d3cdbf; }
-    [data-theme="light"] .hover\:border-\[\#44464d\]:hover { border-color: #b9b6ad; }
-    [data-theme="light"] .hover\:border-\[\#e8c796\]:hover { border-color: #9a6a1f; }
-    [data-theme="light"] .hover\:border-\[\#6e3a3d\]:hover { border-color: #e3a5a8; }
-    [data-theme="light"] .text-\[\#ecebe7\] { color: #1d1e21; }
-    [data-theme="light"] .text-\[\#9a9891\] { color: #66645e; }
-    [data-theme="light"] .text-\[\#9ca0a8\] { color: #5f636b; }
-    [data-theme="light"] .text-\[\#c8cbd0\] { color: #3d4046; }
-    [data-theme="light"] .text-\[\#7d818a\] { color: #6b6f77; }
-    [data-theme="light"] .text-\[\#7c818a\] { color: #6b6f77; }
-    [data-theme="light"] .text-\[\#e8c796\] { color: #8a5a14; }
-    [data-theme="light"] .text-\[\#f4d8ad\] { color: #7a4f12; }
-    [data-theme="light"] .text-\[\#181612\] { color: #ffffff; }
-    [data-theme="light"] .hover\:text-\[\#ecebe7\]:hover { color: #1d1e21; }
-    [data-theme="light"] .hover\:text-\[\#f5b4b6\]:hover { color: #b91c1c; }
+    /* ---- Dark Navy overrides for legacy utility classes ---- */
+    .bg-\[\#121315\] { background-color: #0c1117 !important; }
+    .bg-\[\#1a1b1e\] { background-color: #141c25 !important; }
+    .bg-\[\#1a1b1e\]\/90 { background-color: rgba(20, 28, 37, 0.92) !important; }
+    .bg-\[\#222327\] { background-color: #1e2936 !important; }
+    .bg-\[\#16171a\] { background-color: #101720 !important; }
+    .bg-\[\#2b261f\] { background-color: #1c2e3f !important; }
+    .bg-\[\#e8c796\] { background-color: #3e6a8d !important; }
+    .hover\:bg-\[\#f2d6ab\]:hover { background-color: #4b7ca3 !important; }
+    .hover\:bg-\[\#2a2b30\]:hover { background-color: #253242 !important; }
+    .border-\[\#2e3035\], .border-\[\#3e3b34\], .border-\[\#3a3630\] { border-color: #2b3e52 !important; }
+    .border-\[\#e8c796\] { border-color: #7eb2dc !important; }
+    .hover\:border-\[\#44464d\]:hover, .hover\:border-\[\#e8c796\]:hover { border-color: #7eb2dc !important; }
+    .text-\[\#ecebe7\] { color: #e6edf5 !important; }
+    .text-\[\#9a9891\], .text-\[\#9ca0a8\], .text-\[\#7d818a\], .text-\[\#7c818a\] { color: #8ca0b5 !important; }
+    .text-\[\#c8cbd0\] { color: #b6c4d1 !important; }
+    .text-\[\#e8c796\], .text-\[\#f4d8ad\] { color: #7eb2dc !important; }
+    .text-\[\#181612\] { color: #e6edf5 !important; }
+
+    /* ---- Light theme (SeeTone Parchment & Oxblood Dark Red) ---- */
+    [data-theme="light"], [data-theme="light"] body { background-color: #e2dbc8 !important; color: #400c0c !important; }
+    [data-theme="light"] main { background: radial-gradient(circle at center, #ebe5d5 0%, #d8d0bc 100%) !important; }
+    [data-theme="light"] .drop-btn { color: #7d534b; }
+    [data-theme="light"] .drop-btn:hover { background: #d6c9bf; color: #400c0c; }
+    [data-theme="light"] .drop-btn:focus-visible { outline-color: #560505; }
+    [data-theme="light"] .drop-slot.on .drop-btn { background: #dfcbc4; box-shadow: 0 0 0 1.5px #560505; }
+    [data-theme="light"] .paper-lbl { color: #7d534b; }
+    [data-theme="light"] .paper-slot { border-color: #9e7870; color: #7d534b; }
+    [data-theme="light"] .paper-slot.on { box-shadow: 0 0 0 2px #560505; }
+    [data-theme="light"] input[type="range"] { background: rgba(86, 5, 5, 0.20); }
+    [data-theme="light"] input[type="range"]::-webkit-slider-thumb { background: #560505; border-color: #f4f1ec; }
+    [data-theme="light"] input[type="range"]::-moz-range-thumb { background: #560505; border-color: #f4f1ec; }
+    [data-theme="light"] .paper-frame { box-shadow: 0 18px 44px rgba(64, 12, 12, 0.18), 0 3px 10px rgba(64, 12, 12, 0.10), 0 0 0 1.5px #9e7870; }
+    [data-theme="light"] .bg-\[\#1a1b1e\]\/90 { background-color: rgba(234, 231, 223, 0.94) !important; }
+    [data-theme="light"] .custom-scroll::-webkit-scrollbar-thumb { background: #b89e96; }
+    [data-theme="light"] .swatch-active { box-shadow: 0 0 0 2px #eae7df, 0 0 0 4px #560505; }
+    [data-theme="light"] .bg-\[\#121315\] { background-color: #e2dbc8 !important; }
+    [data-theme="light"] .bg-\[\#1a1b1e\] { background-color: #eae7df !important; }
+    [data-theme="light"] .bg-\[\#222327\] { background-color: #ded7c6 !important; }
+    [data-theme="light"] .bg-\[\#16171a\] { background-color: #e2dccd !important; }
+    [data-theme="light"] .bg-\[\#2b261f\] { background-color: #dfcbc4 !important; }
+    [data-theme="light"] .bg-\[\#e8c796\] { background-color: #560505 !important; }
+    [data-theme="light"] .hover\:bg-\[\#f2d6ab\]:hover { background-color: #6e0d0d !important; }
+    [data-theme="light"] .hover\:bg-\[\#2a2b30\]:hover { background-color: #d6c9bf !important; }
+    [data-theme="light"] .hover\:bg-\[\#3a2526\]:hover { background-color: #f4d8d8 !important; }
+    [data-theme="light"] .border-\[\#2e3035\], [data-theme="light"] .border-\[\#3e3b34\], [data-theme="light"] .border-\[\#3a3630\] { border-color: #9e7870 !important; }
+    [data-theme="light"] .border-\[\#e8c796\] { border-color: #560505 !important; }
+    [data-theme="light"] .hover\:border-\[\#44464d\]:hover, [data-theme="light"] .hover\:border-\[\#e8c796\]:hover { border-color: #560505 !important; }
+    [data-theme="light"] .hover\:border-\[\#6e3a3d\]:hover { border-color: #8f2424 !important; }
+    [data-theme="light"] .text-\[\#ecebe7\] { color: #400c0c !important; }
+    [data-theme="light"] .text-\[\#9a9891\], [data-theme="light"] .text-\[\#9ca0a8\], [data-theme="light"] .text-\[\#7d818a\], [data-theme="light"] .text-\[\#7c818a\] { color: #7d534b !important; }
+    [data-theme="light"] .text-\[\#c8cbd0\] { color: #560505 !important; }
+    [data-theme="light"] .text-\[\#e8c796\], [data-theme="light"] .text-\[\#f4d8ad\] { color: #560505 !important; }
+    [data-theme="light"] .text-\[\#181612\] { color: #f4f1ec !important; }
+    [data-theme="light"] .hover\:text-\[\#ecebe7\]:hover { color: #400c0c !important; }
+    [data-theme="light"] .hover\:text-\[\#f5b4b6\]:hover { color: #8f1414 !important; }
   </style>
 </head>
 <body class="flex flex-col md:flex-row h-full w-full bg-[#121315] select-none">
 
-  <!-- 左侧工作台侧栏（桌面端） / 底部工具栏（移动端） -->
-  <aside id="marblePanel" class="order-2 md:order-1 w-full md:w-[300px] lg:w-[320px] h-auto max-h-[46vh] md:max-h-full md:h-full bg-[#1a1b1e] border-t md:border-t-0 md:border-r border-[#2e3035] flex flex-col shrink-0 z-20">
+  <!-- 右侧停靠控制侧栏（桌面端居右，无弹出窗） -->
+  <aside id="marblePanel" class="order-2 md:order-2 w-full md:w-[300px] lg:w-[320px] h-auto max-h-[46vh] md:max-h-full md:h-full bg-[#1a1b1e] border-t md:border-t-0 md:border-l border-[#2e3035] flex flex-col shrink-0 z-20">
     <!-- 顶部标题 -->
     <div class="hidden md:flex items-center justify-between px-5 py-4 border-b border-[#2e3035]">
       <div>
         <h1 class="font-serif-sc text-lg font-semibold tracking-wide text-[#ecebe7]">浮水染纸工坊</h1>
         <p class="text-[11px] text-[#9a9891] mt-0.5">Ebru 物理模拟 · 矢量输出</p>
       </div>
-      <button type="button" id="btnPop" title="弹出为独立窗口 / 停靠回来" class="w-8 h-8 rounded-full bg-[#222327] border border-[#2e3035] flex items-center justify-center text-[#e8c796] cursor-pointer hover:border-[#e8c796]">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="7" width="14" height="14" rx="2"/><path d="M13 3h8v8M21 3l-9 9"/>
-        </svg>
-      </button>
     </div>
 
     <!-- 可滚动控制区域 -->
@@ -329,11 +332,12 @@
             </svg>
             <span>随机洒点</span>
           </button>
-          <button id="btnClear" class="flex items-center justify-center gap-1.5 py-2 rounded-lg bg-[#222327] hover:bg-[#3a2526] border border-[#2e3035] hover:border-[#6e3a3d] text-xs text-[#ecebe7] hover:text-[#f5b4b6] transition-colors cursor-pointer">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-              <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>
+          <button id="btnClear" class="flex items-center justify-center gap-1.5 py-2 rounded-lg bg-[#222327] hover:bg-[#253242] border border-[#2e3035] hover:border-[#7eb2dc] text-xs text-[#ecebe7] transition-colors cursor-pointer">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 12c2.5-2.5 5-2.5 7.5 0s5 2.5 7.5 0 3.5-2 5-0.5"/>
+              <path d="M2 17c2.5-2.5 5-2.5 7.5 0s5 2.5 7.5 0 3.5-2 5-0.5"/>
             </svg>
-            <span>清空画布</span>
+            <span>换水</span>
           </button>
         </div>
       </section>
@@ -355,8 +359,8 @@
     </div>
   </aside>
 
-  <!-- 右侧主画布区 -->
-  <main class="order-1 md:order-2 flex-1 flex flex-col items-center justify-center relative overflow-hidden p-3 sm:p-6 md:p-8 bg-[radial-gradient(circle_at_center,_#3b3f46_0%,_#2c2f34_100%)]">
+  <!-- 左侧主画布区 -->
+  <main class="order-1 md:order-1 flex-1 flex flex-col items-center justify-center relative overflow-hidden p-3 sm:p-6 md:p-8 bg-[radial-gradient(circle_at_center,_#18222e_0%,_#0d131b_100%)]">
     <!-- 顶部浮层提示（移动端也可见标题） -->
     <div class="w-full max-w-[920px] flex items-center justify-between mb-2 md:mb-3 px-1">
       <div class="flex items-center gap-2">
@@ -1057,12 +1061,11 @@
 
 
       document.getElementById('btnClear').addEventListener('click', () => {
-        if (state.drops.length === 0) return;
-        saveHistory();
+        if (state.drops.length > 0) saveHistory();
         state.drops = [];
         updateDropCount();
         state.needsRender = true;
-        showToast('画布已清空');
+        showToast('已换上一槽清水');
       });
 
       // 高清无水印导出 PNG
@@ -1149,44 +1152,10 @@
       window.addEventListener('resize', resizeCanvas);
 
       // ==================== 初始化 ====================
-      // ==================== 工具面板弹出窗口 ====================
-      const panelHost = panel.parentElement, panelNext = panel.nextElementSibling;
-      let toolWin = null, wantPopped = Studio.canPopOut;
-      if (!Studio.canPopOut) { const btnPop = panel.querySelector('#btnPop'); if (btnPop) btnPop.style.display = 'none'; }
-      function relayout() { requestAnimationFrame(() => { resizeCanvas(); state.needsRender = true; }); }
-      function popOutPanel() {
-        if (!Studio.canPopOut) return;
-        if (toolWin && !toolWin.closed) { toolWin.focus(); return; }
-        const w = window.open('', 'studio-tools', 'width=300,height=820');
-        if (!w) return;
-        toolWin = w;
-        const d = w.document;
-        d.open();
-        d.write(`<!doctype html><html lang="${document.documentElement.lang}"><head><meta charset="utf-8"><title>${document.title}</title></head><body class="tp-window"></body></html>`);
-        d.close(); Studio.themeDoc(d);
-        document.querySelectorAll('style').forEach((s) => d.head.appendChild(s.cloneNode(true)));
-        d.body.appendChild(d.adoptNode(panel));
-        panel.querySelector('#btnPop').classList.add('popped');
-        w.addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); } });
-        w.addEventListener('pagehide', dockPanel);
-        relayout();
-      }
-      function dockPanel() {
-        if (panel.ownerDocument !== document) panelHost.insertBefore(document.adoptNode(panel), panelNext);
-        panel.querySelector('#btnPop').classList.remove('popped');
-        toolWin = null;
-        relayout();
-      }
-      setInterval(() => { if (toolWin && toolWin.closed) { wantPopped = false; dockPanel(); } }, 700);
-      panel.querySelector('#btnPop').addEventListener('click', () => {
-        if (toolWin && !toolWin.closed) { wantPopped = false; toolWin.close(); dockPanel(); } else { wantPopped = true; popOutPanel(); }
-      });
-      window.addEventListener('pagehide', () => { if (toolWin && !toolWin.closed) toolWin.close(); });
+      // ==================== 初始化（停靠于右侧，无弹出窗口） ====================
       new ResizeObserver(() => { resizeCanvas(); }).observe(document.getElementById('canvasContainer'));
       window.__studio = {
-        onShow() { if (wantPopped && Studio.isModule) popOutPanel(); },
-        onHide() { if (toolWin && !toolWin.closed) { toolWin.close(); dockPanel(); } },
-        panelDoc: () => panel.ownerDocument
+        panelDoc: () => document
       };
 
       window.onload = function () {
@@ -1209,7 +1178,7 @@
         '梳拉方向': 'Comb direction', '跟随拖动': 'Follow drag', '水平梳': 'Horizontal', '垂直梳': 'Vertical',
         '滴墨颜色': 'Drop colours', '点击选用 · 再点改色 · × 清空': 'Click to use · click again to change · × clears', '清空': 'Clear', '弹出为独立窗口 / 停靠回来': 'Pop out into its own window / dock back', '自定义': 'Custom', '宣纸底色': 'Paper colour',
         '米白': 'Ivory', '纯白': 'White', '宣纸': 'Rice paper', '深黑': 'Black',
-        '快捷操作': 'Quick actions', '撤销': 'Undo', '随机洒点': 'Random splatter', '清空画布': 'Clear canvas',
+        '快捷操作': 'Quick actions', '撤销': 'Undo', '随机洒点': 'Random splatter', '换水': 'Change water',
         '矢量输出': 'Vector output', '保存 SVG': 'Save SVG', '矢量无缝纹理 →': 'Vector seamless →', '位图无缝纹理 →': 'Raster seamless →',
         '发送到位图无缝纹理': 'Send to Raster Seamless', '图像宽度 (px)': 'Image width (px)', '自动选框：镜像长方形': 'Auto frame: Mirrored rectangle', '取消': 'Cancel', '确认发送': 'Send', '关闭': 'Close',
         '点击或长按画布滴入墨色': 'Click or hold on the canvas to drop ink',
@@ -1217,7 +1186,7 @@
         '已撤销上一步操作': 'Undid last step',
         '点击或拖动铺滴墨色': 'Click or drag to drop ink', '在画布上按住拖动进行单齿针挑': 'Press and drag to pull with one stylus',
         '拖动多齿平行梳拉出经典纹样': 'Drag the comb to pull classic patterns', '按住或左右拖动生成局部漩涡': 'Hold or drag to make a swirl',
-        '已用当前颜色随机洒入 12 滴': 'Splattered 12 drops in the selected colour', '画布已清空': 'Canvas cleared'
+        '已用当前颜色随机洒入 12 滴': 'Splattered 12 drops in the selected colour', '已换上一槽清水': 'Fresh water bath ready'
       },
       patterns: [
         [/^(\d+) 滴墨$/, (m, n) => `${n} drops`],

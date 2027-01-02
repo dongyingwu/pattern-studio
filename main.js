@@ -14,6 +14,7 @@ const CSP = [
   "worker-src 'self' blob:",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
+  "media-src 'self' data: blob:",
   "font-src 'self' data:",
   "connect-src 'self' data: blob:"
 ].join('; ');
@@ -26,7 +27,8 @@ const FILTERS = {
   png: { name: 'PNG', extensions: ['png'] },
   jpg: { name: 'JPEG', extensions: ['jpg', 'jpeg'] },
   jpeg: { name: 'JPEG', extensions: ['jpg', 'jpeg'] },
-  svg: { name: 'SVG', extensions: ['svg'] }
+  svg: { name: 'SVG', extensions: ['svg'] },
+  json: { name: 'Pattern Studio Library (JSON)', extensions: ['json'] }
 };
 
 function createWindow() {
@@ -38,7 +40,7 @@ function createWindow() {
     minWidth: Math.min(960, area.width),
     minHeight: Math.min(600, area.height),
     center: true,
-    backgroundColor: '#121315',
+    backgroundColor: '#0c1117',
     title: 'Pattern Studio',
     icon: path.join(__dirname, 'build', 'icon.png'),
     autoHideMenuBar: true,
@@ -77,7 +79,7 @@ function createWindow() {
         overrideBrowserWindowOptions: {
           width: 296, height: Math.min(880, b.height - 40), x: b.x + b.width - 316, y: b.y + 40,
           minWidth: 250, minHeight: 360, parent: win, title: 'Tools', autoHideMenuBar: true,
-          minimizable: false, maximizable: false, fullscreenable: false, backgroundColor: '#171a22',
+          minimizable: false, maximizable: false, fullscreenable: false, backgroundColor: '#141c25',
           webPreferences: { contextIsolation: true, sandbox: true }
         }
       };

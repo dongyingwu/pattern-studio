@@ -6,25 +6,25 @@
 <title>矢量无缝纹理工坊 · Vector Pattern Studio</title>
 <style>
   :root {
-    --bg-app: #0f1116;
-    --bg-panel: #171a22;
-    --bg-elev: #1f232d;
-    --bg-hover: #272c38;
-    --bg-input: #12151c;
-    --border: #2a2f3c;
-    --border-strong: #3a4152;
-    --text: #eef1f7;
-    --text-dim: #9aa3b5;
-    --text-muted: #697387;
-    --accent: #6366f1;
-    --accent-bright: #818cf8;
-    --accent-soft: rgba(99, 102, 241, 0.16);
-    --cyan: #22d3ee;
-    --success: #10b981;
-    --success-soft: rgba(16, 185, 129, 0.14);
-    --danger: #ef4444;
-    --danger-soft: rgba(239, 68, 68, 0.14);
-    --warn: #f59e0b;
+    --bg-app: #0c1117;
+    --bg-panel: #141c25;
+    --bg-elev: #1e2936;
+    --bg-hover: #253242;
+    --bg-input: #101720;
+    --border: #2b3e52;
+    --border-strong: #3e6a8d;
+    --text: #e6edf5;
+    --text-dim: #b6c4d1;
+    --text-muted: #8397aa;
+    --accent: #3e6a8d;
+    --accent-bright: #7eb2dc;
+    --accent-soft: #1c2e3f;
+    --cyan: #7eb2dc;
+    --success: #5ea894;
+    --success-soft: rgba(94, 168, 148, 0.15);
+    --danger: #e07a7a;
+    --danger-soft: rgba(224, 122, 122, 0.15);
+    --warn: #d9a752;
     --radius: 10px;
     --radius-sm: 7px;
     --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", Roboto, Helvetica, Arial, sans-serif;
@@ -50,10 +50,9 @@
   }
   .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
   .brand-logo {
-    width: 30px; height: 30px; border-radius: 8px;
-    background: linear-gradient(135deg, #22d3ee, #6366f1);
+    width: 30px; height: 30px; border-radius: 7px;
+    background: none;
     display: grid; place-items: center; flex-shrink: 0;
-    box-shadow: 0 2px 10px rgba(34, 211, 238, 0.28);
   }
   .brand-title { font-size: 14px; font-weight: 650; letter-spacing: -0.01em; white-space: nowrap; }
 
@@ -85,8 +84,8 @@
   .btn:disabled { opacity: 0.4; cursor: not-allowed; }
   .btn svg { width: 14px; height: 14px; flex-shrink: 0; }
 
-  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; padding: 6px 12px; }
-  .btn-primary:hover { background: #5558e6; border-color: #5558e6; }
+  .btn-primary { background: var(--accent); border-color: var(--accent-bright); color: #f4f1ec; font-weight: 600; padding: 6px 12px; }
+  .btn-primary:hover { background: #4b7ca3; border-color: var(--accent-bright); }
   .btn-ghost { background: transparent; border-color: transparent; padding: 4px 7px; color: var(--text-dim); }
   .btn-ghost:hover { background: var(--bg-hover); color: var(--text); border-color: transparent; }
   .btn-ghost.active { color: var(--accent-bright); background: var(--accent-soft); }
@@ -112,15 +111,42 @@
   /* Main Layout */
   .main { flex: 1; display: flex; min-height: 0; overflow: hidden; }
 
-  .sidebar {
-    width: 256px; flex-shrink: 0; background: var(--bg-panel);
+  /* Single Vertically Split Sidebar Column (Upper: Guide Frame / Lower: Poppable Tools) */
+  .sidebar-col {
+    width: 280px; flex-shrink: 0; background: var(--bg-panel);
     border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; overflow: hidden; min-height: 0;
+    --split-top: 46%;
+  }
+  .sidebar {
+    width: 100%; flex: 0 0 var(--split-top); min-height: 110px;
+    background: var(--bg-panel);
     display: flex; flex-direction: column; overflow: hidden;
   }
-  .sidebar-right {
-    width: 266px; flex-shrink: 0; background: var(--bg-panel);
-    border-left: 1px solid var(--border);
-    display: flex; flex-direction: column; overflow: hidden;
+  .sidebar-col.tools-popped .sidebar {
+    flex: 1 1 100%;
+  }
+  .sidebar-split {
+    height: 8px; flex-shrink: 0; cursor: ns-resize; touch-action: none;
+    background: var(--bg-elev);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    display: grid; place-items: center;
+    transition: background 0.14s;
+  }
+  .sidebar-split span {
+    width: 34px; height: 2px; border-radius: 99px;
+    background: var(--border-strong);
+    transition: background 0.14s, width 0.14s;
+  }
+  .sidebar-split:hover, .sidebar-split.dragging {
+    background: var(--bg-hover);
+  }
+  .sidebar-split:hover span, .sidebar-split.dragging span {
+    background: var(--accent-bright); width: 46px;
+  }
+  .sidebar-col.tools-popped .sidebar-split {
+    display: none;
   }
   .sidebar-scroll {
     flex: 1; overflow-y: auto; padding: 11px;
@@ -302,11 +328,11 @@
   }
   .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
 
-  /* Tool panel (docked or in its own window) */
-  .tool-dock { display: flex; flex-shrink: 0; }
+  /* Tool panel (docked in lower half or popped out into its own window) */
+  .tool-dock { flex: 1 1 0; min-height: 120px; display: flex; flex-direction: column; overflow: hidden; }
   .tool-dock.empty { display: none; }
   .toolpanel {
-    width: 252px; flex-shrink: 0; background: var(--bg-panel); border-right: 1px solid var(--border);
+    width: 100%; flex: 1 1 0; background: var(--bg-panel); border-right: 0;
     display: flex; flex-direction: column; min-height: 0; height: 100%;
   }
   body.tp-window { margin: 0; height: 100vh; background: var(--bg-panel); color: var(--text); overflow: hidden;
@@ -355,11 +381,11 @@
   .tp-numlbl { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--text-dim); margin-right: 6px; }
   .tp-num { width: 46px; background: var(--bg-input); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 3px 5px; font: inherit; }
   .studio-add-k { all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; padding: 7px 10px; border-radius: 8px; cursor: pointer;
-    font-weight: 600; font-size: 12px; color: #f0d7b0; border: 1px solid rgba(232, 199, 150, 0.48);
-    background: linear-gradient(135deg, rgba(232, 199, 150, 0.22), rgba(217, 180, 107, 0.12));
+    font-weight: 600; font-size: 12px; color: #e6edf5; border: 1px solid #7eb2dc;
+    background: linear-gradient(135deg, #254463, #1c2e3f);
     transition: background .15s, border-color .15s, opacity .15s, color .15s; }
-  .studio-add-k:hover:not(:disabled) { border-color: #e8c796; color: #fff4df;
-    background: linear-gradient(135deg, rgba(232, 199, 150, 0.34), rgba(217, 180, 107, 0.20)); }
+  .studio-add-k:hover:not(:disabled) { border-color: #b6d8f2; color: #ffffff;
+    background: linear-gradient(135deg, #325a82, #253d54); }
   .studio-add-k:disabled { opacity: .4; cursor: default; color: var(--text-muted); border-color: var(--border); background: var(--bg-input); }
   .studio-add-k .plus { font-size: 15px; line-height: 1; }
   .tp-bg { display: flex; align-items: center; gap: 6px; padding-bottom: 8px; border-bottom: 1px dashed var(--border); }
@@ -371,28 +397,31 @@
   .layer-item.multi { box-shadow: inset 2px 0 0 var(--cyan); }
   .layer-indent { color: var(--text-muted); font-size: 10px; margin-left: -2px; }
 
-  /* Workspace */
+  /* Framed Studio Workspace */
   .workspace {
     flex: 1; display: grid; grid-template-columns: 1fr;
-    background: var(--border); min-width: 0; min-height: 0;
+    padding: 12px 14px; gap: 12px;
+    background: var(--bg-app); min-width: 0; min-height: 0;
   }
   .workspace .pane-preview { display: none; }
   .workspace.mode-pattern .pane-preview { display: flex; }
   .workspace.mode-pattern .pane-edit { display: none; }
-  .frame-sel-btn { display: block; width: 100%; margin-top: 7px; padding: 6px 10px; border-radius: 7px; border: 1px solid #1e3a8a; background: #1e3a8a; color: #fff;
+  .frame-sel-btn { display: block; width: 100%; margin-top: 7px; padding: 6px 10px; border-radius: 7px; border: 1px solid var(--accent-bright); background: var(--accent); color: #f4f1ec;
     font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
-  .frame-sel-btn:hover { background: #22439e; }
+  .frame-sel-btn:hover { background: #4b7ca3; }
   .frame-sel-btn.active { box-shadow: 0 0 0 2px #facc15; }
 
   .pane {
-    position: relative; background: var(--bg-app);
+    position: relative; background: var(--bg-panel);
+    border-radius: 14px; border: 1.5px solid var(--border-strong);
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.05);
     display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden;
   }
   .pane-header {
-    height: 36px; flex-shrink: 0; background: rgba(23, 26, 34, 0.92);
+    height: 36px; flex-shrink: 0; background: var(--bg-panel);
     border-bottom: 1px solid var(--border);
     display: flex; align-items: center; justify-content: space-between;
-    padding: 0 10px; gap: 6px; z-index: 2;
+    padding: 0 12px; gap: 6px; z-index: 2;
   }
   .pane-title {
     font-size: 11.5px; font-weight: 600; color: var(--text-dim);
@@ -437,30 +466,34 @@
     .topbar-center, .suite-switch { display: none; }
   }
 
-  /* ---- Light theme ---- */
+  /* ---- Light theme (SeeTone Parchment & Oxblood Dark Red) ---- */
   :root[data-theme="light"] {
-    --bg-app: #eef0f4; --bg-panel: #ffffff; --bg-elev: #f3f5f8; --bg-hover: #e7eaf0; --bg-input: #ffffff;
-    --border: #d7dbe3; --border-strong: #bcc3cf;
-    --text: #1b1f29; --text-dim: #4a5366; --text-muted: #6c7588;
-    --accent: #4f46e5; --accent-bright: #4338ca; --accent-soft: rgba(79, 70, 229, 0.12);
-    --cyan: #0891b2; --success: #059669; --success-soft: rgba(5, 150, 105, 0.12);
-    --danger: #dc2626; --danger-soft: rgba(220, 38, 38, 0.10); --warn: #d97706;
+    --bg-app: #e2dbc8; --bg-panel: #eae7df; --bg-elev: #ded7c6; --bg-hover: #d6c9bf; --bg-input: #f4f1ec;
+    --border: #9e7870; --border-strong: #7d534b;
+    --text: #400c0c; --text-dim: #560505; --text-muted: #7d534b;
+    --accent: #560505; --accent-bright: #560505; --accent-soft: #dfcbc4;
+    --cyan: #560505; --success: #3b634e; --success-soft: rgba(59, 99, 78, 0.14);
+    --danger: #8f1d1d; --danger-soft: rgba(143, 29, 29, 0.12); --warn: #9a5812;
   }
-  [data-theme="light"] .btn-primary:hover { background: #4338ca; border-color: #4338ca; }
-  [data-theme="light"] .meta-badge { color: #047857; }
-  [data-theme="light"] .pane-header, [data-theme="light"] .canvas-pill { background: rgba(255, 255, 255, 0.92); }
-  [data-theme="light"] input[type="range"]::-webkit-slider-thumb { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }
-  [data-theme="light"] .frame-sel-btn.active { box-shadow: 0 0 0 2px #eab308, 0 0 0 3px #1e3a8a; }
-  [data-theme="light"] .toast { background: #ffffff; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.15); }
+  [data-theme="light"] .brand-logo { background: linear-gradient(135deg, #6e0d0d, #400c0c); box-shadow: 0 2px 10px rgba(86, 5, 5, 0.25); }
+  [data-theme="light"] .btn-primary { background: #560505; border-color: #560505; color: #f4f1ec; }
+  [data-theme="light"] .btn-primary:hover { background: #6e0d0d; border-color: #6e0d0d; }
+  [data-theme="light"] .frame-sel-btn { background: #560505; border-color: #560505; color: #f4f1ec; }
+  [data-theme="light"] .frame-sel-btn:hover { background: #6e0d0d; }
+  [data-theme="light"] .meta-badge { color: #2d5440; }
+  [data-theme="light"] .brand-logo { background: none; box-shadow: none; }
+  [data-theme="light"] .pane { border-color: #9e7870; box-shadow: 0 14px 36px rgba(64, 12, 12, 0.16), 0 2px 8px rgba(64, 12, 12, 0.08); }
+  [data-theme="light"] .pane-header, [data-theme="light"] .canvas-pill { background: rgba(234, 231, 223, 0.94); }
+  [data-theme="light"] input[type="range"]::-webkit-slider-thumb { box-shadow: 0 1px 3px rgba(64, 12, 12, 0.28); }
+  [data-theme="light"] .frame-sel-btn.active { box-shadow: 0 0 0 2px #eab308, 0 0 0 3px #560505; }
+  [data-theme="light"] .toast { background: #eae7df; border-color: #9e7870; box-shadow: 0 8px 28px rgba(64, 12, 12, 0.18); }
   [data-theme="light"] .stage-wrap { background: repeating-conic-gradient(#dcdfe4 0 25%, #eceef1 0 50%) 0 0 / 20px 20px; }
-  [data-theme="light"] .btn-danger:hover, [data-theme="light"] .layer-act.del:hover, [data-theme="light"] .tp-danger:hover { color: #b91c1c; }
-  [data-theme="light"] .tool-btn.active { background: rgba(8, 145, 178, 0.12); color: #0e7490; }
-  [data-theme="light"] .layer-swatch { border-color: rgba(0, 0, 0, 0.18); background-color: #f0f0f0; }
-  [data-theme="light"] .layer-act:hover { background: rgba(0, 0, 0, 0.06); }
-  [data-theme="light"] .studio-add-k { color: #7a4f12; border-color: rgba(154, 106, 31, 0.45);
-    background: linear-gradient(135deg, rgba(232, 199, 150, 0.45), rgba(217, 180, 107, 0.25)); }
-  [data-theme="light"] .studio-add-k:hover:not(:disabled) { color: #5c3a0a; border-color: #9a6a1f;
-    background: linear-gradient(135deg, rgba(232, 199, 150, 0.65), rgba(217, 180, 107, 0.4)); }
+  [data-theme="light"] .btn-danger:hover, [data-theme="light"] .layer-act.del:hover, [data-theme="light"] .tp-danger:hover { color: #8f1d1d; }
+  [data-theme="light"] .tool-btn.active { background: #dfcbc4; border-color: #560505; color: #400c0c; }
+  [data-theme="light"] .layer-swatch { border-color: rgba(64, 12, 12, 0.22); background-color: #f4f1ec; }
+  [data-theme="light"] .layer-act:hover { background: rgba(86, 5, 5, 0.08); }
+  [data-theme="light"] .studio-add-k { color: #400c0c; border-color: #560505; background: linear-gradient(135deg, #e5d4ce, #dfcbc4); }
+  [data-theme="light"] .studio-add-k:hover:not(:disabled) { color: #f4f1ec; border-color: #560505; background: linear-gradient(135deg, #6e0d0d, #560505); }
 </style>
 </head>
 <body>
@@ -469,9 +502,12 @@
   <header class="topbar">
     <div class="brand">
       <div class="brand-logo" aria-hidden="true">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round">
-          <path d="M12 2L20 7V17L12 22L4 17V7Z"/>
-          <circle cx="12" cy="12" r="3.2"/>
+        <svg width="28" height="28" viewBox="-50 -50 100 100">
+          <rect x="-48" y="-48" width="96" height="96" rx="22" fill="#EEF3F9" stroke="#B4C5D6" stroke-width="2.5" />
+          <path fill="#14A8C4" d="M2-2V-28.5A12.25 12.25 0 1 1 26.3-26.3ZM-2-2V-28.5A12.25 12.25 0 1 0-26.3-26.3Z" />
+          <path fill="#D82374" transform="rotate(90)" d="M2-2V-28.5A12.25 12.25 0 1 1 26.3-26.3ZM-2-2V-28.5A12.25 12.25 0 1 0-26.3-26.3Z" />
+          <path fill="#EEB812" transform="rotate(180)" d="M2-2V-28.5A12.25 12.25 0 1 1 26.3-26.3ZM-2-2V-28.5A12.25 12.25 0 1 0-26.3-26.3Z" />
+          <path fill="#141C25" transform="rotate(270)" d="M2-2V-28.5A12.25 12.25 0 1 1 26.3-26.3ZM-2-2V-28.5A12.25 12.25 0 1 0-26.3-26.3Z" />
         </svg>
       </div>
       <div class="brand-title" data-i18n="appTitle">矢量无缝纹理工坊</div>
@@ -513,8 +549,9 @@
   </header>
 
   <div class="main">
-    <!-- Left Sidebar: Frame Guide & Add Objects -->
-    <aside class="sidebar">
+    <!-- Left Vertically Split Sidebar Column (Upper: Guide Frame / Lower: Tools) -->
+    <div class="sidebar-col" id="sidebarCol">
+    <aside class="sidebar" id="guideUpperPane">
       <div class="sidebar-scroll">
         <!-- Prototype Guide Frame -->
         <section class="section">
@@ -663,8 +700,10 @@
       </div>
     </aside>
 
+    <!-- Draggable Horizontal Split Line -->
+    <div class="sidebar-split" id="sidebarSplitBar" role="separator" aria-orientation="horizontal" title="Drag up or down to resize Guide Frame and Tools"><span></span></div>
 
-    <!-- Tool panel: docked here, or popped out into its own window -->
+    <!-- Bottom Tool Panel: docked here by default, or popped out into its own window -->
     <div class="tool-dock" id="toolDock">
     <aside class="toolpanel" id="toolPanel">
       <div class="tp-head">
@@ -798,6 +837,7 @@
       </section>
       </div>
     </aside>
+    </div>
     </div>
 
     <!-- Center Dual Workspace -->
@@ -987,7 +1027,7 @@
       tpToolHint: '点形状加到画布 · 钢笔画直线 · 画笔自由绘制，首尾相接自动闭合', tpGroup: '组合（Ctrl+G）', tpUngroup: '取消组合 / 拆分粘贴的 SVG（Ctrl+Shift+G）',
       tpMultiHint: 'Shift / Ctrl + 点击可多选，再用组合、合并、减去（底层减去上层）或交集。', gradStart: '起点色', gradSwap: '交换起点和终点',
       pathSmooth: '平滑', pathSimplify: '简化节点', pathHint: '方点是尖角，圆点是平滑 · 拖动节点改形状 · 点线段加节点 · 双击节点删除 · Esc 退出', objGroup: '组合',
-      toLib: '加入万花筒', toLibTitle: '把选中对象存入万花筒元素库', toLibDone: '已存入万花筒元素库：', toLibFull: '元素库已满或元素太大（含大图片），没有保存', exportImg: '导出图像',
+      toLib: '加入万花筒', toLibFullBtn: '万花筒元素库已满', toLibTitle: '把选中对象存入万花筒元素库', toLibDone: '已存入万花筒元素库：', toLibFull: '元素库已满或元素太大（含大图片），没有保存', exportImg: '导出图像',
       propStroke: '描边',
       noneVal: '无',
       propStrokeW: '线宽',
@@ -1149,7 +1189,7 @@
       tpToolHint: 'Click a shape to add it · Pen draws straight lines · Brush draws freehand; ending near the start closes it', tpGroup: 'Group (Ctrl+G)', tpUngroup: 'Ungroup, or split a pasted SVG (Ctrl+Shift+G)',
       tpMultiHint: 'Shift / Ctrl + click to select several, then Group, Combine, Subtract (bottom minus the rest) or Intersect.', gradStart: 'Start', gradSwap: 'Swap start and end',
       pathSmooth: 'Smooth', pathSimplify: 'Simplify', pathHint: 'Square nodes are sharp, round nodes are smooth · drag to reshape · click the line to add a node · double-click a node to delete · Esc to finish', objGroup: 'Group',
-      toLib: 'Add to kaleidoscope', toLibTitle: 'Save the selected object(s) to the kaleidoscope element library', toLibDone: 'Saved to kaleidoscope elements: ', toLibFull: 'Not saved: the library is full or the element is too large (it holds a big image)', exportImg: 'Export image',
+      toLib: 'Add to kaleidoscope', toLibFullBtn: 'Kaleidoscope library full', toLibTitle: 'Save the selected object(s) to the kaleidoscope element library', toLibDone: 'Saved to kaleidoscope elements: ', toLibFull: 'Not saved: the library is full or the element is too large (it holds a big image)', exportImg: 'Export image',
       propStroke: 'Stroke',
       noneVal: 'None',
       propStrokeW: 'Width',
@@ -3482,7 +3522,7 @@
     ['opUnionBtn', 'opSubtractBtn', 'opIntersectBtn'].forEach((id) => { $(id).disabled = !many; });
     $('ungroupBtn').disabled = !(sel && (sel.type === 'group' || sel.type === 'svg'));
     $('toPathBtn').disabled = !selectionIds().some((id) => { const o = state.objects.find((x) => x.id === id); return o && (CONVERTIBLE.includes(o.type) || o.type === 'svg'); });
-    $('toLibBtn').disabled = !anySel;
+    syncLibBtnState();
     // Node options sit under the shapes and wake up in node-edit mode
     const ne = !!state.nodeEdit && isPath;
     $('propPathWrap').classList.toggle('off', !ne);
@@ -3491,8 +3531,39 @@
     $('closePathBtn').disabled = !(ne && !sel.closed && sel.pts.length >= 3);
   }
 
-  // ---- Pop-out window ----
-  let wantPopped = Studio.canPopOut;
+  // ---- Vertically Split Sidebar Resizer + Pop-out Window ----
+  const sidebarCol = $('sidebarCol');
+  const splitBar = $('sidebarSplitBar');
+  try {
+    const savedSplit = parseFloat(localStorage.getItem('studio.vector.splitPct'));
+    if (savedSplit >= 18 && savedSplit <= 82) sidebarCol.style.setProperty('--split-top', savedSplit.toFixed(1) + '%');
+  } catch { /* ignore */ }
+  if (splitBar && sidebarCol) {
+    let splitPid = null;
+    splitBar.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      splitPid = e.pointerId;
+      splitBar.classList.add('dragging');
+      try { splitBar.setPointerCapture(e.pointerId); } catch {}
+    });
+    splitBar.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== splitPid) return;
+      const r = sidebarCol.getBoundingClientRect();
+      if (r.height < 220) return;
+      const pct = clamp(((e.clientY - r.top) / r.height) * 100, 18, 82);
+      sidebarCol.style.setProperty('--split-top', pct.toFixed(1) + '%');
+      try { localStorage.setItem('studio.vector.splitPct', pct.toFixed(1)); } catch { /* ignore */ }
+    });
+    const endSplit = (e) => {
+      if (e.pointerId !== splitPid) return;
+      splitPid = null;
+      splitBar.classList.remove('dragging');
+    };
+    splitBar.addEventListener('pointerup', endSplit);
+    splitBar.addEventListener('pointercancel', endSplit);
+  }
+
+  let wantPopped = false;
   if (!Studio.canPopOut && $('tpPopBtn')) $('tpPopBtn').style.display = 'none';
   function popOutPanel() {
     if (!Studio.canPopOut) return;
@@ -3507,6 +3578,7 @@
     document.querySelectorAll('style').forEach((s) => d.head.appendChild(s.cloneNode(true)));
     d.body.appendChild(d.adoptNode(toolPanel));
     toolDock.classList.add('empty');
+    if (sidebarCol) sidebarCol.classList.add('tools-popped');
     $('tpPopBtn').classList.add('active');
     w.addEventListener('keydown', onEditorKeyDown);
     w.addEventListener('keyup', onEditorKeyUp);
@@ -3518,6 +3590,7 @@
   function dockPanel() {
     if (toolPanel.ownerDocument !== document) toolDock.appendChild(document.adoptNode(toolPanel));
     toolDock.classList.remove('empty');
+    if (sidebarCol) sidebarCol.classList.remove('tools-popped');
     $('tpPopBtn').classList.remove('active');
     toolWin = null;
     requestAnimationFrame(renderAll);
@@ -4049,6 +4122,21 @@
     const x = bb.x - pad, y = bb.y - pad, w = bb.width + pad * 2, h = bb.height + pad * 2;
     return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="${fmt(x)} ${fmt(y)} ${fmt(w)} ${fmt(h)}" width="${Math.round(w)}" height="${Math.round(h)}">${inner}</svg>`;
   }
+  function syncLibBtnState() {
+    const btn = $('toLibBtn');
+    if (!btn) return;
+    const isFull = (Studio.library && Studio.library.length) >= (Studio.maxLibrary || 24);
+    const anySel = selectionIds().length >= 1;
+    btn.disabled = isFull || !anySel;
+    const plus = btn.querySelector('.plus');
+    const lbl = btn.querySelector('[data-i18n="toLib"]');
+    if (plus) {
+      plus.style.display = isFull ? 'none' : '';
+      plus.textContent = isFull ? '' : '+';
+    }
+    if (lbl) lbl.textContent = t(isFull ? 'toLibFullBtn' : 'toLib');
+  }
+  Studio.onLibrary(() => syncLibBtnState());
   $('toLibBtn').addEventListener('click', () => {
     const ids = selectionIds();
     if (!ids.length) return;
@@ -4103,6 +4191,7 @@
     state.lang = b.dataset.lang;
     try { localStorage.setItem('seamless_studio_lang', state.lang); } catch {}
     applyI18n();
+    syncLibBtnState();
   }));
   // Views: Source (edit canvas) or Pattern (tiled preview)
   document.querySelectorAll('#viewModeSeg button').forEach((b) => b.addEventListener('click', () => {
@@ -4173,6 +4262,7 @@
 
   // Boot
   applyI18n();
+  syncLibBtnState();
   $('bgColorInput').value = state.bgColor;
   $('bgTransChk').checked = state.bgTransparent;
   renderAll();

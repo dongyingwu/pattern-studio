@@ -1,0 +1,3197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>纸团拓印工坊 · Paper-Wad Print Studio</title>
+  <script src="../shared/cmyk.js"></script>
+  <script src="../shared/studio.js"></script>
+  <script src="../shared/autoi18n.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0c1117;
+      --stage-grad-a: #18222e;
+      --stage-grad-b: #0d131b;
+      --panel: #141c25;
+      --panel-2: #1e2936;
+      --panel-hi: #253242;
+      --line: #2b3e52;
+      --ink: #e6edf5;
+      --ink-sec: #b6c4d1;
+      --muted: #8397aa;
+      --accent: #3e6a8d;
+      --accent-hover: #4b7ca3;
+      --accent-hi: #7eb2dc;
+      --accent-dim: #1c2e3f;
+      --on-accent: #e6edf5;
+      --warn-bg: #2e191d;
+      --warn-border: #9e4750;
+      --warn-ink: #f4b8be;
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg: #e2dbc8;
+      --stage-grad-a: #ebe5d5;
+      --stage-grad-b: #d8d0bc;
+      --panel: #eae7df;
+      --panel-2: #ded7c6;
+      --panel-hi: #d6c9bf;
+      --line: #9e7870;
+      --ink: #400c0c;
+      --ink-sec: #560505;
+      --muted: #7d534b;
+      --accent: #560505;
+      --accent-hover: #6e0d0d;
+      --accent-hi: #560505;
+      --accent-dim: #dfcbc4;
+      --on-accent: #f4f1ec;
+      --warn-bg: #f6dedd;
+      --warn-border: #8f2424;
+      --warn-ink: #560505;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      user-select: none;
+    }
+
+    button { font: inherit; color: inherit; }
+
+    .app-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /* Left Main Paper Stage */
+    .stage-area {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: stretch;
+      position: relative;
+      overflow: hidden;
+      padding: 12px 16px 14px;
+      background: var(--bg);
+      min-width: 0;
+      min-height: 0;
+      gap: 9px;
+    }
+
+    .stage-topbar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2px;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .stage-bar-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .zoom-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      padding: 2px 4px;
+      border-radius: 999px;
+    }
+
+    .z-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-sec);
+      font: 600 11.5px/1.2 inherit;
+      padding: 3px 7px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      transition: background 0.12s, color 0.12s, border-color 0.12s;
+    }
+    .z-btn:hover {
+      background: var(--panel-hi);
+      color: var(--ink);
+    }
+    .z-btn.active {
+      background: var(--accent-dim);
+      border-color: var(--accent-hi);
+      color: var(--ink);
+    }
+    .z-pct {
+      min-width: 42px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-pill {
+      font-size: 12px;
+      color: var(--ink-sec);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      padding: 4px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+      flex: 0 1 auto;
+    }
+
+    .dim-label {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .dim-btn {
+      appearance: none;
+      font: 600 11.5px/1.3 inherit;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-sec);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      padding: 4px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.14s, border-color 0.14s, color 0.14s;
+    }
+    .dim-btn:hover {
+      background: var(--panel-hi);
+      border-color: var(--accent-hi);
+      color: var(--ink);
+    }
+
+    .res-mini-btn {
+      appearance: none;
+      font: 600 11px/1.2 inherit;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent-hi);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      padding: 3px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.14s, border-color 0.14s;
+    }
+    .res-mini-btn:hover {
+      background: var(--panel-hi);
+      border-color: var(--accent-hi);
+    }
+
+    .canvas-wrap {
+      position: relative;
+      flex: 1 1 0;
+      width: 100%;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      border-radius: 14px;
+      border: 1.5px solid var(--line);
+      background: radial-gradient(circle at center, var(--stage-grad-a) 0%, var(--stage-grad-b) 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+    .canvas-wrap.pan-ready,
+    .canvas-wrap.pan-ready #crumpleCanvas {
+      cursor: grab !important;
+    }
+    .canvas-wrap.panning,
+    .canvas-wrap.panning #crumpleCanvas {
+      cursor: grabbing !important;
+    }
+
+    #crumpleCanvas {
+      display: block;
+      flex-shrink: 0;
+      border-radius: 6px;
+      touch-action: none;
+      cursor: crosshair;
+      transform-origin: center center;
+      will-change: transform;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.48), 0 4px 14px rgba(0, 0, 0, 0.28), 0 0 0 1.5px var(--line);
+    }
+    [data-theme="light"] #crumpleCanvas {
+      box-shadow: 0 18px 42px rgba(64, 12, 12, 0.18), 0 3px 10px rgba(64, 12, 12, 0.1), 0 0 0 1.5px var(--line);
+    }
+
+    /* Right Docked Control Sidebar */
+    .sidebar {
+      height: 100%;
+      background: var(--panel);
+      border-left: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 20;
+    }
+
+    .sb-head {
+      padding: 13px 16px 11px;
+      border-bottom: 1px solid var(--line);
+      flex-shrink: 0;
+    }
+    .sb-title {
+      font-family: "Noto Serif SC", Georgia, serif;
+      font-size: 16px;
+      font-weight: 650;
+      margin: 0;
+      color: var(--ink);
+    }
+    .sb-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin: 2px 0 0;
+    }
+
+    .sb-scroll {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 12px 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scrollbar-width: thin;
+    }
+
+    .sec-card {
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .sec-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sec-lbl {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-sec);
+      letter-spacing: 0.02em;
+    }
+
+    .sec-meta {
+      font-size: 11px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 3 Manual Craft Tool Buttons */
+    .tool-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .tool-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 8px 4px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--ink-sec);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .tool-btn svg { width: 16px; height: 16px; }
+    .tool-btn:hover {
+      background: var(--panel-hi);
+      color: var(--ink);
+    }
+    .tool-btn.active {
+      background: var(--accent-dim);
+      border-color: var(--accent-hi);
+      color: var(--ink);
+      font-weight: 600;
+      box-shadow: inset 0 0 0 1px var(--accent-hi);
+    }
+
+    /* Sliders */
+    .slider-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+    .slider-val {
+      color: var(--accent-hi);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(126, 178, 220, 0.22);
+      outline: none;
+      cursor: pointer;
+      margin: 2px 0;
+    }
+    [data-theme="light"] input[type="range"] {
+      background: rgba(86, 5, 5, 0.20);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--on-accent);
+      cursor: pointer;
+      box-shadow: 0 1px 5px rgba(0, 0, 0, 0.4);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--on-accent);
+      cursor: pointer;
+    }
+
+    /* Paper-Wad State & Physical Actions */
+    .wad-status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 9px;
+      border-radius: 8px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+    }
+    .wad-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink);
+      min-width: 0;
+    }
+    .wad-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      flex-shrink: 0;
+    }
+    [data-theme="light"] .wad-dot {
+      border-color: rgba(64, 12, 12, 0.35);
+    }
+    .ink-meter {
+      display: inline-flex;
+      align-items: center;
+      gap: 2.5px;
+      flex-shrink: 0;
+    }
+    .ink-meter i {
+      width: 5px;
+      height: 10px;
+      border-radius: 2px;
+      background: rgba(131, 151, 170, 0.24);
+      display: block;
+    }
+    [data-theme="light"] .ink-meter i {
+      background: rgba(86, 5, 5, 0.16);
+    }
+    .ink-meter i.on {
+      background: var(--accent-hi);
+    }
+
+    .wad-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .act-btn {
+      padding: 7px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.14s;
+      white-space: nowrap;
+    }
+    .act-btn:hover:not(:disabled) {
+      background: var(--panel-hi);
+      border-color: var(--accent-hi);
+    }
+    .act-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+    .act-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent-hi);
+      color: var(--on-accent);
+      font-weight: 600;
+    }
+    .act-btn.primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+    .act-btn.accent-outline {
+      background: var(--accent-dim);
+      border-color: var(--accent-hi);
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    @keyframes wadPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(224, 122, 122, 0); }
+      40% { transform: scale(1.04); box-shadow: 0 0 0 4px rgba(224, 122, 122, 0.45); }
+    }
+    .wad-btn-alert {
+      animation: wadPulse 0.6s ease-in-out 2;
+      border-color: var(--warn-border) !important;
+    }
+
+    .warn-banner {
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-ink);
+      font-size: 11px;
+      line-height: 1.4;
+    }
+    .warn-banner[hidden] { display: none !important; }
+
+    /* Ink Pads: 5 Traditional + 3 Custom */
+    .pad-grid-trad {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .pad-grid-custom {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .ink-pad-cell {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .ink-pad-btn {
+      all: unset;
+      box-sizing: border-box;
+      width: 100%;
+      aspect-ratio: 1;
+      max-width: 42px;
+      border-radius: 50%;
+      padding: 3px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      border: 1.5px solid var(--line);
+      background: var(--panel);
+      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.1), 0 2px 4px rgba(0, 0, 0, 0.25);
+      transition: transform 0.12s, border-color 0.14s, box-shadow 0.14s;
+      color: var(--muted);
+    }
+    .ink-pad-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent-hi);
+      color: var(--ink);
+    }
+    .ink-pad-btn.empty {
+      border-style: dashed;
+      background: transparent;
+    }
+    .ink-pad-core {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35), inset 0 -1px 2px rgba(255, 255, 255, 0.16);
+    }
+    .ink-pad-cell.on .ink-pad-btn {
+      border-color: var(--accent-hi);
+      box-shadow: 0 0 0 2px var(--accent-hi), 0 3px 8px rgba(0, 0, 0, 0.32);
+    }
+    .ink-pad-lbl {
+      font-size: 10px;
+      color: var(--muted);
+      line-height: 1.1;
+      white-space: nowrap;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ink-pad-cell.on .ink-pad-lbl {
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .pad-del {
+      position: absolute;
+      top: -4px;
+      right: 2px;
+      width: 15px;
+      height: 15px;
+      border-radius: 8px;
+      border: 0;
+      padding: 0;
+      font-size: 10px;
+      line-height: 15px;
+      background: #9e3128;
+      color: #fff;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 0.12s;
+    }
+    .ink-pad-cell:hover .pad-del, .pad-del:focus-visible,
+    .paper-cell:hover .pad-del {
+      opacity: 1;
+    }
+
+    /* Pigment Medium Selector */
+    .medium-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 5px;
+    }
+    .medium-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 5px 4px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--ink-sec);
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: all 0.12s;
+      white-space: nowrap;
+    }
+    .medium-btn:hover:not(:disabled):not(.locked) {
+      background: var(--panel-hi);
+      border-color: var(--accent-hi);
+      color: var(--ink);
+    }
+    .medium-btn.active {
+      background: var(--accent-dim);
+      border-color: var(--accent-hi);
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .medium-btn.locked,
+    .medium-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    /* Paper Substrate & Usual Paper Color Swatches */
+    .paper-type-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 5px;
+    }
+    .paper-type-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 6px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--ink-sec);
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: all 0.12s;
+      white-space: nowrap;
+    }
+    .paper-type-btn:hover {
+      background: var(--panel-hi);
+      border-color: var(--accent-hi);
+      color: var(--ink);
+    }
+    .paper-type-btn.active {
+      background: var(--accent-dim);
+      border-color: var(--accent-hi);
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .regular-color-box {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--line);
+    }
+    .regular-color-box[hidden] {
+      display: none !important;
+    }
+    .bg-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 5px;
+    }
+    .bg-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 5px 3px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--ink-sec);
+      font-size: 10.5px;
+      cursor: pointer;
+      transition: all 0.12s;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .bg-btn:hover {
+      border-color: var(--accent-hi);
+      color: var(--ink);
+    }
+    .bg-btn.active {
+      background: var(--accent-dim);
+      border-color: var(--accent-hi);
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .bg-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1px solid rgba(128, 128, 128, 0.45);
+      flex-shrink: 0;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(8, 12, 18, 0.68);
+      backdrop-filter: blur(4px);
+      padding: 16px;
+    }
+    .modal-backdrop.hidden { display: none !important; }
+    .modal-card {
+      width: 100%;
+      max-width: 340px;
+      border-radius: 12px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 15px;
+      border-bottom: 1px solid var(--line);
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .modal-body {
+      padding: 14px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .modal-num {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 7px;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      font: inherit;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+    .rw-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+    }
+    .rw-btn {
+      padding: 5px 2px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      color: var(--ink-sec);
+      font-size: 11px;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+    }
+    .rw-btn.on {
+      background: var(--accent-dim);
+      border-color: var(--accent-hi);
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .modal-foot {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 10px 15px;
+      border-top: 1px solid var(--line);
+      background: var(--panel-2);
+    }
+
+    .toast {
+      pointer-events: none;
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(8px);
+      padding: 7px 15px;
+      border-radius: 8px;
+      background: var(--accent);
+      border: 1px solid var(--accent-hi);
+      color: var(--on-accent);
+      font-size: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+      opacity: 0;
+      transition: opacity 0.18s, transform 0.18s;
+      z-index: 80;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 820px) {
+      .app-layout {
+        grid-template-columns: 1fr;
+        grid-template-rows: minmax(0, 1fr) 46vh;
+      }
+      .sidebar {
+        border-left: 0;
+        border-top: 1px solid var(--line);
+      }
+      .stage-topbar {
+        flex-wrap: wrap;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <!-- 左侧主宣纸画布区 -->
+    <main class="stage-area">
+      <div class="stage-topbar">
+        <span id="statusHint" class="status-pill">先蘸印泥盒，再点击宣纸手工点拓（越拓墨越淡）</span>
+        <div class="stage-bar-right">
+          <div class="zoom-bar" role="group" aria-label="画布缩放与平移">
+            <button type="button" id="btnPanMode" class="z-btn" title="抓手平移画布（也可按住空格键拖动）"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0v4"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg><span>平移</span></button>
+            <button type="button" id="btnZoomOut" class="z-btn" title="缩小">−</button>
+            <span id="zoomPctLabel" class="z-pct">100%</span>
+            <button type="button" id="btnZoomIn" class="z-btn" title="放大">+</button>
+            <button type="button" id="btnZoomFit" class="z-btn" title="适应窗口">适应</button>
+          </div>
+          <button type="button" id="canvasSizeLabel" class="dim-btn" title="点击修改画布分辨率">高清画布 1200 × 900 ▾</button>
+        </div>
+      </div>
+      <div id="canvasContainer" class="canvas-wrap">
+        <canvas id="crumpleCanvas"></canvas>
+      </div>
+    </main>
+
+    <!-- 右侧停靠控制栏（无浮动弹窗） -->
+    <aside id="crumplePanel" class="sidebar" aria-label="纸团拓印控制面板">
+      <div class="sb-head">
+        <h1 class="sb-title">纸团拓印工坊</h1>
+        <p class="sb-sub">宣纸纤维位图模拟 · 纯手工拓印</p>
+      </div>
+
+      <div class="sb-scroll">
+        <!-- 3 种纯手工拓印手法 -->
+        <section class="sec-card">
+          <div class="sec-row">
+            <span class="sec-lbl">拓印手法</span>
+            <span id="stampCountBadge" class="sec-meta">0 次落纸</span>
+          </div>
+          <div class="tool-grid" id="toolButtons">
+            <button type="button" data-tool="dab" class="tool-btn active">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round">
+                <polygon points="12,3 19,7 20,14 15,20 8,20 4,14 6,6"/>
+                <path d="M6 6l6 6 7-5M12 12l3 8M12 12l-8 2"/>
+              </svg>
+              <span>点拓</span>
+            </button>
+            <button type="button" data-tool="dry" class="tool-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+                <path d="M3 8h14M5 12h16M4 16h11M17 16h3"/>
+              </svg>
+              <span>干擦</span>
+            </button>
+            <button type="button" data-tool="blot" class="tool-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12,4 18,8 17,16 11,20 6,15 7,8" stroke-dasharray="2.5 2"/>
+                <path d="M12 14V8M9.5 10.5L12 8l2.5 2.5"/>
+              </svg>
+              <span>吸墨</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- 仅保留人手可控的 2 个滑块：纸团大小 & 按压力度 -->
+        <section class="sec-card" id="paramsPanel">
+          <div>
+            <div class="slider-row">
+              <span>纸团大小</span>
+              <span class="slider-val" id="valWadSize">68</span>
+            </div>
+            <input type="range" id="wadSize" min="20" max="170" value="68" />
+          </div>
+          <div>
+            <div class="slider-row">
+              <span>按压力度</span>
+              <span class="slider-val" id="valPressForce">65%</span>
+            </div>
+            <input type="range" id="pressForce" min="15" max="100" value="65" />
+          </div>
+        </section>
+
+        <!-- 纸团动作（揉捏一下 / 换新纸团）与印泥盒防串色保护 -->
+        <section class="sec-card">
+          <div class="wad-status-bar">
+            <div class="wad-badge">
+              <span id="wadStatusDot" class="wad-dot" style="background:#f5f2eb"></span>
+              <span id="wadStatusText">干净新纸团</span>
+            </div>
+            <div class="ink-meter" id="inkMeter" title="纸团余墨量">
+              <i></i><i></i><i></i><i></i><i></i>
+            </div>
+          </div>
+
+          <div class="wad-btn-row">
+            <button type="button" id="btnKneadWad" class="act-btn" title="把手里这团纸重新抓揉翻面，改变随机折痕">
+              <span>↻</span>
+              <span>揉捏一下</span>
+            </button>
+            <button type="button" id="btnNewWad" class="act-btn accent-outline" title="换一张全新干净纸团，才可蘸取其他印泥盒">
+              <span>✦</span>
+              <span>换新纸团</span>
+            </button>
+          </div>
+
+          <div id="dirtyWarnBanner" hidden class="warn-banner">
+            不许弄脏墨盒！纸团带有异色残墨，请先点「换新纸团」再换墨盒。
+          </div>
+
+          <!-- 3 种颜料介质（印泥 / 水粉 / 丙烯：全 4×3=12 种纸质与颜料物理组合实时模拟！） -->
+          <div>
+            <div class="sec-row" style="margin-bottom:5px;">
+              <span class="sec-lbl" style="font-size:11px;">颜料介质</span>
+              <span class="sec-meta" id="mediumTraitLabel" style="font-size:10px;">干爽粗砂飞白</span>
+            </div>
+            <div class="medium-grid" id="mediumBtns">
+              <button type="button" data-medium="paste" class="medium-btn active">印泥</button>
+              <button type="button" data-medium="gouache" class="medium-btn">水粉</button>
+              <button type="button" data-medium="acrylic" class="medium-btn">丙烯</button>
+            </div>
+          </div>
+
+          <!-- 5 个传统颜料盒 -->
+          <div style="padding-top:6px;border-top:1px solid var(--line);">
+            <div class="sec-row" style="margin-bottom:5px;">
+              <span class="sec-lbl" id="tradPadTitle" style="font-size:11px;">传统印泥盒</span>
+              <span class="sec-meta" style="font-size:10px;">换色自动换纸团</span>
+            </div>
+            <div class="pad-grid-trad" id="tradPadGrid"></div>
+          </div>
+
+          <!-- 3 个自定义墨盒 -->
+          <div style="padding-top:6px;border-top:1px solid var(--line);">
+            <div class="sec-row" style="margin-bottom:5px;">
+              <span class="sec-lbl" style="font-size:11px;">自定义墨盒</span>
+              <span class="sec-meta" style="font-size:10px;">严格 CMYK 安全色</span>
+            </div>
+            <div class="pad-grid-custom" id="customPadGrid"></div>
+          </div>
+
+          <input type="color" id="customPadColorInput" class="sr-only" tabindex="-1" aria-hidden="true" data-no-cmyk />
+        </section>
+
+        <!-- 动态生成底纸材质（宣纸 / 水彩纸 / 油画布 / 普通纸；无透明项，仅普通纸提供常用纸色选择） -->
+        <section class="sec-card" id="paperSubstrateCard">
+          <div class="sec-row">
+            <span class="sec-lbl">底纸材质</span>
+            <button type="button" id="btnCanvasRes" class="res-mini-btn" title="点击修改画布分辨率">1200 × 900 ▾</button>
+          </div>
+          <div class="paper-type-grid" id="paperTypeBtns">
+            <button type="button" data-ptype="xuan" class="paper-type-btn active">宣纸</button>
+            <button type="button" data-ptype="watercolor" class="paper-type-btn">水彩纸</button>
+            <button type="button" data-ptype="canvas" class="paper-type-btn">油画布</button>
+            <button type="button" data-ptype="regular" class="paper-type-btn">普通纸</button>
+          </div>
+          <div class="regular-color-box" id="regularColorBox" hidden>
+            <span class="sec-meta" style="font-size:10.5px;">常用纸色（仅普通纸可选）</span>
+            <div class="bg-grid" id="bgButtons">
+              <button type="button" data-bg="#F8F7F2" class="bg-btn">
+                <span class="bg-dot" style="background:#F8F7F2"></span>
+                <span>纯白</span>
+              </button>
+              <button type="button" data-bg="#F2ECDC" class="bg-btn active">
+                <span class="bg-dot" style="background:#F2ECDC"></span>
+                <span>米白</span>
+              </button>
+              <button type="button" data-bg="#C6A477" class="bg-btn">
+                <span class="bg-dot" style="background:#C6A477"></span>
+                <span>牛皮</span>
+              </button>
+              <button type="button" data-bg="#D1CEC6" class="bg-btn">
+                <span class="bg-dot" style="background:#D1CEC6"></span>
+                <span>浅灰</span>
+              </button>
+              <button type="button" data-bg="#E4CA8C" class="bg-btn">
+                <span class="bg-dot" style="background:#E4CA8C"></span>
+                <span>杏黄</span>
+              </button>
+              <button type="button" data-bg="#B8C7B2" class="bg-btn">
+                <span class="bg-dot" style="background:#B8C7B2"></span>
+                <span>竹青</span>
+              </button>
+              <button type="button" data-bg="#AE3630" class="bg-btn">
+                <span class="bg-dot" style="background:#AE3630"></span>
+                <span>丹红</span>
+              </button>
+              <button type="button" data-bg="#1D1E20" class="bg-btn">
+                <span class="bg-dot" style="background:#1D1E20"></span>
+                <span>玄黑</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 纯手动快捷操作（无随机拓印；「换纸」清空旧印并实时生成一张全新纹理底纸） -->
+        <section class="sec-card">
+          <span class="sec-lbl">手工操作</span>
+          <div class="wad-btn-row">
+            <button type="button" id="btnUndo" class="act-btn" disabled>
+              <span>↶</span>
+              <span>撤销</span>
+            </button>
+            <button type="button" id="btnClear" class="act-btn" title="撤走旧纸，换上一张实时新生成的干净底纸">
+              <span>↻</span>
+              <span>换纸</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- 位图输出与联动 -->
+        <section class="sec-card">
+          <span class="sec-lbl" id="outputSecLbl">位图输出与转换</span>
+          <button type="button" id="btnExportPng" class="act-btn primary" style="width:100%;">保存 PNG</button>
+          <button type="button" id="btnToRasterSeamless" class="act-btn" style="width:100%;">位图无缝纹理 →</button>
+          <button type="button" id="btnToTrace" class="act-btn" style="width:100%;">位图转矢量 →</button>
+        </section>
+      </div>
+    </aside>
+  </div>
+
+  <!-- 发送到位图无缝纹理弹窗 -->
+  <div id="rasterModal" role="dialog" aria-modal="true" aria-label="位图无缝纹理" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span>发送到位图无缝纹理</span>
+        <button id="rasterCloseBtn" type="button" aria-label="关闭" class="act-btn" style="padding:2px 8px;">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="sec-row">
+          <span class="sec-meta">图像宽度 (px)</span>
+          <span id="rasterDimsVal" class="slider-val" style="font-size:12px;">1200 × 900 px</span>
+        </div>
+        <input id="rasterWidthInput" type="number" min="64" max="4096" step="1" value="1200" class="modal-num" />
+        <div id="rasterPresetBtns" class="rw-grid">
+          <button type="button" data-rw="512" class="rw-btn">512</button>
+          <button type="button" data-rw="900" class="rw-btn">900</button>
+          <button type="button" data-rw="1200" class="rw-btn on">1200</button>
+          <button type="button" data-rw="1600" class="rw-btn">1600</button>
+          <button type="button" data-rw="2048" class="rw-btn">2048</button>
+        </div>
+        <div class="sec-meta">自动选框：镜像长方形</div>
+      </div>
+      <div class="modal-foot">
+        <button id="rasterCancelBtn" type="button" class="act-btn">取消</button>
+        <button id="rasterSendBtn" type="button" class="act-btn primary">确认发送</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 保存 PNG 分辨率设置弹窗（显示默认 1200 × 900 分辨率，并支持自由输入任意目标像素宽度） -->
+  <div id="pngExportModal" role="dialog" aria-modal="true" aria-label="保存 PNG 分辨率" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span>保存 PNG 分辨率</span>
+        <button id="pngCloseBtn" type="button" aria-label="关闭" class="act-btn" style="padding:2px 8px;">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="sec-row">
+          <span class="sec-meta">输出宽度 (px)</span>
+          <span id="pngDimsVal" class="slider-val" style="font-size:12px;">1200 × 900 px</span>
+        </div>
+        <input id="pngWidthInput" type="number" min="64" max="4096" step="1" value="1200" class="modal-num" />
+        <div id="pngPresetBtns" class="rw-grid">
+          <button type="button" data-pw="600" class="rw-btn">600</button>
+          <button type="button" data-pw="900" class="rw-btn">900</button>
+          <button type="button" data-pw="1200" class="rw-btn on">1200</button>
+          <button type="button" data-pw="1800" class="rw-btn">1800</button>
+          <button type="button" data-pw="2400" class="rw-btn">2400</button>
+        </div>
+        <div id="pngDefaultHint" class="sec-meta">默认画布分辨率：1200 × 900 px（高度按当前画布比例自动计算）</div>
+      </div>
+      <div class="modal-foot">
+        <button id="pngCancelBtn" type="button" class="act-btn">取消</button>
+        <button id="pngConfirmSaveBtn" type="button" class="act-btn primary">保存 PNG</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 画布分辨率设置弹窗（点击顶部「高清画布 1200 × 900 ▾」或右侧「1200 × 900 ▾」打开，支持预设与自由输入宽高） -->
+  <div id="canvasResModal" role="dialog" aria-modal="true" aria-label="画布分辨率" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span>画布分辨率</span>
+        <button id="canvasResCloseBtn" type="button" aria-label="关闭" class="act-btn" style="padding:2px 8px;">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="sec-row">
+          <span class="sec-meta">画布尺寸 (宽 × 高 px)</span>
+          <span id="canvasResPreview" class="slider-val" style="font-size:12px;">1200 × 900 px</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;">
+          <input id="canvasWInput" type="number" min="240" max="3600" step="1" value="1200" class="modal-num" aria-label="画布宽度" />
+          <span class="sec-meta" style="font-weight:600;">×</span>
+          <input id="canvasHInput" type="number" min="180" max="3600" step="1" value="900" class="modal-num" aria-label="画布高度" />
+        </div>
+        <div id="canvasPresetBtns" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+          <button type="button" data-cw="800" data-ch="600" class="rw-btn">800 × 600</button>
+          <button type="button" data-cw="1200" data-ch="900" class="rw-btn on">1200 × 900</button>
+          <button type="button" data-cw="1600" data-ch="1200" class="rw-btn">1600 × 1200</button>
+          <button type="button" data-cw="2400" data-ch="1800" class="rw-btn">2400 × 1800</button>
+          <button type="button" data-cw="1200" data-ch="1200" class="rw-btn">1200 × 1200</button>
+          <button type="button" data-cw="2048" data-ch="2048" class="rw-btn">2048 × 2048</button>
+        </div>
+        <div class="sec-meta">切换画布分辨率将换上一张对应尺寸的全新底纸（可撤销）</div>
+      </div>
+      <div class="modal-foot">
+        <button id="canvasResCancelBtn" type="button" class="act-btn">取消</button>
+        <button id="canvasResApplyBtn" type="button" class="act-btn primary">应用分辨率</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (() => {
+      let BUF_W = 1200;
+      let BUF_H = 900;
+      const MAX_HISTORY = 18;
+      const CMYK = window.StudioCMYK;
+      const ensureCmykSafe = (hex) => CMYK.safeHex(hex).toUpperCase();
+
+      // 5 个传统印泥盒（全部严格 CMYK 印刷安全色）
+      const TRADITIONAL_PADS = [
+        { key: 'trad-0', name: '朱砂', hex: ensureCmykSafe('#B83B2A') },
+        { key: 'trad-1', name: '靛青', hex: ensureCmykSafe('#24426E') },
+        { key: 'trad-2', name: '松烟', hex: ensureCmykSafe('#1E2024') },
+        { key: 'trad-3', name: '石绿', hex: ensureCmykSafe('#2E6E56') },
+        { key: 'trad-4', name: '泥金', hex: ensureCmykSafe('#C48A2C') }
+      ];
+      const CUSTOM_PAD_COUNT = 3;
+
+      let customPads = (() => {
+        try {
+          const s = JSON.parse(localStorage.getItem('studio.crumple.customPads'));
+          if (Array.isArray(s) && s.length === CUSTOM_PAD_COUNT) {
+            return s.map((c) => (c ? ensureCmykSafe(c) : null));
+          }
+        } catch { /* ignore */ }
+        return [null, null, null];
+      })();
+      const saveCustomPads = () => {
+        try { localStorage.setItem('studio.crumple.customPads', JSON.stringify(customPads)); } catch { /* ignore */ }
+      };
+
+      const state = {
+        paperType: 'xuan',     // 'xuan' | 'watercolor' | 'canvas' | 'regular' (不设透明底)
+        paperSeed: ((Math.random() * 0x7fffffff) | 1) >>> 0,
+        bgColor: ensureCmykSafe('#F2ECDC'), // 仅普通纸 ('regular') 使用可选纸色
+        pigmentMedium: 'paste', // 'paste'（印泥） | 'gouache'（水粉） | 'acrylic'（丙烯）
+        activePadKey: null,
+        activeColor: TRADITIONAL_PADS[0].hex,
+        // 纸团状态：'clean'（全新未沾墨） | 'single'（仅沾单一墨盒墨色） | 'mixed'（经干擦/吸墨蹭染纸面杂色）
+        wadState: 'clean',
+        wadInkHex: null,
+        wadMedium: null,       // 当前纸团所蘸的颜料介质（换介质同样需先换新纸团防污染！）
+        inkLoad: 0,            // 0..1 当前纸团余墨量（一次蘸墨可连拓 65~85+ 次）
+        kneadCount: 0,         // 揉捏次数：越揉折痕略更细密且随机重构折纹
+        wadSeed: (Math.random() * 0x7fffffff) | 1,
+        wadAngle: Math.random() * Math.PI * 2, // 当前人手持握基准角
+        lastStampAngle: null,  // 上一印实际落纸角度（保证每次点拓有自然小幅随机偏转）
+        activeTool: 'dab',     // 'dab' | 'dry' | 'blot'
+        wadSize: 68,
+        pressForce: 65,
+        stampCount: 0,
+        history: [],           // Array<{ paperType, paperSeed, bgColor, stampCount, pixels: Uint8ClampedArray }>
+        dryLanes: null,
+        isPointerDown: false,
+        lastPos: null,
+        viewZoom: 1,
+        panX: 0,
+        panY: 0,
+        panMode: false,
+        spaceHeld: false,
+        needsRender: true
+      };
+
+      // ==================== 离屏底纸纹理层（实时程序化生成，支持自由切换画布分辨率） & 离屏墨迹层 ====================
+      const paperCanvas = document.createElement('canvas');
+      paperCanvas.width = BUF_W;
+      paperCanvas.height = BUF_H;
+      const paperCtx = paperCanvas.getContext('2d');
+      let paperImg = paperCtx.createImageData(BUF_W, BUF_H);
+      let paperPx = paperImg.data;
+
+      const inkCanvas = document.createElement('canvas');
+      inkCanvas.width = BUF_W;
+      inkCanvas.height = BUF_H;
+      const inkCtx = inkCanvas.getContext('2d', { willReadFrequently: true });
+      let inkImg = inkCtx.createImageData(BUF_W, BUF_H);
+      let inkPx = inkImg.data; // RGBA: 仅存储墨迹层，切换或重制底纸时墨迹完整保留
+
+      // 动态物理表面凹凸场（由当前生成的底纸实时写入，直接决定纸团落墨时的吃墨颗粒纹理！）
+      let paperGrain = new Float32Array(BUF_W * BUF_H);
+      let paperCapillary = new Float32Array(BUF_W * BUF_H);
+      let paperAuxBuf = new Float32Array(BUF_W * BUF_H);
+
+      function reallocateCanvasBuffers(nextW, nextH) {
+        BUF_W = nextW;
+        BUF_H = nextH;
+        paperCanvas.width = BUF_W;
+        paperCanvas.height = BUF_H;
+        paperImg = paperCtx.createImageData(BUF_W, BUF_H);
+        paperPx = paperImg.data;
+
+        inkCanvas.width = BUF_W;
+        inkCanvas.height = BUF_H;
+        inkImg = inkCtx.createImageData(BUF_W, BUF_H);
+        inkPx = inkImg.data;
+
+        paperGrain = new Float32Array(BUF_W * BUF_H);
+        paperCapillary = new Float32Array(BUF_W * BUF_H);
+        paperAuxBuf = new Float32Array(BUF_W * BUF_H);
+      }
+
+      const canvas = document.getElementById('crumpleCanvas');
+      const ctx = canvas.getContext('2d');
+      const panel = document.getElementById('crumplePanel');
+      const toastEl = document.getElementById('toast');
+      const $ = (id) => document.getElementById(id);
+
+      // ==================== 4 种实时程序化底纸生成器（含专属材质特征与自然微瑕疵，零静态图片） ====================
+      const PTEX_N = 256;
+      const PTEX_MASK = PTEX_N - 1;
+      const ptexA = new Float32Array(PTEX_N * PTEX_N);
+      const ptexB = new Float32Array(PTEX_N * PTEX_N);
+
+      function samplePtexSmooth(grid, x, y) {
+        const xi = Math.floor(x), yi = Math.floor(y);
+        const fx = x - xi, fy = y - yi;
+        const ux = fx * fx * (3 - 2 * fx);
+        const uy = fy * fy * (3 - 2 * fy);
+        const x0 = xi & PTEX_MASK, x1 = (xi + 1) & PTEX_MASK;
+        const y0 = (yi & PTEX_MASK) * PTEX_N, y1 = ((yi + 1) & PTEX_MASK) * PTEX_N;
+        const a = grid[y0 + x0] + (grid[y0 + x1] - grid[y0 + x0]) * ux;
+        const b = grid[y1 + x0] + (grid[y1 + x1] - grid[y1 + x0]) * ux;
+        return a + (b - a) * uy;
+      }
+
+      function generatePaperSubstrate() {
+        const rng = mulberry32((state.paperSeed ^ 0x27d4eb2d) >>> 0);
+        for (let i = 0; i < ptexA.length; i++) {
+          ptexA[i] = rng();
+          ptexB[i] = rng();
+        }
+        paperAuxBuf.fill(0);
+
+        const type = state.paperType;
+
+        if (type === 'xuan') {
+          // 1. 宣纸（手工檀皮生宣）：天然米白微暖本色 + 竹帘横纹与丝络直纹 + 交错檀皮长纤维 + 微瑕疵（草星树皮屑、云朵浆斑、纤维小浆结）
+          const baseR = 244, baseG = 239, baseB = 226;
+          const laidPitch = 1.38 + rng() * 0.22;
+          const chainSpacing = 66 + Math.floor(rng() * 14);
+          const chainPhase = rng() * chainSpacing;
+
+          const fiberCount = 460 + Math.floor(rng() * 120);
+          for (let f = 0; f < fiberCount; f++) {
+            const isBarkFlaw = f < 34;
+            let fx = rng() * BUF_W, fy = rng() * BUF_H;
+            let ang = rng() * Math.PI * 2;
+            const len = isBarkFlaw ? (2 + Math.floor(rng() * 5)) : (9 + Math.floor(rng() * 24));
+            const strength = isBarkFlaw ? -(0.35 + rng() * 0.55) : (0.12 + rng() * 0.24);
+            const curve = (rng() - 0.5) * 0.16;
+            for (let s = 0; s < len; s++) {
+              const ix = Math.round(fx), iy = Math.round(fy);
+              if (ix >= 0 && ix < BUF_W && iy >= 0 && iy < BUF_H) {
+                paperAuxBuf[iy * BUF_W + ix] += strength;
+                if (isBarkFlaw && ix + 1 < BUF_W) paperAuxBuf[iy * BUF_W + ix + 1] += strength * 0.65;
+              }
+              ang += curve;
+              fx += Math.cos(ang);
+              fy += Math.sin(ang);
+            }
+          }
+          const knotCount = 14 + Math.floor(rng() * 8);
+          for (let k = 0; k < knotCount; k++) {
+            const kx = 12 + Math.floor(rng() * (BUF_W - 24));
+            const ky = 12 + Math.floor(rng() * (BUF_H - 24));
+            const kr = 2 + Math.floor(rng() * 3);
+            const boost = 0.28 + rng() * 0.28;
+            for (let dy = -kr; dy <= kr; dy++) {
+              for (let dx = -kr; dx <= kr; dx++) {
+                const d2 = (dx * dx + dy * dy) / (kr * kr + 0.5);
+                if (d2 < 1) paperAuxBuf[(ky + dy) * BUF_W + (kx + dx)] += (1 - d2) * boost;
+              }
+            }
+          }
+
+          for (let y = 0; y < BUF_H; y++) {
+            const row = y * BUF_W;
+            for (let x = 0; x < BUF_W; x++) {
+              const pIdx = row + x;
+              const cloud = samplePtexSmooth(ptexA, x * 0.014, y * 0.014) * 0.65 + samplePtexSmooth(ptexB, x * 0.042, y * 0.042) * 0.35;
+              const fine = ptexA[((y & PTEX_MASK) * PTEX_N) + (x & PTEX_MASK)];
+              const wobble = (cloud - 0.5) * 2.2;
+              const laid = Math.sin((y + wobble) * laidPitch) * 0.5 + 0.5;
+              const cm = ((x + chainPhase + wobble * 1.4) % chainSpacing + chainSpacing) % chainSpacing;
+              const chain = cm < 2.2 ? (1 - cm / 2.2) * 0.45 : 0;
+              const aux = paperAuxBuf[pIdx];
+              const fiberLift = aux > 0 ? Math.min(0.45, aux) : 0;
+              const barkFlaw = aux < 0 ? Math.min(0.85, -aux) : 0;
+
+              const h = Math.max(0.02, Math.min(1.0, fine * 0.44 + laid * 0.22 + cloud * 0.20 + fiberLift * 0.55 + barkFlaw * 0.35));
+              paperGrain[pIdx] = h;
+              paperCapillary[pIdx] = Math.max(0, Math.min(1, cloud * 0.55 + laid * 0.25 + fiberLift * 0.6));
+
+              const shade = (cloud - 0.5) * 7.5 + (laid - 0.5) * 3.4 - chain * 3.2 + (fine - 0.5) * 5.0 + fiberLift * 9.5;
+              let r = baseR + shade, g = baseG + shade - 0.4, b = baseB + shade - 1.2;
+              if (barkFlaw > 0) {
+                r -= barkFlaw * 52;
+                g -= barkFlaw * 66;
+                b -= barkFlaw * 82;
+              }
+              const o = pIdx * 4;
+              paperPx[o] = Math.max(0, Math.min(255, Math.round(r)));
+              paperPx[o + 1] = Math.max(0, Math.min(255, Math.round(g)));
+              paperPx[o + 2] = Math.max(0, Math.min(255, Math.round(b)));
+              paperPx[o + 3] = 255;
+            }
+          }
+        } else if (type === 'watercolor') {
+          // 2. 水彩纸（300g 冷压纯棉粗纹水彩纸）：圆润毛毡凹凸坑纹 + 左上斜射立体光影 + 微瑕疵（局部压毡深窝、矾水微斑、棉籽细屑）
+          const baseR = 246, baseG = 243, baseB = 234;
+
+          const pitCount = 22 + Math.floor(rng() * 12);
+          for (let p = 0; p < pitCount; p++) {
+            const px = 14 + Math.floor(rng() * (BUF_W - 28));
+            const py = 14 + Math.floor(rng() * (BUF_H - 28));
+            const pr = 3 + Math.floor(rng() * 4);
+            const drop = -(0.28 + rng() * 0.32);
+            for (let dy = -pr; dy <= pr; dy++) {
+              for (let dx = -pr; dx <= pr; dx++) {
+                const d2 = (dx * dx + dy * dy) / (pr * pr + 0.5);
+                if (d2 < 1) paperAuxBuf[(py + dy) * BUF_W + (px + dx)] += (1 - d2) * drop;
+              }
+            }
+          }
+          const seedSpecks = 18 + Math.floor(rng() * 10);
+          for (let s = 0; s < seedSpecks; s++) {
+            const sx = 4 + Math.floor(rng() * (BUF_W - 8));
+            const sy = 4 + Math.floor(rng() * (BUF_H - 8));
+            paperAuxBuf[sy * BUF_W + sx] = -2.0 - rng();
+          }
+
+          for (let y = 0; y < BUF_H; y++) {
+            const row = y * BUF_W;
+            for (let x = 0; x < BUF_W; x++) {
+              const pIdx = row + x;
+              const wx = (samplePtexSmooth(ptexB, x * 0.05, y * 0.05) - 0.5) * 4.5;
+              const wy = (samplePtexSmooth(ptexA, x * 0.05 + 31, y * 0.05 + 17) - 0.5) * 4.5;
+              const peb1 = samplePtexSmooth(ptexA, (x + wx) * 0.145, (y + wy) * 0.145);
+              const peb2 = samplePtexSmooth(ptexB, (x - wy) * 0.31, (y + wx) * 0.31);
+              const fuzz = ptexA[((y & PTEX_MASK) * PTEX_N) + (x & PTEX_MASK)];
+              const aux = paperAuxBuf[pIdx];
+              const pitDrop = (aux < 0 && aux > -1.5) ? aux : 0;
+              const mound = Math.sin(peb1 * Math.PI * 0.92) * 0.58 + peb2 * 0.28 + fuzz * 0.14 + pitDrop;
+              const h = Math.max(0.02, Math.min(1.0, mound));
+              paperCapillary[pIdx] = h;
+              paperGrain[pIdx] = Math.max(0.02, Math.min(1.0, h * 0.72 + fuzz * 0.28));
+            }
+          }
+
+          for (let y = 0; y < BUF_H; y++) {
+            const row = y * BUF_W;
+            const yU = y > 0 ? row - BUF_W : row;
+            const yD = y + 1 < BUF_H ? row + BUF_W : row;
+            for (let x = 0; x < BUF_W; x++) {
+              const pIdx = row + x;
+              const xL = x > 0 ? x - 1 : x;
+              const xR = x + 1 < BUF_W ? x + 1 : x;
+              const dhx = paperCapillary[row + xL] - paperCapillary[row + xR];
+              const dhy = paperCapillary[yU + x] - paperCapillary[yD + x];
+              const sizingCloud = (samplePtexSmooth(ptexB, x * 0.011, y * 0.011) - 0.5) * 5.5;
+              const relief = (dhx + dhy) * 26.0 + (paperCapillary[pIdx] - 0.52) * 8.5 + sizingCloud;
+              let r = baseR + relief, g = baseG + relief - 0.3, b = baseB + relief - 0.9;
+              if (paperAuxBuf[pIdx] <= -1.8) {
+                r -= 34; g -= 40; b -= 48;
+              }
+              const o = pIdx * 4;
+              paperPx[o] = Math.max(0, Math.min(255, Math.round(r)));
+              paperPx[o + 1] = Math.max(0, Math.min(255, Math.round(g)));
+              paperPx[o + 2] = Math.max(0, Math.min(255, Math.round(b)));
+              paperPx[o + 3] = 255;
+            }
+          }
+        } else if (type === 'canvas') {
+          // 3. 油画布（亚麻底胶画布）：正交经纬交织亚麻纱线 + 每根纱线天然粗细竹节变化 + 微瑕疵（亚麻纱结小疙瘩、绷布微弧偏斜、底胶针眼）
+          const baseR = 238, baseG = 231, baseB = 216;
+          const pitch = 5.4 + rng() * 0.7;
+          const colsN = Math.ceil(BUF_W / pitch) + 12;
+          const rowsN = Math.ceil(BUF_H / pitch) + 12;
+          const warpThick = new Float32Array(colsN);
+          const warpTone = new Float32Array(colsN);
+          const weftThick = new Float32Array(rowsN);
+          const weftTone = new Float32Array(rowsN);
+          for (let i = 0; i < colsN; i++) { warpThick[i] = 0.78 + rng() * 0.36; warpTone[i] = (rng() - 0.5) * 6.5; }
+          for (let j = 0; j < rowsN; j++) { weftThick[j] = 0.78 + rng() * 0.36; weftTone[j] = (rng() - 0.5) * 6.5; }
+
+          const slubCount = 24 + Math.floor(rng() * 10);
+          for (let s = 0; s < slubCount; s++) {
+            const horiz = rng() < 0.5;
+            const sx = Math.floor(rng() * (BUF_W - 80));
+            const sy = Math.floor(rng() * (BUF_H - 80));
+            const slen = 24 + Math.floor(rng() * 58);
+            const boost = 0.22 + rng() * 0.22;
+            for (let t = 0; t < slen; t++) {
+              const px = horiz ? sx + t : sx;
+              const py = horiz ? sy : sy + t;
+              const env = Math.sin((t / slen) * Math.PI);
+              for (let w = -1; w <= 1; w++) {
+                const wx = horiz ? px : Math.min(BUF_W - 1, Math.max(0, px + w));
+                const wy = horiz ? Math.min(BUF_H - 1, Math.max(0, py + w)) : py;
+                paperAuxBuf[wy * BUF_W + wx] = Math.max(paperAuxBuf[wy * BUF_W + wx], boost * env);
+              }
+            }
+          }
+          const nubs = 14 + Math.floor(rng() * 8);
+          for (let n = 0; n < nubs; n++) {
+            const nx = 10 + Math.floor(rng() * (BUF_W - 20));
+            const ny = 10 + Math.floor(rng() * (BUF_H - 20));
+            const nr = 2 + Math.floor(rng() * 3);
+            for (let dy = -nr; dy <= nr; dy++) {
+              for (let dx = -nr; dx <= nr; dx++) {
+                const d2 = (dx * dx + dy * dy) / (nr * nr + 0.6);
+                if (d2 < 1) paperAuxBuf[(ny + dy) * BUF_W + (nx + dx)] += (1 - d2) * 0.48;
+              }
+            }
+          }
+          const pinholes = 22 + Math.floor(rng() * 12);
+          for (let p = 0; p < pinholes; p++) {
+            const px = 6 + Math.floor(rng() * (BUF_W - 12));
+            const py = 6 + Math.floor(rng() * (BUF_H - 12));
+            paperAuxBuf[py * BUF_W + px] = -1.5;
+          }
+
+          const stretchBowX = (rng() - 0.5) * 2.4;
+          const stretchBowY = (rng() - 0.5) * 2.4;
+
+          for (let y = 0; y < BUF_H; y++) {
+            const row = y * BUF_W;
+            const bowX = Math.sin((y / BUF_H) * Math.PI) * stretchBowX;
+            for (let x = 0; x < BUF_W; x++) {
+              const pIdx = row + x;
+              const bowY = Math.sin((x / BUF_W) * Math.PI) * stretchBowY;
+              const gx = (x + bowX) / pitch;
+              const gy = (y + bowY) / pitch;
+              const ci = Math.floor(gx), ri = Math.floor(gy);
+              const fu = (gx - ci) * 2 - 1;
+              const fv = (gy - ri) * 2 - 1;
+              const wtX = warpThick[((ci % colsN) + colsN) % colsN];
+              const wtY = weftThick[((ri % rowsN) + rowsN) % rowsN];
+              const toneX = warpTone[((ci % colsN) + colsN) % colsN];
+              const toneY = weftTone[((ri % rowsN) + rowsN) % rowsN];
+
+              const warpProfile = Math.max(0, 1 - Math.pow(Math.abs(fu) / wtX, 1.85));
+              const weftProfile = Math.max(0, 1 - Math.pow(Math.abs(fv) / wtY, 1.85));
+              const warpOver = ((ci + ri) & 1) === 0;
+              const hWarp = warpProfile * (warpOver ? 0.94 : 0.62);
+              const hWeft = weftProfile * (warpOver ? 0.62 : 0.94);
+              const gessoBrush = (ptexA[((y & PTEX_MASK) * PTEX_N) + ((x * 2) & PTEX_MASK)] - 0.5) * 0.12;
+              const aux = paperAuxBuf[pIdx];
+              const slubLift = aux > 0 ? aux : 0;
+              const isPinhole = aux < -1.0;
+
+              let h = Math.max(hWarp, hWeft) + slubLift + gessoBrush;
+              if (isPinhole) h = 0.02;
+              h = Math.max(0.02, Math.min(1.0, h));
+              paperGrain[pIdx] = h;
+              paperCapillary[pIdx] = Math.max(0.02, Math.min(1.0, (warpOver ? warpProfile : weftProfile) * 0.85 + slubLift));
+
+              const lightBias = (warpOver ? -fu : -fv) * 4.2;
+              const crevice = Math.max(0, 0.52 - Math.max(hWarp, hWeft));
+              const domTone = hWarp >= hWeft ? toneX : toneY;
+              let r = baseR + (h - 0.62) * 26 + lightBias + domTone - crevice * 24;
+              let g = baseG + (h - 0.62) * 25 + lightBias + domTone - crevice * 28;
+              let b = baseB + (h - 0.62) * 23 + lightBias + domTone - crevice * 34;
+              if (slubLift > 0.25) { r -= 8; g -= 11; b -= 16; }
+              if (isPinhole) { r -= 48; g -= 52; b -= 56; }
+              const o = pIdx * 4;
+              paperPx[o] = Math.max(0, Math.min(255, Math.round(r)));
+              paperPx[o + 1] = Math.max(0, Math.min(255, Math.round(g)));
+              paperPx[o + 2] = Math.max(0, Math.min(255, Math.round(b)));
+              paperPx[o + 3] = 255;
+            }
+          }
+        } else {
+          // 4. 普通纸（常规卡纸/手工彩纸，唯一支持 8 种常用纸色切换）：细密压光纸纤维纹 + 微弱纸浆匀度起伏 + 零星天然木浆微点瑕疵
+          const [baseR, baseG, baseB] = CMYK.hexToRgb(state.bgColor);
+          const isDarkPaper = (baseR * 0.299 + baseG * 0.587 + baseB * 0.114) < 85;
+          const speckCount = 28 + Math.floor(rng() * 16);
+          for (let s = 0; s < speckCount; s++) {
+            const sx = 4 + Math.floor(rng() * (BUF_W - 8));
+            const sy = 4 + Math.floor(rng() * (BUF_H - 8));
+            paperAuxBuf[sy * BUF_W + sx] = (rng() < 0.5 ? -1 : 1) * (0.35 + rng() * 0.45);
+          }
+
+          for (let y = 0; y < BUF_H; y++) {
+            const row = y * BUF_W;
+            for (let x = 0; x < BUF_W; x++) {
+              const pIdx = row + x;
+              const fine = ptexA[((y & PTEX_MASK) * PTEX_N) + (x & PTEX_MASK)];
+              const fine2 = ptexB[(((y * 2) & PTEX_MASK) * PTEX_N) + (x & PTEX_MASK)];
+              const mottle = samplePtexSmooth(ptexA, x * 0.025, y * 0.025);
+              const speck = paperAuxBuf[pIdx];
+
+              const h = Math.max(0.05, Math.min(1.0, fine * 0.58 + fine2 * 0.24 + mottle * 0.18 + Math.abs(speck) * 0.25));
+              paperGrain[pIdx] = h;
+              paperCapillary[pIdx] = Math.max(0.05, Math.min(1.0, mottle * 0.65 + fine2 * 0.35));
+
+              const grainAmp = isDarkPaper ? 6.5 : 5.2;
+              const delta = (fine - 0.5) * grainAmp + (mottle - 0.5) * 4.2 + speck * (isDarkPaper ? 16 : -22);
+              const o = pIdx * 4;
+              paperPx[o] = Math.max(0, Math.min(255, Math.round(baseR + delta)));
+              paperPx[o + 1] = Math.max(0, Math.min(255, Math.round(baseG + delta)));
+              paperPx[o + 2] = Math.max(0, Math.min(255, Math.round(baseB + delta)));
+              paperPx[o + 3] = 255;
+            }
+          }
+        }
+
+        paperCtx.putImageData(paperImg, 0, 0);
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2300);
+      }
+
+      // ==================== 3D 揉皱纸团折脊高度场生成器 ====================
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      // ==================== 真实干燥揉纸团：双尺度折角棱网 (d-cone Voronoi) + 急折细棱 + 散碎毛边 + 每印塑性变形 ====================
+      const NOISE_N = 128;
+      const NOISE_MASK = NOISE_N - 1;
+      const wadNoiseA = new Float32Array(NOISE_N * NOISE_N);
+      const wadNoiseB = new Float32Array(NOISE_N * NOISE_N);
+
+      function refillWadNoiseTables(seed) {
+        const rng = mulberry32(seed ^ 0x5f3759df);
+        for (let i = 0; i < wadNoiseA.length; i++) {
+          wadNoiseA[i] = rng();
+          wadNoiseB[i] = rng();
+        }
+      }
+
+      // 分段双线性插值（保留纸张硬折转角，绝不产生圆圈漩涡水波纹！）
+      function sampleLinear2D(grid, x, y) {
+        const xi = Math.floor(x), yi = Math.floor(y);
+        const fx = x - xi, fy = y - yi;
+        const x0 = xi & NOISE_MASK, x1 = (xi + 1) & NOISE_MASK;
+        const y0 = (yi & NOISE_MASK) * NOISE_N, y1 = ((yi + 1) & NOISE_MASK) * NOISE_N;
+        const a = grid[y0 + x0] + (grid[y0 + x1] - grid[y0 + x0]) * fx;
+        const b = grid[y1 + x0] + (grid[y1 + x1] - grid[y1 + x0]) * fx;
+        return a + (b - a) * fy;
+      }
+
+      let currentWadField = null;
+      function buildWadFieldParams(rng, detailBoost = 0) {
+        const scaleX = 0.76 + rng() * 0.48;
+        const scaleY = 0.76 + rng() * 0.48;
+        const shearX = (rng() - 0.5) * 0.44;
+        const shearY = (rng() - 0.5) * 0.44;
+
+        // 不规则残缺外轮廓谐波
+        const lobes = [1, 2, 3, 5, 7, 11].map((freq, idx) => ({
+          freq,
+          amp: (idx === 0 ? 0.15 : 0.22 / Math.pow(idx + 1, 0.65)) * (0.5 + rng() * 0.95),
+          phase: rng() * Math.PI * 2
+        }));
+
+        const offsets = Array.from({ length: 12 }, () => rng() * 96);
+
+        // 1. 主折纸顶点网（38~50 个折角顶点：两面交界形成带微折的锐利纸棱，三棱交汇形成凸起 d-cone 纸尖！）
+        const macroCount = 38 + Math.min(12, detailBoost * 3);
+        const macroCells = [];
+        for (let i = 0; i < macroCount; i++) {
+          const r = 0.05 + Math.sqrt(rng()) * 1.04;
+          const a = rng() * Math.PI * 2;
+          macroCells.push({
+            x: Math.cos(a) * r,
+            y: Math.sin(a) * r,
+            ridgeW: 0.046 + rng() * 0.074,
+            ridgeH: 0.64 + rng() * 0.36,
+            // 半数微倾斜折面轻擦宣纸表面（形成干擦粗砂肌理，绝非石印实心平涂块！）
+            graze: rng() < 0.54 ? (0.28 + rng() * 0.28) : 0,
+            tiltX: (rng() - 0.5) * 1.45,
+            tiltY: (rng() - 0.5) * 1.45
+          });
+        }
+
+        // 2. 次级细碎揉皱顶点网（96~116 个细密折点：交织出密集复杂、毫无规律的碎折丝网！）
+        const microCount = 96 + Math.min(20, detailBoost * 4);
+        const microCells = [];
+        for (let i = 0; i < microCount; i++) {
+          const r = 0.04 + Math.sqrt(rng()) * 1.08;
+          const a = rng() * Math.PI * 2;
+          microCells.push({
+            x: Math.cos(a) * r,
+            y: Math.sin(a) * r,
+            ridgeW: 0.032 + rng() * 0.048,
+            ridgeH: 0.56 + rng() * 0.44
+          });
+        }
+
+        // 3. 多向硬折风琴细纹（分段三角折波，模拟纸张局部挤皱的平行细碎折痕）
+        const accordions = [];
+        for (let m = 0; m < 6; m++) {
+          const a = rng() * Math.PI * 2;
+          const freq = 5.5 + m * 2.6 + rng() * 2.2;
+          accordions.push({
+            kx: Math.cos(a) * freq,
+            ky: Math.sin(a) * freq,
+            ph: rng() * 10
+          });
+        }
+
+        // 4. 大块悬空凹坑（制造自然呼吸留白）
+        const cavities = [];
+        const cavCount = 5 + Math.floor(rng() * 4);
+        for (let i = 0; i < cavCount; i++) {
+          const r = 0.05 + Math.sqrt(rng()) * 0.78;
+          const a = rng() * Math.PI * 2;
+          cavities.push({
+            x: Math.cos(a) * r,
+            y: Math.sin(a) * r,
+            rad: 0.16 + rng() * 0.24,
+            depth: 0.48 + rng() * 0.45
+          });
+        }
+
+        return { scaleX, scaleY, shearX, shearY, lobes, offsets, macroCells, microCells, accordions, cavities };
+      }
+
+      function rebuildWadReliefField() {
+        refillWadNoiseTables(state.wadSeed);
+        const rng = mulberry32(state.wadSeed ^ 0x9e3779b9);
+        currentWadField = buildWadFieldParams(rng, state.kneadCount);
+      }
+
+      /**
+       * 每次按压落纸后，纸团自动发生受压塑性变形（扁率斜切改变、折点受压滑移重组、新折棱翻入接触面），
+       * 使每一次落印的外形与内部折痕都自然不同，同时保留当前纸团墨色与余墨量。
+       */
+      function deformWadAfterPress(forceFrac = 0.65) {
+        if (!currentWadField) { rebuildWadReliefField(); return; }
+        state.wadSeed = ((state.wadSeed * 1664525 + 1013904223) ^ ((state.stampCount + 1) * 0x85ebca6b)) >>> 0 || 1;
+        const rng = mulberry32(state.wadSeed);
+        const f = currentWadField;
+        const plast = 0.36 + 0.30 * forceFrac;
+
+        // 1. 整体挤压形变与斜切变化
+        f.scaleX = Math.max(0.72, Math.min(1.30, f.scaleX * (1 - plast) + (0.74 + rng() * 0.52) * plast));
+        f.scaleY = Math.max(0.72, Math.min(1.30, f.scaleY * (1 - plast) + (0.74 + rng() * 0.52) * plast));
+        f.shearX = Math.max(-0.30, Math.min(0.30, f.shearX * (1 - plast) + (rng() - 0.5) * 0.52 * plast));
+        f.shearY = Math.max(-0.30, Math.min(0.30, f.shearY * (1 - plast) + (rng() - 0.5) * 0.52 * plast));
+
+        // 2. 外轮廓残角变形
+        for (let i = 0; i < f.lobes.length; i++) {
+          f.lobes[i].phase += (rng() - 0.5) * (1.5 + i * 0.35) * plast;
+          f.lobes[i].amp = Math.max(0.04, Math.min(0.25, f.lobes[i].amp * (0.75 + rng() * 0.50)));
+        }
+        for (let i = 0; i < f.offsets.length; i++) {
+          f.offsets[i] = (f.offsets[i] + 3.5 + rng() * 11.0) % 128;
+        }
+
+        // 3. 主折纸顶点与细碎折点受压迁移、部分旧棱压平、新棱拱起（模拟纸团在手中被按扁微翻）
+        for (let i = 0; i < f.macroCells.length; i++) {
+          const c = f.macroCells[i];
+          c.x = Math.max(-1.08, Math.min(1.08, c.x + (rng() - 0.5) * 0.34 * plast));
+          c.y = Math.max(-1.08, Math.min(1.08, c.y + (rng() - 0.5) * 0.34 * plast));
+          if (rng() < 0.35) {
+            c.graze = rng() < 0.54 ? (0.28 + rng() * 0.28) : 0;
+            c.ridgeH = 0.64 + rng() * 0.36;
+          }
+        }
+        for (let i = 0; i < f.microCells.length; i++) {
+          const c = f.microCells[i];
+          c.x = Math.max(-1.10, Math.min(1.10, c.x + (rng() - 0.5) * 0.40 * plast));
+          c.y = Math.max(-1.10, Math.min(1.10, c.y + (rng() - 0.5) * 0.40 * plast));
+        }
+        for (let i = 0; i < f.accordions.length; i++) {
+          const a = rng() * Math.PI * 2;
+          const freq = Math.hypot(f.accordions[i].kx, f.accordions[i].ky);
+          if (rng() < 0.45) {
+            f.accordions[i].kx = Math.cos(a) * freq;
+            f.accordions[i].ky = Math.sin(a) * freq;
+          }
+          f.accordions[i].ph += (rng() - 0.5) * 3.2;
+        }
+        for (let i = 0; i < f.cavities.length; i++) {
+          f.cavities[i].x = Math.max(-0.85, Math.min(0.85, f.cavities[i].x + (rng() - 0.5) * 0.44 * plast));
+          f.cavities[i].y = Math.max(-0.85, Math.min(0.85, f.cavities[i].y + (rng() - 0.5) * 0.44 * plast));
+        }
+      }
+      rebuildWadReliefField();
+
+      /**
+       * 计算局部归一化坐标 (u, v) 处的真实「干燥揉皱薄纸团」接触高度 [0..1]
+       * - 双层 Voronoi 硬折棱（d2 - d1 锐折直线段 + d3 - d1 三棱交汇纸角 d-cone 尖峰，绝无漩涡圆圈！）
+       * - 局部微斜折面干擦粗灰层次 + 大量中空透气留白（彻底告别石印实心块！）
+       * - 撕裂散碎的不规则毛糙外缘（无整齐几何边框！）
+       */
+      function evalWadHeight(u, v, rotCos, rotSin) {
+        const f = currentWadField;
+        const r0x = u * rotCos - v * rotSin;
+        const r0y = u * rotSin + v * rotCos;
+        const rx = r0x * f.scaleX + r0y * f.shearX;
+        const ry = r0y * f.scaleY + r0x * f.shearY;
+        const r2 = rx * rx + ry * ry;
+        if (r2 > 1.85) return 0;
+
+        const O = f.offsets;
+
+        // 1. 参差破碎外边界（多频硬折撕裂缺口 + 边缘球面自然翘起散点，绝不工整！）
+        const rDist = Math.sqrt(r2);
+        const theta = Math.atan2(ry, rx);
+        let rBound = 0.78;
+        for (let i = 0; i < f.lobes.length; i++) {
+          const lb = f.lobes[i];
+          rBound += lb.amp * Math.sin(theta * lb.freq + lb.phase);
+        }
+        const tear1 = sampleLinear2D(wadNoiseA, rx * 3.8 + O[0], ry * 3.8 + O[1]) * 2 - 1;
+        const tear2 = sampleLinear2D(wadNoiseB, rx * 9.4 + O[2], ry * 9.4 + O[3]) * 2 - 1;
+        const tear3 = sampleLinear2D(wadNoiseA, rx * 21.0 + O[4], ry * 21.0 + O[5]) * 2 - 1;
+        const raggedRim = rBound + tear1 * 0.30 + tear2 * 0.19 + tear3 * 0.10;
+        const rimSlack = raggedRim - rDist;
+        if (rimSlack <= -0.03) return 0;
+
+        const domeFalloff = Math.max(0, 1 - Math.pow(rDist / Math.max(0.35, raggedRim + 0.08), 1.85));
+        const rimGate = Math.min(1, (rimSlack + 0.03) / 0.24) * (0.42 + 0.58 * domeFalloff);
+        if (rimGate <= 0.02) return 0;
+
+        // 轻微折线抖动（让纸折痕带自然手工纸张微弯与毛刺，而非尺规直线，也绝不产生圆圈漩涡！）
+        const jx = (sampleLinear2D(wadNoiseA, rx * 5.2 + O[6], ry * 5.2 + O[7]) - 0.5) * 0.11 +
+                   (sampleLinear2D(wadNoiseB, rx * 14.0 + O[8], ry * 14.0 + O[9]) - 0.5) * 0.04;
+        const jy = (sampleLinear2D(wadNoiseB, rx * 5.2 + O[7], ry * 5.2 + O[6]) - 0.5) * 0.11 +
+                   (sampleLinear2D(wadNoiseA, rx * 14.0 + O[9], ry * 14.0 + O[8]) - 0.5) * 0.04;
+        const px = rx + jx, py = ry + jy;
+
+        // 2. 主折纸棱脊网（寻找最近 3 个折面中心：d2-d1 为锐利纸折棱，d3-d1 接近 0 处为凸起三棱纸角尖点！）
+        const mc = f.macroCells;
+        let d1 = 1e9, d2 = 1e9, d3 = 1e9, c1 = mc[0];
+        for (let i = 0; i < mc.length; i++) {
+          const c = mc[i];
+          const dx = px - c.x, dy = py - c.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < d1) { d3 = d2; d2 = d1; d1 = dist; c1 = c; }
+          else if (dist < d2) { d3 = d2; d2 = dist; }
+          else if (dist < d3) { d3 = dist; }
+        }
+        const seam1 = d2 - d1;
+        const macroRidge = seam1 < c1.ridgeW ? (1 - seam1 / c1.ridgeW) * c1.ridgeH : 0;
+        // 三条折痕交汇处的三维拱起纸尖 (d-cone vertex)
+        const dConePeak = (d3 - d1) < 0.095 ? (1 - (d3 - d1) / 0.095) * 0.46 : 0;
+        // 局部微斜折面轻擦（制造干毛擦痕灰调，仅在折面一侧浅浅扫过）
+        const facetSlope = c1.graze > 0
+          ? Math.max(0, c1.graze + (px - c1.x) * c1.tiltX + (py - c1.y) * c1.tiltY)
+          : 0;
+
+        // 3. 次级稠密碎折棱网（72+ 个细折点，交织出复杂随机的细碎折纸丝纹）
+        const uc = f.microCells;
+        let md1 = 1e9, md2 = 1e9, mc1 = uc[0];
+        for (let i = 0; i < uc.length; i++) {
+          const c = uc[i];
+          const dx = px - c.x, dy = py - c.y;
+          const distSq = dx * dx + dy * dy;
+          if (distSq < md1) { md2 = md1; md1 = distSq; mc1 = c; }
+          else if (distSq < md2) { md2 = distSq; }
+        }
+        const mSeam = Math.sqrt(md2) - Math.sqrt(md1);
+        const microRidge = mSeam < mc1.ridgeW ? (1 - mSeam / mc1.ridgeW) * mc1.ridgeH : 0;
+
+        // 4. 局部挤皱平行细折棱（分段线性三角波，呈现纸张受挤细碎硬折纹）
+        let accRidge = 0;
+        for (let m = 0; m < f.accordions.length; m++) {
+          const ac = f.accordions[m];
+          const t = px * ac.kx + py * ac.ky + ac.ph + tear1 * 0.65;
+          const frac = t - Math.floor(t);
+          const tri = 1 - Math.abs(frac * 2 - 1); // 尖峰三角折波 0..1
+          if (tri > 0.60) accRidge = Math.max(accRidge, ((tri - 0.60) / 0.40) * 0.66);
+        }
+
+        // 5. 大块悬空塌陷区遮罩（确保纸团内部透气松散，绝不糊成团块）
+        let cavMask = 1.0;
+        for (let i = 0; i < f.cavities.length; i++) {
+          const cv = f.cavities[i];
+          const dx = rx - cv.x, dy = ry - cv.y;
+          const d2c = (dx * dx + dy * dy) / (cv.rad * cv.rad);
+          if (d2c < 1) cavMask *= Math.max(0.08, 1 - (1 - d2c) * cv.depth * 0.85);
+        }
+
+        // 高频干纸粗纤维起伏（让每条折棱自身呈现干涩断续粗粝感）
+        const roughPapery = 0.58 + 0.64 * sampleLinear2D(wadNoiseB, rx * 28.0 + O[10], ry * 28.0 + O[11]);
+
+        const combined = Math.max(macroRidge, microRidge * 0.94, accRidge * (0.48 + 0.52 * facetSlope)) +
+                         dConePeak +
+                         facetSlope * 0.65;
+
+        return Math.max(0, Math.min(1, combined * roughPapery * cavMask * rimGate));
+      }
+
+      // ==================== 历史记录与画布合成 ====================
+      const canvasWrap = $('canvasContainer');
+
+      function applyViewTransform() {
+        canvas.style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${state.viewZoom})`;
+        $('zoomPctLabel').textContent = `${Math.round(state.viewZoom * 100)}%`;
+        $('btnPanMode').classList.toggle('active', state.panMode);
+        canvasWrap.classList.toggle('pan-ready', state.panMode || state.spaceHeld);
+      }
+
+      function resetViewFit() {
+        state.viewZoom = 1;
+        state.panX = 0;
+        state.panY = 0;
+        applyViewTransform();
+      }
+
+      function zoomAt(nextZoom, clientX, clientY) {
+        const clamped = Math.max(0.20, Math.min(12.0, nextZoom));
+        if (Math.abs(clamped - state.viewZoom) < 1e-4) return;
+        const wr = canvasWrap.getBoundingClientRect();
+        const cx = clientX != null ? clientX - (wr.left + wr.width / 2) : 0;
+        const cy = clientY != null ? clientY - (wr.top + wr.height / 2) : 0;
+        const ratio = clamped / state.viewZoom;
+        state.panX = cx - (cx - state.panX) * ratio;
+        state.panY = cy - (cy - state.panY) * ratio;
+        state.viewZoom = clamped;
+        applyViewTransform();
+      }
+
+      function updateCanvasDimUI() {
+        $('canvasSizeLabel').textContent = `高清画布 ${BUF_W} × ${BUF_H} ▾`;
+        $('btnCanvasRes').textContent = `${BUF_W} × ${BUF_H} ▾`;
+        $('pngDefaultHint').textContent = `默认画布分辨率：${BUF_W} × ${BUF_H} px（高度按当前画布比例自动计算）`;
+      }
+
+      function saveHistory() {
+        state.history.push({
+          bufW: BUF_W,
+          bufH: BUF_H,
+          paperType: state.paperType,
+          paperSeed: state.paperSeed,
+          bgColor: state.bgColor,
+          stampCount: state.stampCount,
+          pixels: new Uint8ClampedArray(inkPx)
+        });
+        if (state.history.length > MAX_HISTORY) state.history.shift();
+        updateUndoUI();
+      }
+
+      function undo() {
+        if (state.history.length === 0) return;
+        const prev = state.history.pop();
+        const sizeChanged = prev.bufW !== BUF_W || prev.bufH !== BUF_H;
+        const paperChanged = sizeChanged || prev.paperType !== state.paperType || prev.paperSeed !== state.paperSeed || prev.bgColor !== state.bgColor;
+        if (sizeChanged) {
+          reallocateCanvasBuffers(prev.bufW, prev.bufH);
+          $('pngWidthInput').value = String(BUF_W);
+          $('rasterWidthInput').value = String(BUF_W);
+          updateCanvasDimUI();
+          resetViewFit();
+          resizeCanvas();
+        }
+        state.paperType = prev.paperType;
+        state.paperSeed = prev.paperSeed;
+        state.bgColor = prev.bgColor;
+        state.stampCount = prev.stampCount;
+        inkPx.set(prev.pixels);
+        inkCtx.putImageData(inkImg, 0, 0);
+        if (paperChanged) generatePaperSubstrate();
+        updatePaperUI();
+        updateStampBadge();
+        updateUndoUI();
+        state.needsRender = true;
+        showToast('已撤销上一步操作');
+      }
+
+      function updateUndoUI() {
+        $('btnUndo').disabled = state.history.length === 0;
+      }
+
+      function updateStampBadge() {
+        $('stampCountBadge').textContent = `${state.stampCount} 次落纸`;
+        updateMediumUI();
+      }
+
+      function compositeToCanvas(targetCtx, outW, outH) {
+        inkCtx.putImageData(inkImg, 0, 0);
+        targetCtx.save();
+        targetCtx.imageSmoothingEnabled = true;
+        targetCtx.imageSmoothingQuality = 'high';
+        // 先绘制实时程序化生成的不透明底纸纹理层，再叠加墨迹层（绝无透明底）
+        targetCtx.drawImage(paperCanvas, 0, 0, outW, outH);
+        targetCtx.drawImage(inkCanvas, 0, 0, outW, outH);
+        targetCtx.restore();
+      }
+
+      function resizeCanvas() {
+        const wr = canvasWrap.getBoundingClientRect();
+        const availW = Math.max(80, wr.width - 28);
+        const availH = Math.max(80, wr.height - 28);
+        const fitScale = Math.min(availW / BUF_W, availH / BUF_H);
+        canvas.style.width = `${Math.max(40, Math.round(BUF_W * fitScale))}px`;
+        canvas.style.height = `${Math.max(30, Math.round(BUF_H * fitScale))}px`;
+        if (canvas.width !== BUF_W || canvas.height !== BUF_H) {
+          canvas.width = BUF_W;
+          canvas.height = BUF_H;
+          state.needsRender = true;
+        }
+        applyViewTransform();
+      }
+
+      function animationLoop() {
+        if (state.needsRender) {
+          compositeToCanvas(ctx, canvas.width, canvas.height);
+          state.needsRender = false;
+        }
+        requestAnimationFrame(animationLoop);
+      }
+
+      // ==================== 严密防脏墨盒判定 + 自然取墨与耗墨 ====================
+      function hideDirtyWarning() {
+        $('dirtyWarnBanner').hidden = true;
+        $('btnNewWad').classList.remove('wad-btn-alert');
+      }
+
+      function showDirtyWarning(reasonMsg) {
+        const banner = $('dirtyWarnBanner');
+        banner.textContent = reasonMsg;
+        banner.hidden = false;
+        const btn = $('btnNewWad');
+        btn.classList.remove('wad-btn-alert');
+        void btn.offsetWidth;
+        btn.classList.add('wad-btn-alert');
+        showToast(reasonMsg);
+      }
+
+      function updateWadUI() {
+        const dot = $('wadStatusDot');
+        const txt = $('wadStatusText');
+        const bars = [...$('inkMeter').querySelectorAll('i')];
+        const litBars = state.wadState === 'clean' ? 0 : Math.min(5, Math.ceil(state.inkLoad * 5 - 0.04));
+        // 余墨指示条位于状态栏最右侧：耗墨时从左向右递减，剩余墨格紧贴右侧边缘！
+        bars.forEach((b, idx) => b.classList.toggle('on', idx >= bars.length - litBars));
+
+        if (state.wadState === 'clean') {
+          dot.style.background = '#f5f2eb';
+          txt.textContent = '干净新纸团';
+        } else if (state.wadState === 'mixed') {
+          dot.style.background = 'conic-gradient(#b83b2a, #24426e, #2e6e56, #c48a2c, #b83b2a)';
+          txt.textContent = '已蘸纸面杂色';
+        } else {
+          dot.style.background = state.wadInkHex || state.activeColor;
+          if (state.inkLoad > 0.68) txt.textContent = '饱墨浓润';
+          else if (state.inkLoad > 0.34) txt.textContent = '余墨适中';
+          else if (state.inkLoad > 0.03) txt.textContent = '残墨枯笔';
+          else txt.textContent = '墨已拓干·点同盒补蘸';
+        }
+      }
+
+      function rollFreshWadGeometry() {
+        state.wadSeed = ((state.wadSeed * 1664525 + 1013904223) ^ (Date.now() & 0xffffff) ^ ((Math.random() * 0xffff) | 0)) >>> 0 || 1;
+        state.kneadCount = 0;
+        state.wadAngle = Math.random() * Math.PI * 2;
+        state.lastStampAngle = null;
+        rebuildWadReliefField();
+      }
+
+      function nextHandDabAngle() {
+        // 模拟人手自然点拓：每次落纸都在握姿基准附近产生小幅随机手腕转角（约 ±6.6° ~ ±21.2°），触及手腕自然摆幅边界时柔和回摆，绝无大跨度跳变！
+        const sign = Math.random() < 0.5 ? -1 : 1;
+        const mag = 0.115 + Math.random() * 0.255;
+        let step = sign * mag;
+        if (state.lastStampAngle == null) {
+          state.lastStampAngle = state.wadAngle + step;
+          return state.lastStampAngle;
+        }
+        state.wadAngle += step * 0.20;
+        let candidate = state.lastStampAngle + step;
+        const diffFromGrip = Math.atan2(Math.sin(candidate - state.wadAngle), Math.cos(candidate - state.wadAngle));
+        if (Math.abs(diffFromGrip) > 0.56) {
+          step = -Math.sign(diffFromGrip) * mag;
+          candidate = state.lastStampAngle + step;
+        }
+        state.lastStampAngle = candidate;
+        return candidate;
+      }
+
+      function makeNewCleanWad(silent = false) {
+        rollFreshWadGeometry();
+        state.wadState = 'clean';
+        state.wadInkHex = null;
+        state.wadMedium = null;
+        state.inkLoad = 0;
+        hideDirtyWarning();
+        updateWadUI();
+        renderInkPads();
+        if (!silent) showToast('已换上干净新纸团，可蘸取任意颜料或切换介质');
+      }
+
+      function kneadCurrentWad() {
+        state.wadSeed = ((state.wadSeed * 22695477 + 1) ^ ((Date.now() << 3) & 0xffffff)) >>> 0 || 1;
+        state.kneadCount = Math.min(6, state.kneadCount + 1);
+        state.wadAngle = Math.random() * Math.PI * 2;
+        state.lastStampAngle = null;
+        // 揉捏手中纸团时，残墨略微内折均摊，但保持原有染墨属性不变
+        if (state.inkLoad > 0.05) state.inkLoad = Math.max(0.06, state.inkLoad * 0.92);
+        rebuildWadReliefField();
+        updateWadUI();
+        showToast('已把手中纸团重新揉捏翻面，折痕已变化');
+      }
+
+      /**
+       * 蘸取颜料盒：点同色盒直接补墨；若切换不同颜色（或当前纸团带有干擦/吸墨杂色），自动视作抓起一团全新折纹纸团并蘸取新色，免去繁琐弹窗警告！
+       */
+      function tryDipInkPad(padKey, hex) {
+        const safe = ensureCmykSafe(hex);
+        hideDirtyWarning();
+
+        const isSameSinglePad = state.wadState === 'single' &&
+          state.activePadKey === padKey &&
+          state.wadInkHex &&
+          state.wadInkHex.toLowerCase() === safe.toLowerCase() &&
+          (!state.wadMedium || state.wadMedium === state.pigmentMedium);
+
+        const needAutoFreshWad = state.wadState !== 'clean' && !isSameSinglePad;
+        if (needAutoFreshWad) {
+          rollFreshWadGeometry();
+        }
+
+        state.activePadKey = padKey;
+        state.activeColor = safe;
+        state.wadState = 'single';
+        state.wadInkHex = safe;
+        state.wadMedium = state.pigmentMedium;
+        // 每次取色量充足（一次蘸取可连拓约 65 ~ 85+ 次，免去频繁补蘸）
+        state.inkLoad = 0.95 + Math.random() * 0.05;
+        updateWadUI();
+        renderInkPads();
+        if (needAutoFreshWad) showToast('已自动换上新纸团并蘸取新色');
+        else if (isSameSinglePad) showToast('已在同色印泥盒重新蘸满墨');
+        return true;
+      }
+
+      // 标记纸团在纸面接触到了某种像素颜色，用于更新是否串色为 'mixed'
+      function noteWadTouchedRgb(r, g, b) {
+        const hex = CMYK.rgbToHex(r, g, b).toUpperCase();
+        if (state.wadState === 'clean') {
+          state.wadState = 'single';
+          state.wadInkHex = hex;
+        } else if (state.wadState === 'single') {
+          if (!state.wadInkHex) {
+            state.wadInkHex = hex;
+          } else {
+            const [wr, wg, wb] = CMYK.hexToRgb(state.wadInkHex);
+            if (Math.abs(wr - r) + Math.abs(wg - g) + Math.abs(wb - b) > 28) {
+              state.wadState = 'mixed';
+            }
+          }
+        }
+      }
+
+      // ==================== 1. 点拓（Dab）—— 真实折脊位图压印 + 越拓墨越少 ====================
+      function stampDabAt(cx, cy, rotAngle, recordHist) {
+        // 若刚打开尚未点印泥盒，首次点拓默认自动蘸取第 1 盒朱砂印泥；若纸团曾因干擦/吸墨粘杂色，自动换新纸团重蘸当前色
+        if (state.wadState === 'clean' && !state.activePadKey) {
+          tryDipInkPad(TRADITIONAL_PADS[0].key, TRADITIONAL_PADS[0].hex);
+        } else if (state.wadState === 'mixed') {
+          tryDipInkPad(state.activePadKey || TRADITIONAL_PADS[0].key, state.activeColor || TRADITIONAL_PADS[0].hex);
+        }
+        if (state.inkLoad <= 0.025) {
+          showToast('纸团墨已拓干！请再点一下当前印泥盒补蘸印泥');
+          return;
+        }
+
+        if (recordHist) saveHistory();
+
+        const forceFrac = state.pressForce / 100;
+        const resScale = Math.hypot(BUF_W, BUF_H) / 1125;
+        const radius = state.wadSize * resScale * (0.62 + 0.44 * forceFrac);
+        const [ir, ig, ib] = CMYK.hexToRgb(state.activeColor);
+        const cosA = Math.cos(rotAngle), sinA = Math.sin(rotAngle);
+
+        const load = state.inkLoad;
+        const medium = state.pigmentMedium; // 'paste' | 'gouache' | 'acrylic'
+        const pType = state.paperType;      // 'xuan' | 'watercolor' | 'canvas' | 'regular'
+
+        // 全 4×3 = 12 种「底纸材质 × 颜料介质」真实物理耦合模拟：
+        // - paste（印泥）：半干砂质油膏，粗颗粒飞白明显，边缘干擦散点，半透明叠色；
+        // - gouache（水粉）：水性粉质哑光，遮盖力强，带粉白哑光绒感；在生宣上沿毛细纤维微渗，在水彩纸上凝出轻微水渍边，在油画布底胶上微缩珠；
+        // - acrylic（丙烯）：浓稠高分子厚涂胶体，绝不渗水，100% 强遮盖，挤压出立体厚边 (impasto bead) 与左上微光泽高光立体感！
+        const baseThresh = medium === 'paste' ? 0.43 : medium === 'gouache' ? 0.39 : 0.40;
+        const threshold = Math.max(0.18, baseThresh - forceFrac * 0.16 - load * 0.04);
+        const fringeSpan = medium === 'gouache'
+          ? (pType === 'xuan' ? 0.135 : pType === 'watercolor' ? 0.095 : pType === 'canvas' ? 0.045 : 0.070) * (0.65 + 0.35 * forceFrac)
+          : medium === 'acrylic'
+          ? 0.036 * (0.70 + 0.30 * forceFrac)
+          : 0.085 * (0.65 + 0.35 * forceFrac);
+
+        const reach = radius * 1.36;
+        const x0 = Math.max(0, Math.floor(cx - reach));
+        const x1 = Math.min(BUF_W - 1, Math.ceil(cx + reach));
+        const y0 = Math.max(0, Math.floor(cy - reach));
+        const y1 = Math.min(BUF_H - 1, Math.ceil(cy + reach));
+        const invR = 1 / Math.max(1, radius);
+        const stepUV = invR * 1.5;
+
+        for (let y = y0; y <= y1; y++) {
+          const v = (y - cy) * invR;
+          const rowIdx = y * BUF_W;
+          for (let x = x0; x <= x1; x++) {
+            const u = (x - cx) * invR;
+            if (u * u + v * v > 1.84) continue;
+            const h = evalWadHeight(u, v, cosA, sinA);
+            if (h <= threshold - fringeSpan) continue;
+
+            const pIdx = rowIdx + x;
+            const grain = paperGrain[pIdx];
+            const tuft = paperCapillary[pIdx];
+            const tooth = grain * 0.68 + tuft * 0.32;
+            const delta = h - threshold;
+
+            let alpha = 0;
+            let pr = ir, pg = ig, pb = ib;
+
+            if (medium === 'paste') {
+              // 1. 印泥：干燥粗砂颗粒飞白 + 散碎毛边
+              if (delta >= 0) {
+                const ridgePress = Math.min(1, delta / 0.34);
+                const drySkip = Math.max(0.08, (0.29 - ridgePress * 0.21) + (1 - load) * 0.36);
+                if (tooth < drySkip) continue;
+                const gc = Math.min(1, (tooth - drySkip) / Math.max(0.12, 1 - drySkip));
+                alpha = Math.min(0.95, (0.52 + 0.45 * Math.pow(gc, 0.48)) * (0.72 + 0.28 * load) * (0.75 + 0.25 * ridgePress));
+              } else {
+                const fringeT = 1 + delta / Math.max(1e-4, fringeSpan);
+                const fringeGate = 0.80 - fringeT * 0.38 + (1 - load) * 0.22;
+                if (tooth < fringeGate) continue;
+                const speck = (tooth - fringeGate) / Math.max(0.08, 1 - fringeGate);
+                alpha = (0.22 + 0.56 * speck) * fringeT * (0.60 + 0.38 * load);
+              }
+            } else if (medium === 'gouache') {
+              // 2. 水粉：粉质高遮盖哑光绒感 + 随底纸吸水度变化的毛细渗边/水渍边/油布缩珠
+              const canvasBeadSkip = pType === 'canvas' ? 0.16 : 0;
+              if (delta >= 0) {
+                const ridgePress = Math.min(1, delta / 0.32);
+                const drySkip = Math.max(0.04, (0.18 + canvasBeadSkip - ridgePress * 0.16) + (1 - load) * 0.32);
+                if (tooth < drySkip) continue;
+                // 水彩纸/普通纸边缘微聚水渍环 (water-rim granulation)
+                const rimPool = (pType === 'watercolor' && delta < 0.055) ? 1.12 : 1.0;
+                const gc = Math.min(1, (tooth - drySkip) / Math.max(0.12, 1 - drySkip));
+                alpha = Math.min(0.98, (0.66 + 0.32 * Math.pow(gc, 0.38)) * (0.78 + 0.22 * load) * rimPool);
+                // 粉质白垩哑光微粉感（薄擦处略透粉白绒雾）
+                const chalk = (1 - ridgePress) * 14 + (1 - grain) * 6;
+                pr = Math.min(255, ir + chalk * 0.85);
+                pg = Math.min(255, ig + chalk * 0.85);
+                pb = Math.min(255, ib + chalk * 0.82);
+              } else {
+                const localSpan = fringeSpan * (pType === 'xuan' ? (0.35 + 1.05 * tuft) : (0.55 + 0.65 * tuft));
+                if (delta <= -localSpan) continue;
+                const bleedT = 1 + delta / Math.max(1e-4, localSpan);
+                if (pType === 'canvas' && grain < 0.58) continue; // 油画布底胶拒水缩珠
+                alpha = Math.pow(bleedT, pType === 'xuan' ? 1.55 : 1.85) * (0.34 + 0.42 * load) * (0.50 + 0.50 * tooth);
+                pr = Math.min(255, ir + 12);
+                pg = Math.min(255, ig + 12);
+                pb = Math.min(255, ib + 10);
+              }
+            } else {
+              // 3. 丙烯：浓稠厚涂胶质 + 100% 高遮盖 + 挤压厚边 (squeeze bead) + 3D 浮雕微高光肌理！
+              if (delta >= 0) {
+                const ridgePress = Math.min(1, delta / 0.30);
+                // 丙烯黏稠成膜，高处连片厚实，仅深织纹/深纸窝留出干爽断口
+                const drySkip = Math.max(0.03, (0.21 - ridgePress * 0.17) + (1 - load) * 0.34);
+                if (tooth < drySkip) continue;
+                // 折棱外沿受挤压堆积成厚涂胶脊 (impasto rim bead)，并带左上斜射微光泽高光！
+                const rimBead = delta < 0.075 ? (1 - delta / 0.075) * 0.28 : 0;
+                const hNW = evalWadHeight(u - stepUV, v - stepUV, cosA, sinA);
+                const bevel = Math.max(-1, Math.min(1, (h - hNW) * 5.2 + (grain - 0.5) * 0.65 + rimBead));
+                const spec = bevel > 0 ? bevel * 26 : bevel * 20;
+                pr = Math.max(0, Math.min(255, ir + spec));
+                pg = Math.max(0, Math.min(255, ig + spec));
+                pb = Math.max(0, Math.min(255, ib + spec));
+                alpha = Math.min(0.995, (0.82 + 0.18 * ridgePress + rimBead * 0.15) * (0.82 + 0.18 * load));
+              } else {
+                // 提拉纸团时的黏性胶丝断口（短促有力，绝无水晕）
+                const peelT = 1 + delta / Math.max(1e-4, fringeSpan);
+                if (tooth < 0.72 - peelT * 0.28 + (1 - load) * 0.20) continue;
+                alpha = (0.55 + 0.42 * peelT) * (0.75 + 0.25 * load);
+                pr = Math.max(0, ir - 10);
+                pg = Math.max(0, ig - 10);
+                pb = Math.max(0, ib - 10);
+              }
+            }
+            if (alpha <= 0.03) continue;
+
+            const idx = pIdx * 4;
+            const dstA = inkPx[idx + 3] / 255;
+            const outA = alpha + dstA * (1 - alpha);
+            if (outA > 1e-4) {
+              inkPx[idx] = Math.round((pr * alpha + inkPx[idx] * dstA * (1 - alpha)) / outA);
+              inkPx[idx + 1] = Math.round((pg * alpha + inkPx[idx + 1] * dstA * (1 - alpha)) / outA);
+              inkPx[idx + 2] = Math.round((pb * alpha + inkPx[idx + 2] * dstA * (1 - alpha)) / outA);
+              inkPx[idx + 3] = Math.min(255, Math.round(outA * 255));
+            }
+          }
+        }
+
+        // ≥10× 储墨容量：每次点拓仅微耗约 1.1% ~ 1.6% 墨量，一次蘸墨可从容连拓 60 ~ 85+ 次！
+        const sizeFactor = 0.78 + 0.38 * ((state.wadSize - 20) / 150);
+        const drain = (0.0095 + 0.0075 * forceFrac) * sizeFactor * (0.90 + Math.random() * 0.20);
+        state.inkLoad = Math.max(0, state.inkLoad - drain);
+        if (state.inkLoad < 0.02) state.inkLoad = 0;
+
+        state.stampCount++;
+        // 每次落纸压印后，纸团自动发生真实受压塑性形变，下一印形态与折纹自然演变！
+        deformWadAfterPress(forceFrac);
+        updateStampBadge();
+        updateWadUI();
+        state.needsRender = true;
+      }
+
+      // ==================== 2. 干擦（Dry Rub）—— 提取纸面下方所有色彩拖出飞白 ====================
+      function sampleNeighborhoodInk(px, py) {
+        let bestA = 0, bestIdx = -1;
+        for (let oy = -1; oy <= 1; oy++) {
+          const sy = py + oy;
+          if (sy < 0 || sy >= BUF_H) continue;
+          const row = sy * BUF_W;
+          for (let ox = -1; ox <= 1; ox++) {
+            const sx = px + ox;
+            if (sx < 0 || sx >= BUF_W) continue;
+            const idx = (row + sx) * 4;
+            const a = inkPx[idx + 3];
+            if (a > bestA) { bestA = a; bestIdx = idx; }
+          }
+        }
+        return { bestA, bestIdx };
+      }
+
+      function initDryRubLanes(startX, startY) {
+        const forceFrac = state.pressForce / 100;
+        const resScale = Math.hypot(BUF_W, BUF_H) / 1125;
+        const effR = state.wadSize * resScale * (0.58 + 0.42 * forceFrac);
+        const laneCount = Math.max(36, Math.min(88, Math.round(effR * 1.05)));
+        const rng = mulberry32((state.wadSeed ^ ((startX * 31 + startY * 17) | 0)) >>> 0);
+        const cosA = Math.cos(state.wadAngle), sinA = Math.sin(state.wadAngle);
+        const lanes = [];
+        for (let i = 0; i < laneCount; i++) {
+          const t = (i / Math.max(1, laneCount - 1)) * 2 - 1;
+          const jitterT = Math.max(-1, Math.min(1, t + (rng() - 0.5) * (1.5 / laneCount)));
+          // 沿擦拭纵剖面采样纸团最大凸起折棱高度（避免单截线 u=0 恰好落入中空折窝而误判无墨！）
+          let ridgeH = 0;
+          for (let k = -3; k <= 3; k++) {
+            const h = evalWadHeight(k * 0.24, jitterT * 0.92, cosA, sinA);
+            if (h > ridgeH) ridgeH = h;
+          }
+          if (ridgeH < 0.12) continue;
+          lanes.push({
+            offset: jitterT * effR,
+            weight: 0.46 + 0.54 * Math.min(1, ridgeH * 1.15),
+            r: 0, g: 0, b: 0,
+            carry: 0
+          });
+        }
+        // 保底至少 24 根纸折纤维刷毛，确保任何随机纸团形态都能稳健拾取底纸颜料
+        if (lanes.length < 24) {
+          for (let j = lanes.length; j < 24; j++) {
+            const ft = ((j / 23) * 2 - 1) * 0.85;
+            lanes.push({ offset: ft * effR, weight: 0.62, r: 0, g: 0, b: 0, carry: 0 });
+          }
+        }
+        let pickedAny = false;
+        // 落手瞬间若起笔处底下已有颜料，立即预拾取到接触折棱上
+        for (let i = 0; i < lanes.length; i++) {
+          const L = lanes[i];
+          const sx = Math.round(startX + (-sinA) * L.offset * 0.5);
+          const sy = Math.round(startY + cosA * L.offset * 0.5);
+          const { bestA, bestIdx } = sampleNeighborhoodInk(sx, sy);
+          if (bestA > 14 && bestIdx >= 0) {
+            L.r = inkPx[bestIdx]; L.g = inkPx[bestIdx + 1]; L.b = inkPx[bestIdx + 2];
+            L.carry = Math.min(0.90, (bestA / 255) * (0.45 + 0.42 * forceFrac) * L.weight);
+            noteWadTouchedRgb(L.r, L.g, L.b);
+            pickedAny = true;
+          }
+        }
+        state.dryLanes = { lanes, effR, pickedAny };
+      }
+
+      function stepDryRub(x0, y0, x1, y1) {
+        if (!state.dryLanes) return;
+        const dx = x1 - x0, dy = y1 - y0;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 0.75) return;
+
+        const ux = dx / dist, uy = dy / dist;
+        const nx = -uy, ny = ux;
+        const forceFrac = state.pressForce / 100;
+        const subSteps = Math.max(1, Math.ceil(dist / 2.0));
+        const { lanes } = state.dryLanes;
+
+        for (let s = 0; s <= subSteps; s++) {
+          const frac = s / subSteps;
+          const bx = x0 + dx * frac;
+          const by = y0 + dy * frac;
+
+          for (let i = 0; i < lanes.length; i++) {
+            const L = lanes[i];
+            const px = Math.round(bx + nx * L.offset);
+            const py = Math.round(by + ny * L.offset);
+            if (px < 0 || px >= BUF_W || py < 0 || py >= BUF_H) continue;
+
+            // A. 从纸面下方 3×3 邻域拾取真实像素色彩（稳健跨越干擦飞白砂眼，绝不误报无墨，也绝不凭空画新色！）
+            const { bestA, bestIdx } = sampleNeighborhoodInk(px, py);
+            const srcA = bestA / 255;
+            if (srcA > 0.05 && bestIdx >= 0) {
+              const sr = inkPx[bestIdx], sg = inkPx[bestIdx + 1], sb = inkPx[bestIdx + 2];
+              const pickup = Math.min(0.92, srcA * (0.48 + 0.42 * forceFrac) * L.weight);
+              if (L.carry <= 0.03) {
+                L.r = sr; L.g = sg; L.b = sb;
+                L.carry = pickup;
+              } else {
+                const mix = 0.42;
+                L.r = L.r * (1 - mix) + sr * mix;
+                L.g = L.g * (1 - mix) + sg * mix;
+                L.b = L.b * (1 - mix) + sb * mix;
+                L.carry = Math.min(0.96, Math.max(L.carry, pickup));
+              }
+              // 原墨迹被干纸团轻微擦淡，边缘自然松动羽化
+              inkPx[bestIdx + 3] = Math.max(0, Math.round(inkPx[bestIdx + 3] * (1 - 0.11 * forceFrac * L.weight)));
+              noteWadTouchedRgb(sr, sg, sb);
+              state.dryLanes.pickedAny = true;
+            } else {
+              // 滑入留白底纸区：携带的色彩沿擦拭方向拉出渐枯飞白丝缕
+              L.carry *= (0.964 - 0.016 * (1 - forceFrac));
+            }
+
+            // B. 将纸团棱脊上携带的纸面色彩拓擦到前方宣纸纤维上
+            if (L.carry > 0.035) {
+              const grain = paperGrain[py * BUF_W + px];
+              // 飞白颗粒断续感
+              if (grain * L.weight < 0.34) continue;
+              const depA = Math.min(0.78, L.carry * grain * L.weight * (0.36 + 0.38 * forceFrac));
+              if (depA > 0.015) {
+                // 写到 1~2px 宽的纤维棱迹上
+                for (let w = 0; w <= 1; w++) {
+                  const wx = px + (w === 1 ? Math.round(nx) : 0);
+                  const wy = py + (w === 1 ? Math.round(ny) : 0);
+                  if (wx < 0 || wx >= BUF_W || wy < 0 || wy >= BUF_H) continue;
+                  const wIdx = (wy * BUF_W + wx) * 4;
+                  const aUse = w === 0 ? depA : depA * 0.48;
+                  const dA = inkPx[wIdx + 3] / 255;
+                  const oA = aUse + dA * (1 - aUse);
+                  if (oA > 1e-4) {
+                    inkPx[wIdx] = Math.round((L.r * aUse + inkPx[wIdx] * dA * (1 - aUse)) / oA);
+                    inkPx[wIdx + 1] = Math.round((L.g * aUse + inkPx[wIdx + 1] * dA * (1 - aUse)) / oA);
+                    inkPx[wIdx + 2] = Math.round((L.b * aUse + inkPx[wIdx + 2] * dA * (1 - aUse)) / oA);
+                    inkPx[wIdx + 3] = Math.min(255, Math.round(oA * 255));
+                  }
+                }
+              }
+            }
+          }
+        }
+        state.needsRender = true;
+      }
+
+      // ==================== 3. 吸墨（Blot）—— 干净折脊吸淡浓墨露出宣纸飞白 ====================
+      function stampBlotAt(cx, cy, rotAngle, recordHist) {
+        if (recordHist) saveHistory();
+        const forceFrac = state.pressForce / 100;
+        const resScale = Math.hypot(BUF_W, BUF_H) / 1125;
+        const radius = state.wadSize * resScale * (0.60 + 0.42 * forceFrac);
+        const cosA = Math.cos(rotAngle), sinA = Math.sin(rotAngle);
+        const threshold = 0.36 - forceFrac * 0.14;
+        const span = Math.max(0.1, 1 - threshold);
+
+        const x0 = Math.max(0, Math.floor(cx - radius * 1.15));
+        const x1 = Math.min(BUF_W - 1, Math.ceil(cx + radius * 1.15));
+        const y0 = Math.max(0, Math.floor(cy - radius * 1.15));
+        const y1 = Math.min(BUF_H - 1, Math.ceil(cy + radius * 1.15));
+        const invR = 1 / Math.max(1, radius);
+
+        let absorbedAny = false;
+        for (let y = y0; y <= y1; y++) {
+          const v = (y - cy) * invR;
+          const rowIdx = y * BUF_W;
+          for (let x = x0; x <= x1; x++) {
+            const idx = (rowIdx + x) * 4;
+            if (inkPx[idx + 3] < 8) continue;
+            const u = (x - cx) * invR;
+            if (u * u + v * v > 1.3) continue;
+            const h = evalWadHeight(u, v, cosA, sinA);
+            if (h <= threshold) continue;
+
+            const grain = paperGrain[rowIdx + x];
+            const medLiftScale = state.pigmentMedium === 'gouache' ? 1.18 : state.pigmentMedium === 'acrylic' ? 0.58 : 0.90;
+            const lift = Math.min(0.94, ((h - threshold) / span) * grain * (0.48 + 0.46 * forceFrac) * medLiftScale);
+            if (lift > 0.05) {
+              noteWadTouchedRgb(inkPx[idx], inkPx[idx + 1], inkPx[idx + 2]);
+              inkPx[idx + 3] = Math.max(0, Math.round(inkPx[idx + 3] * (1 - lift)));
+              absorbedAny = true;
+            }
+          }
+        }
+
+        if (absorbedAny) {
+          state.stampCount++;
+          deformWadAfterPress(forceFrac);
+          updateStampBadge();
+          updateWadUI();
+          state.needsRender = true;
+        }
+      }
+
+      // ==================== 画布缩放、抓手平移与落墨指针事件 ====================
+      let panDrag = null;
+
+      function getBufPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: ((e.clientX - rect.left) / Math.max(1, rect.width)) * BUF_W,
+          y: ((e.clientY - rect.top) / Math.max(1, rect.height)) * BUF_H
+        };
+      }
+
+      canvasWrap.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        zoomAt(state.viewZoom * Math.exp(-e.deltaY * 0.0015), e.clientX, e.clientY);
+      }, { passive: false });
+
+      canvasWrap.addEventListener('contextmenu', (e) => e.preventDefault());
+
+      canvasWrap.addEventListener('pointerdown', (e) => {
+        // 中键、右键、空格按住、或开启「平移」模式时，在视口任意位置拖动平移画布！
+        if (state.panMode || state.spaceHeld || e.button === 1 || e.button === 2) {
+          e.preventDefault();
+          e.stopPropagation();
+          panDrag = { pid: e.pointerId, sx: e.clientX - state.panX, sy: e.clientY - state.panY };
+          canvasWrap.classList.add('panning');
+          try { canvasWrap.setPointerCapture(e.pointerId); } catch {}
+        }
+      }, true);
+
+      canvasWrap.addEventListener('pointermove', (e) => {
+        if (!panDrag || e.pointerId !== panDrag.pid) return;
+        e.preventDefault();
+        e.stopPropagation();
+        state.panX = e.clientX - panDrag.sx;
+        state.panY = e.clientY - panDrag.sy;
+        applyViewTransform();
+      }, true);
+
+      const endPanDrag = (e) => {
+        if (!panDrag || (e && e.pointerId !== panDrag.pid)) return;
+        if (e && e.pointerId !== undefined && canvasWrap.hasPointerCapture(e.pointerId)) {
+          canvasWrap.releasePointerCapture(e.pointerId);
+        }
+        panDrag = null;
+        canvasWrap.classList.remove('panning');
+      };
+      canvasWrap.addEventListener('pointerup', endPanDrag, true);
+      canvasWrap.addEventListener('pointercancel', endPanDrag, true);
+
+      $('btnPanMode').addEventListener('click', () => {
+        state.panMode = !state.panMode;
+        applyViewTransform();
+      });
+      $('btnZoomOut').addEventListener('click', () => zoomAt(state.viewZoom / 1.25));
+      $('btnZoomIn').addEventListener('click', () => zoomAt(state.viewZoom * 1.25));
+      $('btnZoomFit').addEventListener('click', resetViewFit);
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 && e.button !== undefined) return;
+        if (state.panMode || state.spaceHeld) return;
+        e.preventDefault();
+        try { canvas.setPointerCapture(e.pointerId); } catch {}
+        const pos = getBufPos(e);
+        state.isPointerDown = true;
+        state.lastPos = pos;
+
+        if (state.activeTool === 'dab') {
+          stampDabAt(pos.x, pos.y, nextHandDabAngle(), true);
+        } else if (state.activeTool === 'blot') {
+          stampBlotAt(pos.x, pos.y, nextHandDabAngle(), true);
+        } else if (state.activeTool === 'dry') {
+          saveHistory();
+          initDryRubLanes(pos.x, pos.y);
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!state.isPointerDown || !state.lastPos) return;
+        e.preventDefault();
+        const pos = getBufPos(e);
+        const dx = pos.x - state.lastPos.x;
+        const dy = pos.y - state.lastPos.y;
+        const dist = Math.hypot(dx, dy);
+        const resScale = Math.hypot(BUF_W, BUF_H) / 1125;
+
+        if (state.activeTool === 'dab') {
+          // 点拓以独立离散落印为主，大跨度拖动才落下一印，每次落印带自然小幅手腕随机转角
+          const minHop = state.wadSize * resScale * 1.38;
+          if (dist >= minHop && state.inkLoad > 0.025) {
+            stampDabAt(pos.x, pos.y, nextHandDabAngle(), false);
+            state.lastPos = pos;
+          }
+        } else if (state.activeTool === 'blot') {
+          const minHop = state.wadSize * resScale * 1.15;
+          if (dist >= minHop) {
+            stampBlotAt(pos.x, pos.y, nextHandDabAngle(), false);
+            state.lastPos = pos;
+          }
+        } else if (state.activeTool === 'dry') {
+          if (dist >= 1) {
+            stepDryRub(state.lastPos.x, state.lastPos.y, pos.x, pos.y);
+            state.lastPos = pos;
+          }
+        }
+      });
+
+      function endPointer(e) {
+        if (!state.isPointerDown) return;
+        state.isPointerDown = false;
+        state.lastPos = null;
+        if (state.activeTool === 'dry' && state.dryLanes) {
+          if (state.dryLanes.pickedAny) {
+            state.stampCount++;
+            deformWadAfterPress(state.pressForce / 100);
+            updateStampBadge();
+            updateWadUI();
+          } else {
+            // 空纸干擦未碰到任何墨色：静默退回空历史快照，不做任何操作，也不弹出警告提示
+            state.history.pop();
+            updateUndoUI();
+          }
+          state.dryLanes = null;
+        }
+        if (e && e.pointerId !== undefined && canvas.hasPointerCapture(e.pointerId)) {
+          canvas.releasePointerCapture(e.pointerId);
+        }
+      }
+      canvas.addEventListener('pointerup', endPointer);
+      canvas.addEventListener('pointercancel', endPointer);
+
+      // ==================== 印泥盒 UI（5 传统 + 3 自定义 CMYK 安全色） ====================
+      let editingCustomIdx = -1;
+      const customPadInput = $('customPadColorInput');
+
+      function openCustomPadPicker(idx, anchorBtn) {
+        editingCustomIdx = idx;
+        customPadInput.value = customPads[idx] || TRADITIONAL_PADS[0].hex;
+        Studio.openCmykPicker(customPadInput, anchorBtn, { strictSafe: true });
+      }
+
+      customPadInput.addEventListener('input', () => {
+        if (editingCustomIdx < 0) return;
+        const safe = ensureCmykSafe(customPadInput.value);
+        const key = `custom-${editingCustomIdx}`;
+        customPads[editingCustomIdx] = safe;
+        saveCustomPads();
+        hideDirtyWarning();
+
+        // 若从其他墨盒或杂色纸团切到该自定义墨盒，自动换上全新纸团并蘸取该自定义色
+        const needFresh = state.wadState !== 'clean' && (state.activePadKey !== key || state.wadState === 'mixed');
+        if (needFresh) rollFreshWadGeometry();
+
+        state.activePadKey = key;
+        state.activeColor = safe;
+        state.wadState = 'single';
+        state.wadInkHex = safe;
+        state.wadMedium = state.pigmentMedium;
+        state.inkLoad = 0.96;
+        updateWadUI();
+        renderInkPads();
+      });
+
+      function renderInkPads() {
+        const tradGrid = $('tradPadGrid');
+        const custGrid = $('customPadGrid');
+
+        tradGrid.innerHTML = '';
+        TRADITIONAL_PADS.forEach((pad) => {
+          const isOn = state.activePadKey === pad.key;
+          const cell = document.createElement('div');
+          cell.className = 'ink-pad-cell' + (isOn ? ' on' : '');
+          cell.dataset.padKey = pad.key;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'ink-pad-btn';
+          btn.title = `${pad.name} (${pad.hex})`;
+          btn.innerHTML = `<span class="ink-pad-core" style="background:${pad.hex}"></span>`;
+          btn.addEventListener('click', () => tryDipInkPad(pad.key, pad.hex));
+          const lbl = document.createElement('span');
+          lbl.className = 'ink-pad-lbl';
+          lbl.textContent = pad.name;
+          cell.appendChild(btn);
+          cell.appendChild(lbl);
+          tradGrid.appendChild(cell);
+        });
+
+        custGrid.innerHTML = '';
+        customPads.forEach((hex, idx) => {
+          const key = `custom-${idx}`;
+          const isOn = !!hex && state.activePadKey === key;
+          const cell = document.createElement('div');
+          cell.className = 'ink-pad-cell' + (isOn ? ' on' : '');
+          cell.dataset.padKey = key;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'ink-pad-btn' + (hex ? '' : ' empty');
+          btn.title = hex || '+';
+          btn.innerHTML = hex
+            ? `<span class="ink-pad-core" style="background:${hex}"></span>`
+            : `<span style="font-size:15px;line-height:1;">+</span>`;
+          btn.addEventListener('click', () => {
+            if (!hex) {
+              openCustomPadPicker(idx, btn);
+              return;
+            }
+            if (isOn && state.wadState === 'clean') {
+              openCustomPadPicker(idx, btn);
+              return;
+            }
+            tryDipInkPad(key, hex);
+          });
+          cell.appendChild(btn);
+
+          if (hex) {
+            const del = document.createElement('button');
+            del.type = 'button';
+            del.className = 'pad-del';
+            del.textContent = '×';
+            del.title = '清空';
+            del.setAttribute('aria-label', '清空');
+            del.addEventListener('click', (e) => {
+              e.stopPropagation();
+              customPads[idx] = null;
+              saveCustomPads();
+              if (state.activePadKey === key) state.activePadKey = null;
+              renderInkPads();
+            });
+            cell.appendChild(del);
+          }
+
+          const lbl = document.createElement('span');
+          lbl.className = 'ink-pad-lbl';
+          lbl.textContent = hex || `自定 ${idx + 1}`;
+          cell.appendChild(lbl);
+          custGrid.appendChild(cell);
+        });
+      }
+
+      // ==================== 工具、滑块与底色绑定 ====================
+      const toolHints = {
+        dab: '先蘸印泥盒，再点击宣纸手工点拓（越拓墨越淡，点同盒可补墨）',
+        dry: '按住横擦宣纸上的已有墨迹，同时拾取底下所有颜色拖出飞白',
+        blot: '在湿墨处按压吸除部分墨色，透出自然折痕留白'
+      };
+
+      function updateToolUI() {
+        panel.querySelectorAll('.tool-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.tool === state.activeTool);
+        });
+        $('statusHint').textContent = toolHints[state.activeTool] || '';
+      }
+      panel.querySelectorAll('.tool-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeTool = btn.dataset.tool;
+          if (state.panMode) {
+            state.panMode = false;
+            applyViewTransform();
+          }
+          updateToolUI();
+        });
+      });
+
+      const MEDIUM_META = {
+        paste: { trait: '干爽粗砂飞白', boxTitle: '传统印泥盒' },
+        gouache: { trait: '粉质哑光微渗', boxTitle: '传统水粉盒' },
+        acrylic: { trait: '厚涂立体肌理', boxTitle: '传统丙烯盒' }
+      };
+
+      function updateMediumUI() {
+        const sheetLocked = state.stampCount > 0;
+        panel.querySelectorAll('#mediumBtns [data-medium]').forEach((btn) => {
+          const isCur = btn.dataset.medium === state.pigmentMedium;
+          btn.classList.toggle('active', isCur);
+          btn.classList.toggle('locked', sheetLocked && !isCur);
+          btn.disabled = sheetLocked && !isCur;
+        });
+        const m = MEDIUM_META[state.pigmentMedium] || MEDIUM_META.paste;
+        $('mediumTraitLabel').textContent = sheetLocked ? '已落纸锁定·换纸可改' : m.trait;
+        $('tradPadTitle').textContent = m.boxTitle;
+      }
+
+      panel.querySelectorAll('#mediumBtns [data-medium]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const nextMed = btn.dataset.medium;
+          if (nextMed === state.pigmentMedium || state.stampCount > 0) return;
+          hideDirtyWarning();
+          state.pigmentMedium = nextMed;
+          // 落纸前切换颜料介质：若原纸团沾过颜料，自动换上一团全新纸团（若原已选中某色盒则直接蘸取对应新介质同色）
+          if (state.wadState !== 'clean') {
+            if (state.activePadKey && state.activeColor) {
+              rollFreshWadGeometry();
+              state.wadState = 'single';
+              state.wadInkHex = state.activeColor;
+              state.wadMedium = nextMed;
+              state.inkLoad = 0.96;
+              updateWadUI();
+              renderInkPads();
+            } else {
+              makeNewCleanWad(true);
+            }
+          }
+          updateMediumUI();
+        });
+      });
+
+      function updatePaperUI() {
+        panel.querySelectorAll('#paperTypeBtns [data-ptype]').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.ptype === state.paperType);
+        });
+        // 仅「普通纸」显示常用纸色选项；宣纸、水彩纸、油画布均采用各自真实天然本色肌理！
+        $('regularColorBox').hidden = state.paperType !== 'regular';
+        panel.querySelectorAll('#bgButtons .bg-btn').forEach((btn) => {
+          const safeBg = ensureCmykSafe(btn.dataset.bg);
+          btn.classList.toggle('active', safeBg.toLowerCase() === state.bgColor.toLowerCase());
+        });
+      }
+
+      panel.querySelectorAll('#paperTypeBtns [data-ptype]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          saveHistory();
+          state.paperType = btn.dataset.ptype;
+          state.paperSeed = ((state.paperSeed * 1664525 + 1013904223) ^ (Date.now() & 0xffffff)) >>> 0 || 1;
+          generatePaperSubstrate();
+          updatePaperUI();
+          state.needsRender = true;
+        });
+      });
+
+      panel.querySelectorAll('#bgButtons .bg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (state.paperType !== 'regular') return;
+          saveHistory();
+          state.bgColor = ensureCmykSafe(btn.dataset.bg);
+          generatePaperSubstrate();
+          updatePaperUI();
+          state.needsRender = true;
+        });
+      });
+
+      $('wadSize').addEventListener('input', (e) => {
+        state.wadSize = Number(e.target.value);
+        $('valWadSize').textContent = state.wadSize;
+      });
+      $('pressForce').addEventListener('input', (e) => {
+        state.pressForce = Number(e.target.value);
+        $('valPressForce').textContent = `${state.pressForce}%`;
+      });
+
+      $('btnKneadWad').addEventListener('click', kneadCurrentWad);
+      $('btnNewWad').addEventListener('click', () => makeNewCleanWad(false));
+      $('btnUndo').addEventListener('click', undo);
+
+      $('btnClear').addEventListener('click', () => {
+        saveHistory();
+        inkPx.fill(0);
+        inkCtx.putImageData(inkImg, 0, 0);
+        state.stampCount = 0;
+        hideDirtyWarning();
+        // 换纸：撤走旧纸，实时重新随机生成一张带全新微瑕疵与纤维纹理的干净底纸，并解除颜料种类锁定！
+        state.paperSeed = ((state.paperSeed * 22695477 + 1) ^ ((Date.now() << 2) & 0xffffff)) >>> 0 || 1;
+        generatePaperSubstrate();
+        updateStampBadge();
+        state.needsRender = true;
+        showToast('已换上一张全新底纸');
+      });
+
+      // ==================== 位图输出：PNG / 位图无缝纹理 / 位图转矢量 ====================
+      function renderExportCanvas(w = BUF_W, h = BUF_H) {
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        compositeToCanvas(c.getContext('2d'), w, h);
+        return c;
+      }
+
+      const pngExportModal = $('pngExportModal');
+      const pngWidthInput = $('pngWidthInput');
+      const pngDimsVal = $('pngDimsVal');
+
+      function syncPngExportModal() {
+        const w = Math.max(64, Math.min(4096, Math.round(Number(pngWidthInput.value) || BUF_W)));
+        const h = Math.max(48, Math.round(w * (BUF_H / BUF_W)));
+        pngDimsVal.textContent = `${w} × ${h} px`;
+        pngExportModal.querySelectorAll('#pngPresetBtns [data-pw]').forEach((b) => {
+          b.classList.toggle('on', Number(b.dataset.pw) === w);
+        });
+        return { w, h };
+      }
+      function closePngExportModal() { pngExportModal.classList.add('hidden'); }
+      function confirmSaveCrumplePng() {
+        const { w, h } = syncPngExportModal();
+        closePngExportModal();
+        Studio.exportImage({
+          name: `crumple-print-${w}x${h}-${Date.now()}`,
+          format: 'png',
+          getCanvas: () => renderExportCanvas(w, h)
+        });
+      }
+
+      // ==================== 画布分辨率动态设置 ====================
+      const canvasResModal = $('canvasResModal');
+      const canvasWInput = $('canvasWInput');
+      const canvasHInput = $('canvasHInput');
+      const canvasResPreview = $('canvasResPreview');
+
+      function syncCanvasResModal() {
+        const w = Math.max(240, Math.min(3600, Math.round(Number(canvasWInput.value) || BUF_W)));
+        const h = Math.max(180, Math.min(3600, Math.round(Number(canvasHInput.value) || BUF_H)));
+        canvasResPreview.textContent = `${w} × ${h} px`;
+        canvasResModal.querySelectorAll('#canvasPresetBtns [data-cw]').forEach((b) => {
+          b.classList.toggle('on', Number(b.dataset.cw) === w && Number(b.dataset.ch) === h);
+        });
+        return { w, h };
+      }
+      function openCanvasResModal() {
+        canvasWInput.value = String(BUF_W);
+        canvasHInput.value = String(BUF_H);
+        syncCanvasResModal();
+        canvasResModal.classList.remove('hidden');
+        canvasWInput.focus();
+        canvasWInput.select();
+      }
+      function closeCanvasResModal() { canvasResModal.classList.add('hidden'); }
+      function applyCanvasResolution() {
+        const { w, h } = syncCanvasResModal();
+        closeCanvasResModal();
+        if (w === BUF_W && h === BUF_H) return;
+        saveHistory();
+        reallocateCanvasBuffers(w, h);
+        state.stampCount = 0;
+        state.paperSeed = ((state.paperSeed * 1664525 + 1013904223) ^ (Date.now() & 0xffffff)) >>> 0 || 1;
+        generatePaperSubstrate();
+        pngWidthInput.value = String(BUF_W);
+        rasterWidthInput.value = String(BUF_W);
+        updateCanvasDimUI();
+        resetViewFit();
+        updateStampBadge();
+        resizeCanvas();
+        state.needsRender = true;
+        showToast(`已将画布分辨率设为 ${BUF_W} × ${BUF_H} px`);
+      }
+
+      $('canvasSizeLabel').addEventListener('click', openCanvasResModal);
+      $('btnCanvasRes').addEventListener('click', openCanvasResModal);
+      $('canvasResCloseBtn').addEventListener('click', closeCanvasResModal);
+      $('canvasResCancelBtn').addEventListener('click', closeCanvasResModal);
+      $('canvasResApplyBtn').addEventListener('click', applyCanvasResolution);
+      canvasResModal.addEventListener('click', (e) => { if (e.target === canvasResModal) closeCanvasResModal(); });
+      canvasWInput.addEventListener('input', syncCanvasResModal);
+      canvasHInput.addEventListener('input', syncCanvasResModal);
+      const onCanvasKey = (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); applyCanvasResolution(); }
+        else if (e.key === 'Escape') { e.preventDefault(); closeCanvasResModal(); }
+      };
+      canvasWInput.addEventListener('keydown', onCanvasKey);
+      canvasHInput.addEventListener('keydown', onCanvasKey);
+      canvasResModal.querySelectorAll('#canvasPresetBtns [data-cw]').forEach((b) => {
+        b.addEventListener('click', () => {
+          canvasWInput.value = b.dataset.cw;
+          canvasHInput.value = b.dataset.ch;
+          syncCanvasResModal();
+        });
+      });
+
+      $('btnExportPng').addEventListener('click', () => {
+        // 每次打开保存 PNG 弹窗时默认显示当前画布分辨率，用户也可自由输入任意目标像素宽度
+        pngWidthInput.value = String(BUF_W);
+        syncPngExportModal();
+        pngExportModal.classList.remove('hidden');
+        pngWidthInput.focus();
+        pngWidthInput.select();
+      });
+      $('pngCloseBtn').addEventListener('click', closePngExportModal);
+      $('pngCancelBtn').addEventListener('click', closePngExportModal);
+      $('pngConfirmSaveBtn').addEventListener('click', confirmSaveCrumplePng);
+      pngExportModal.addEventListener('click', (e) => { if (e.target === pngExportModal) closePngExportModal(); });
+      pngWidthInput.addEventListener('input', syncPngExportModal);
+      pngWidthInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); confirmSaveCrumplePng(); }
+        else if (e.key === 'Escape') { e.preventDefault(); closePngExportModal(); }
+      });
+      pngExportModal.querySelectorAll('#pngPresetBtns [data-pw]').forEach((b) => {
+        b.addEventListener('click', () => {
+          pngWidthInput.value = b.dataset.pw;
+          syncPngExportModal();
+        });
+      });
+
+      $('btnToTrace').addEventListener('click', () => {
+        const c = renderExportCanvas(BUF_W, BUF_H);
+        if (Studio.cmyk) CMYK.proofCanvas(c);
+        Studio.send('trace', {
+          kind: 'raster',
+          name: 'crumple-print',
+          dataUrl: c.toDataURL('image/png')
+        });
+      });
+
+      const rasterModal = $('rasterModal');
+      const rasterWidthInput = $('rasterWidthInput');
+      const rasterDimsVal = $('rasterDimsVal');
+
+      function syncRasterModal() {
+        const w = Math.max(64, Math.min(4096, Math.round(Number(rasterWidthInput.value) || BUF_W)));
+        const h = Math.max(48, Math.round(w * (BUF_H / BUF_W)));
+        rasterDimsVal.textContent = `${w} × ${h} px`;
+        rasterModal.querySelectorAll('#rasterPresetBtns [data-rw]').forEach((b) => {
+          b.classList.toggle('on', Number(b.dataset.rw) === w);
+        });
+        return { w, h };
+      }
+      function closeRasterModal() { rasterModal.classList.add('hidden'); }
+      function sendCrumpleRaster() {
+        const { w, h } = syncRasterModal();
+        closeRasterModal();
+        const c = renderExportCanvas(w, h);
+        if (Studio.cmyk) CMYK.proofCanvas(c);
+        const aspect = w / h;
+        const fSize = Math.round(Math.min(w, h) * 0.72);
+        Studio.send('seamless', {
+          kind: 'raster',
+          name: 'crumple',
+          dataUrl: c.toDataURL('image/png'),
+          frame: { shape: Math.abs(aspect - 1) < 0.01 ? 'square' : 'rectangle', tiling: 'grid', aspect, size: fSize, rot: 0, seam: 'mirror' }
+        });
+      }
+
+      $('btnToRasterSeamless').addEventListener('click', () => {
+        syncRasterModal();
+        rasterModal.classList.remove('hidden');
+        rasterWidthInput.focus();
+        rasterWidthInput.select();
+      });
+      $('rasterCloseBtn').addEventListener('click', closeRasterModal);
+      $('rasterCancelBtn').addEventListener('click', closeRasterModal);
+      $('rasterSendBtn').addEventListener('click', sendCrumpleRaster);
+      rasterModal.addEventListener('click', (e) => { if (e.target === rasterModal) closeRasterModal(); });
+      rasterWidthInput.addEventListener('input', syncRasterModal);
+      rasterWidthInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); sendCrumpleRaster(); }
+        else if (e.key === 'Escape') { e.preventDefault(); closeRasterModal(); }
+      });
+      rasterModal.querySelectorAll('#rasterPresetBtns [data-rw]').forEach((b) => {
+        b.addEventListener('click', () => {
+          rasterWidthInput.value = b.dataset.rw;
+          syncRasterModal();
+        });
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+          e.preventDefault();
+          undo();
+        } else if (e.code === 'Space' && !['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(document.activeElement?.tagName)) {
+          e.preventDefault();
+          if (!state.spaceHeld) {
+            state.spaceHeld = true;
+            applyViewTransform();
+          }
+        }
+      });
+      window.addEventListener('keyup', (e) => {
+        if (e.code === 'Space' && state.spaceHeld) {
+          state.spaceHeld = false;
+          applyViewTransform();
+        }
+      });
+      window.addEventListener('blur', () => {
+        if (state.spaceHeld) {
+          state.spaceHeld = false;
+          applyViewTransform();
+        }
+      });
+      window.addEventListener('resize', resizeCanvas);
+      new ResizeObserver(() => resizeCanvas()).observe($('canvasContainer'));
+
+      window.__studio = {
+        panelDoc: () => document,
+        wadSignature: () => currentWadField ? `${currentWadField.scaleX.toFixed(4)}_${currentWadField.scaleY.toFixed(4)}_${currentWadField.offsets[0].toFixed(3)}` : '',
+        lastStampAngle: () => state.lastStampAngle
+      };
+
+      window.onload = function () {
+        updateCanvasDimUI();
+        generatePaperSubstrate();
+        renderInkPads();
+        updateWadUI();
+        updateToolUI();
+        updateMediumUI();
+        updatePaperUI();
+        updateUndoUI();
+        resizeCanvas();
+        requestAnimationFrame(animationLoop);
+      };
+    })();
+  </script>
+  <script>
+    StudioAutoI18n.install({
+      exact: {
+        '纸团拓印工坊 · Paper-Wad Print Studio': 'Paper-Wad Print Studio · 纸团拓印工坊',
+        '纸团拓印工坊': 'Paper-Wad Print',
+        '宣纸纤维位图模拟 · 纯手工拓印': 'Xuan-paper raster texture · manual craft',
+        '拓印手法': 'Technique',
+        '点拓': 'Dab',
+        '干擦': 'Dry rub',
+        '吸墨': 'Blot',
+        '纸团大小': 'Wad size',
+        '按压力度': 'Press force',
+        '纸团余墨量': 'Remaining ink on wad',
+        '干净新纸团': 'Clean wad',
+        '已蘸纸面杂色': 'Mixed surface ink',
+        '已粘杂色·禁入盒': 'Mixed ink · pad locked',
+        '饱墨浓润': 'Full ink',
+        '余墨适中': 'Medium ink',
+        '残墨枯笔': 'Low dry ink',
+        '墨已拓干·点同盒补蘸': 'Dry · click same pad to refill',
+        '揉捏一下': 'Knead',
+        '换新纸团': 'New wad',
+        '把手里这团纸重新抓揉翻面，改变随机折痕': 'Re-knead the current paper wad to randomize creases',
+        '换一张全新干净纸团，才可蘸取其他印泥盒': 'Take a fresh clean paper wad',
+        '已自动换上新纸团并蘸取新色': 'Switched colour with a fresh paper wad',
+        '换色自动换纸团': 'Auto new wad on colour switch',
+        '不许弄脏墨盒！纸团带有异色残墨，请先点「换新纸团」再换墨盒。': 'Do not contaminate the pad! Click “New wad” before switching colours.',
+        '不许弄脏墨盒！纸团已蹭染纸面杂色，请先点「换新纸团」再蘸墨。': 'Do not contaminate the pad! Wad picked up mixed colours — click “New wad” first.',
+        '不许弄脏墨盒！请先点「换新纸团」再启用新的自定义墨盒。': 'Do not contaminate the pad! Click “New wad” before mixing a new custom colour.',
+        '不许弄脏颜料盒！纸团带有残色，请先点「换新纸团」再切换颜料介质。': 'Do not contaminate the pigment! Click “New wad” before switching pigment medium.',
+        '已按上纸面，同一张纸不得使用其他种类颜料！如需更换颜料种类，请先点「换纸」。': 'Once stamped on paper, other pigment media are locked for this sheet! Click “Change paper” to switch medium.',
+        '已落纸锁定·换纸可改': 'Locked · Change paper to switch',
+        '当前纸团已粘杂色，请点「换新纸团」重新蘸墨后再点拓。': 'Wad has mixed colours — click “New wad” and dip a colour first.',
+        '已换上干净新纸团，可蘸取任意颜料或切换介质': 'Fresh clean paper wad ready — pick any colour or medium',
+        '已把手中纸团重新揉捏翻面，折痕已变化': 'Re-kneaded the paper wad — creases updated',
+        '已在同色印泥盒重新蘸满墨': 'Re-dipped in the same colour',
+        '纸团墨已拓干！请再点一下当前印泥盒补蘸印泥': 'Paper wad is out of pigment — click the active colour to refill',
+        '纸面该处尚无墨迹可擦，请先「点拓」落墨后再干擦': 'No pigment under the stroke yet — stamp with Dab first, then Dry rub',
+        '颜料介质': 'Pigment medium',
+        '印泥': 'Ink paste',
+        '水粉': 'Gouache',
+        '丙烯': 'Acrylic',
+        '干爽粗砂飞白': 'Dry granular tooth',
+        '粉质哑光微渗': 'Matte chalky bloom',
+        '厚涂立体肌理': 'Heavy-body impasto',
+        '传统印泥盒': 'Traditional ink paste',
+        '传统水粉盒': 'Traditional gouache',
+        '传统丙烯盒': 'Traditional acrylic',
+        '点同盒可补色': 'Click same colour to refill',
+        '自定义墨盒': 'Custom colours',
+        '严格 CMYK 安全色': 'Strict CMYK-safe',
+        '清空': 'Clear',
+        '朱砂': 'Cinnabar',
+        '靛青': 'Indigo',
+        '松烟': 'Pine soot',
+        '石绿': 'Malachite',
+        '泥金': 'Ochre gold',
+        '底纸材质': 'Paper substrate',
+        '换一张底纸': 'New sheet',
+        '实时重新随机生成当前材质纹理与自然微瑕疵': 'Regenerate procedural substrate texture and natural minor flaws on the fly',
+        '已实时生成一张全新底纸纹理与自然微瑕疵': 'Generated a fresh substrate sheet with natural minor flaws',
+        '宣纸': 'Xuan paper',
+        '水彩纸': 'Watercolor',
+        '油画布': 'Canvas',
+        '普通纸': 'Regular paper',
+        '常用纸色（仅普通纸可选）': 'Paper colour (Regular paper only)',
+        '纯白': 'White',
+        '米白': 'Ivory',
+        '牛皮': 'Kraft',
+        '浅灰': 'Grey',
+        '杏黄': 'Buff',
+        '竹青': 'Sage',
+        '丹红': 'Red',
+        '玄黑': 'Black',
+        '手工操作': 'Manual actions',
+        '撤销': 'Undo',
+        '换纸': 'Change paper',
+        '撤走旧纸，换上一张实时新生成的干净底纸': 'Replace sheet with a freshly generated clean paper sheet',
+        '已换上一张全新底纸': 'Changed to a fresh paper sheet',
+        '位图输出与转换': 'Raster output & handoff',
+        '位图输出': 'Raster output',
+        '保存 PNG': 'Save PNG',
+        '保存 PNG 分辨率': 'Save PNG Resolution',
+        '画布分辨率': 'Canvas Resolution',
+        '画布缩放与平移': 'Canvas zoom & pan',
+        '平移': 'Pan',
+        '抓手平移画布（也可按住空格键拖动）': 'Pan canvas (or hold Space and drag)',
+        '缩小': 'Zoom out',
+        '放大': 'Zoom in',
+        '适应': 'Fit',
+        '适应窗口': 'Fit to window',
+        '点击修改画布分辨率': 'Click to change canvas resolution',
+        '画布尺寸 (宽 × 高 px)': 'Canvas size (W × H px)',
+        '画布宽度': 'Canvas width',
+        '画布高度': 'Canvas height',
+        '切换画布分辨率将换上一张对应尺寸的全新底纸（可撤销）': 'Changing canvas resolution creates a fresh sheet at the new size (undoable)',
+        '应用分辨率': 'Apply resolution',
+        '输出宽度 (px)': 'Output width (px)',
+        '默认画布分辨率：1200 × 900 px（自动按 4:3 等比计算高度）': 'Default canvas: 1200 × 900 px (height scales proportionally at 4:3)',
+        '位图无缝纹理 →': 'Raster seamless →',
+        '位图转矢量 →': 'Trace to vector →',
+        '发送到位图无缝纹理': 'Send to Raster Seamless',
+        '图像宽度 (px)': 'Image width (px)',
+        '自动选框：镜像长方形': 'Auto frame: Mirrored rectangle',
+        '取消': 'Cancel',
+        '确认发送': 'Send',
+        '关闭': 'Close',
+        '先蘸印泥盒，再点击宣纸手工点拓（越拓墨越淡）': 'Dip an ink pad, then stamp manually (ink fades with each dab)',
+        '先蘸印泥盒，再点击宣纸手工点拓（越拓墨越淡，点同盒可补墨）': 'Dip an ink pad, then stamp manually (fades with each dab; click same pad to refill)',
+        '按住横擦宣纸上的已有墨迹，同时拾取底下所有颜色拖出飞白': 'Drag across existing ink to pick up all underlying colours and pull dry streaks',
+        '在湿墨处按压吸除部分墨色，透出自然折痕留白': 'Press on inked areas to blot away pigment along crumpled creases',
+        '已撤销上一步操作': 'Undid last action',
+        '画布已清空，已换上干净新纸团': 'Canvas cleared and fresh clean paper wad ready'
+      },
+      patterns: [
+        [/^(\d+) 次落纸$/, (m, n) => `${n} marks`],
+        [/^自定 (\d+)$/, (m, n) => `Custom ${n}`],
+        [/^高清画布 (\d+) × (\d+) ▾$/, (m, w, h) => `Canvas ${w} × ${h} ▾`],
+        [/^高清画布 (\d+) × (\d+)$/, (m, w, h) => `Canvas ${w} × ${h}`],
+        [/^默认画布分辨率：(\d+) × (\d+) px（高度按当前画布比例自动计算）$/, (m, w, h) => `Default canvas: ${w} × ${h} px (height scales proportionally)`],
+        [/^已将画布分辨率设为 (\d+) × (\d+) px$/, (m, w, h) => `Canvas resolution set to ${w} × ${h} px`]
+      ]
+    }, () => Studio.lang, (fn) => Studio.onLang(fn), [document.getElementById('crumplePanel')]);
+  </script>
+</body>
+</html>

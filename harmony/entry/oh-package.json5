@@ -1,8 +1,0 @@
-{
-  "name": "entry",
-  "version": "1.0.0",
-  "description": "Pattern Studio web app in ArkWeb",
-  "main": "",
-  "license": "AGPL-3.0-or-later",
-  "dependencies": {}
-}
